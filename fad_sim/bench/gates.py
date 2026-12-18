@@ -4,7 +4,7 @@
   python -m fad_sim.bench.gates --list                  # table of gates
   python -m fad_sim.bench.gates --judge results.json    # {"G2": {"seated_fraction": 0.985}, ...}
 
-The full runner (running each gate) is W3's job; this file only owns the format.
+The runner that executes gates and benches is fad_sim/bench/run.py; this file owns the format.
 """
 import argparse, json, operator, os, sys
 
@@ -52,6 +52,14 @@ def check(doc):
                     errs.append(f"{gid}: {metric} has no threshold and threshold_tbd is not set")
         except KeyError as e:
             errs.append(f"{gid}: missing {e}")
+    for b in doc.get("benches", []):                 # logged measurements, no pass/fail (W3)
+        bid = b.get("id", "?")
+        for k in ("id", "title", "owner"):
+            if k not in b:
+                errs.append(f"bench {bid}: missing {k}")
+        if bid in seen:
+            errs.append(f"bench {bid}: duplicate id")
+        seen.add(bid)
     return errs
 
 

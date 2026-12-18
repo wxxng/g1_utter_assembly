@@ -65,12 +65,14 @@ gates:
     owner: W3
     device: gpu
     backend: both
-    metric: max_penetration_mm
+    # batched seating as G2 (one leg per world, torque+push), deepest thread contact after every physics step
+    params: {nworld: 1024, seconds: 2.0, push_N: 2.0}
+    metric: max_penetration_mm      # thread contacts (ridge pieces, leg cores, bore walls)
     op: "<="
     threshold: null
     threshold_tbd: true     # W3 measures the current MJWarp value first, then sets the bound
-    also_log: [p99_penetration_mm, nconmax_overflow_count]
-    runner: null
+    also_log: [p99_penetration_mm, max_penetration_all_mm, nconmax_overflow_count, ncon_max_per_world, nan_worlds, seated_fraction]
+    runner: "python -m fad_sim.bench.run --backend mjwarp --device cuda:0 --preset full --only G4"
     reference: "new"
 
   - id: G5
@@ -78,11 +80,12 @@ gates:
     owner: W3
     device: gpu
     backend: both
-    params: {seconds: 2.0, action: zero}
+    # initial: scene start state; seated: four legs screwed in, saved as qpos, restarted at rest
+    params: {nworld: 1024, seconds: 2.0, action: zero, scenarios: [initial, seated]}
     metric: max_body_drift_mm
     op: "<"
     threshold: 0.5
-    runner: null
+    runner: "python -m fad_sim.bench.run --backend mjwarp --device cuda:0 --preset full --only G5"
     reference: "HolidayFactory Static/Idle checks"
 
   - id: G6
@@ -99,7 +102,33 @@ gates:
     runner: null
     reference: "README: 105k physics steps/s at 1024 worlds"
 
+# Benches: measured and logged, no pass/fail yet (W3). Same runner, same results file.
+benches:
+  - id: throughput
+    title: Physics steps/s, GPU memory and contact overflow vs. world count (UTTER-only, seating load)
+    owner: W3
+    params: {nworld: [64, 256, 1024, 4096], iters: 200}
+    runner: "python -m fad_sim.bench.run --backend mjwarp --device cuda:0 --preset full --only throughput"
+    reference: "README: 134k physics steps/s at 1024 worlds, 183k at 4096 (UTTER-only, RTX PRO 6000)"
+
+  - id: spin
+    title: Spin test, advance per turn at a constant (driver-limited) torque, friction / clearance / solref grid
+    owner: W3
+    params: {torque: [0.05, 0.1, 0.2], friction: [0.2, 0.3, 0.5], solref: [0.0015, 0.004],
+             clearance: [0.0, 0.0002, 0.0004], yaws: 16, seconds: 8.0, push_N: 0.0}
+    runner: "python -m fad_sim.bench.run --backend mjwarp --device cuda:0 --preset full --only spin"
+    reference: "plan doc, real2sim table: spin test row"
+
+  - id: chain
+    title: Chained four-leg fastening without reset (completed / failed / unfinished, chain success)
+    owner: W3
+    params: {nworld: 1024, budget_s: 30.0, order: [0, 1, 2, 3], seed: 0}
+    runner: "python -m fad_sim.bench.run --backend mjwarp --device cuda:0 --preset full --only chain"
+    reference: "HolidayFactory 24/7-Bench (reset-free evaluation)"
+
 # CPU checks run on every PR by .github/workflows/cpu-tests.yml (not gates, but must stay green):
 cpu_ci:
   - "python tests/test_convex_thread.py --engine cpu"
   - "python tests/test_flip.py"
+  - "python -m fad_sim.bench.run --backend cpu --preset smoke --out bench/results/ci_bench_smoke.json"
+  - "python -m fad_sim.bench.selftest"
