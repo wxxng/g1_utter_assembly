@@ -27,15 +27,17 @@ CPU (run by CI):
 - [ ] `python tests/test_flip.py`
 - [ ] `python -m fad_sim.bench.gates --check`
 
-GPU (the dev container has no GPU; to be run by the maintainer):
+GPU (the dev container has no GPU; the maintainer runs these as a Slurm job via the `gpu-dispatch` skill,
+never on a login node, from the PR's head commit):
 
 ```bash
+# job kind / suggested target (e.g. short check <= 1 h -> Yonsei 24 GB):
 # environment:
 # command:
-# expected:
+# expected (written before the run, not changed after):
 ```
 
-Attach the result JSON under `bench/results/` or as a PR comment.
+Attach the result JSON under `bench/results/` (with `code_commit`, job id and date) or as a PR comment.
 
 ## Checklist
 
