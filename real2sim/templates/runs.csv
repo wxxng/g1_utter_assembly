@@ -1,0 +1,6 @@
+# One row per run. kind = torque_angle (driver at constant speed, torque logged) or spin (constant torque, angle logged).
+# start_angle_deg: degrees turned back from the click before starting. axial_load_n: total axial force incl. leg weight.
+# torque_angle needs speed_rps (and torque_stop_nm, default 1.0); spin needs torque_nm and extra_inertia_kgm2.
+run_id,kind,leg_id,socket_id,start_angle_deg,axial_load_n,speed_rps,torque_nm,extra_inertia_kgm2,torque_stop_nm,seated,operator,note
+ta_l0_s0_f5,torque_angle,0,0,0,5.0,0.5,,,1.0,1,,example
+spin_l0_t0.1,spin,0,0,90,5.0,,0.10,4e-5,,1,,example

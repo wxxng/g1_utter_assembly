@@ -1,0 +1,48 @@
+{
+ "_doc": "Grid for real2sim/fit.py: values per parameter (rig.FIT_DEFAULTS has meanings; units m, s, N m). 5 x 9 x 3 x 4 = 540 points; with the protocol's 11 sim conditions about 2 CPU-hours (15 min on 8 cores). The sim is very sensitive to radial_clear near 0.2-0.3 mm, hence the 0.05 mm steps.",
+ "thread_friction": [
+  0.2,
+  0.3,
+  0.45,
+  0.6,
+  0.8
+ ],
+ "radial_clear": [
+  0.0,
+  5e-05,
+  0.0001,
+  0.00015,
+  0.0002,
+  0.00025,
+  0.0003,
+  0.00035,
+  0.0004
+ ],
+ "solref_tc": [
+  0.0015,
+  0.0025,
+  0.004
+ ],
+ "frictionloss": [
+  0.0,
+  0.01,
+  0.03,
+  0.06
+ ],
+ "weights": {
+  "curve": 1.0,
+  "turns": 1.0,
+  "seated": 1.0,
+  "spin": 1.0,
+  "spin_seat_time": 0.5,
+  "clear_prior": 1.0
+ },
+ "scales": {
+  "turns": 0.25,
+  "spin_turns": 0.5,
+  "spin_seat_time_s": 0.5,
+  "clear_prior_floor_m": 5e-05
+ },
+ "near_optimal_tol": 0.1,
+ "range_factor": 2.0
+}

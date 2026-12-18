@@ -20,6 +20,8 @@ jobs:
             cmd: python tests/test_flip.py --log bench/results/ci_flip.json
           - name: gates-yaml
             cmd: python -m fad_sim.bench.gates --check
+          - name: real2sim
+            cmd: pip install pytest && python -m pytest real2sim/tests -q
     name: ${{ matrix.test.name }}
     steps:
       - uses: actions/checkout@v4
