@@ -160,7 +160,7 @@ def main():
     print(md)
     if a.out:
         os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
-        json.dump(_jsonable(out), open(a.out, "w"), indent=1)
+        json.dump(_jsonable(out), open(a.out, "w"), separators=(",", ":"))
         open(os.path.splitext(a.out)[0] + ".md", "w").write(md)
         print("wrote", a.out)
     return 0
