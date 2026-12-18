@@ -1,0 +1,37 @@
+name: cpu-tests
+
+on:
+  pull_request:
+  push:
+    branches: [dev]
+  workflow_dispatch:
+
+jobs:
+  cpu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        test:
+          - name: convex-thread
+            cmd: python tests/test_convex_thread.py --engine cpu
+          - name: flip
+            cmd: python tests/test_flip.py --log bench/results/ci_flip.json
+          - name: gates-yaml
+            cmd: python -m fad_sim.bench.gates --check
+    name: ${{ matrix.test.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt -c constraints-cpu.txt pyyaml
+      - run: ${{ matrix.test.cmd }}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.test.name }}
+          path: bench/results/
+          if-no-files-found: ignore
