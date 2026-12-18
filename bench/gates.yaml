@@ -1,4 +1,4 @@
-# Numeric pass/fail gates for the simulation (plan doc "게이트" table).
+# Numeric pass/fail gates for the simulation (gate table in the plan doc).
 # Every workstream registers its gates here. A PR that changes physics, assets or pins
 # lists the gates it re-ran and attaches bench/results/<gate>_<date>.json.
 #
