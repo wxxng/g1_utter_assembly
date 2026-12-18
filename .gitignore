@@ -5,3 +5,5 @@ assets/scene_g1/
 runs/
 MUJOCO_LOG.TXT
 cluster/
+logs/
+assets/scene_newton/
