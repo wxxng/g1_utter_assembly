@@ -99,7 +99,20 @@ gates:
     runner: null
     reference: "README: 105k physics steps/s at 1024 worlds"
 
+  - id: G7
+    title: Asset variant checks catch injected defects
+    owner: W5
+    device: cpu
+    backend: mjwarp          # MuJoCo CPU on the g1_utter/ model; Newton once W1's assets exist
+    metric: selftest_cases_as_expected   # of 8: nominal passes, 7 injected defects each fail their check
+    op: ">="
+    threshold: 8
+    also_log: [variant_pass_rate, fail_by_reason]   # from fad_sim/gen/validate.py, a measurement, not a gate
+    runner: "python -m fad_sim.gen.selftest --log bench/results/ci_gen_selftest.json"
+    reference: "new (HolidayFactory Conformance/Collider/Articulation/Interaction checks)"
+
 # CPU checks run on every PR by .github/workflows/cpu-tests.yml (not gates, but must stay green):
 cpu_ci:
   - "python tests/test_convex_thread.py --engine cpu"
   - "python tests/test_flip.py"
+  - "python -m fad_sim.gen.selftest"
