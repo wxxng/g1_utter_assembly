@@ -18,3 +18,11 @@ torchvision==0.26.0
 rsl-rl-lib==5.5.1
 numpy>=1.26,<3
 pyyaml
+# W2 scene (fad_sim/scene, fad_sim/tasks): mesh loading in ModelBuilder.add_mjcf, and the kit-less
+# MJCF -> USD route for the Isaac Lab task. mujoco-usd-converter must match mujoco: 0.6.0 works with
+# mujoco 3.12 (0.10 needs MjsJoint.springyield, 0.11 pulls mujoco-core 4.x over mujoco).
+# isaaclab[importers]==3.0.0 (Isaac Sim MJCF importer) does not resolve from PyPI (usd-exchange 2.3 vs 3.0.1).
+trimesh
+scipy
+mujoco-usd-converter==0.6.0
+tinyobjloader==2.0.0rc13
