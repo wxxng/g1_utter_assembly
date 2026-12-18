@@ -1,0 +1,16 @@
+{
+  "date": "YYYY-MM-DD",
+  "site": "lab / room",
+  "operator": "name",
+  "table_set_id": "UTTER set 1 (purchase date, store)",
+  "temperature_c": 22.0,
+  "humidity_pct": 40,
+  "instruments": {
+    "caliper": "model, resolution 0.01 mm",
+    "scale": "model, resolution 0.1 g",
+    "torque": "model, range, sample rate (Hz)",
+    "angle": "encoder / video at N fps",
+    "axial_load": "scale under the top, or spring gauge"
+  },
+  "notes": "Copy this folder to real2sim/data/<date>/ and replace the example rows. Lines starting with # in the CSVs are ignored."
+}

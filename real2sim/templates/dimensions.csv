@@ -1,0 +1,15 @@
+# One row per reading. Units fixed per quantity (see real2sim/schema.py QUANTITIES). 3 trials per part.
+# pitch_span: length over n crests-to-crest pitches, n in the note as n=<int>.
+part,part_id,quantity,trial,value,unit,instrument,note
+leg,0,thread_major_d,0,30.40,mm,caliper,
+leg,0,thread_minor_d,0,25.00,mm,caliper,
+leg,0,pitch_span,0,18.00,mm,caliper,n=4
+leg,0,thread_len,0,22.0,mm,caliper,
+leg,0,collar_d,0,42.0,mm,caliper,
+leg,0,leg_len,0,384.0,mm,tape,
+leg,0,mass,0,150.0,g,scale,
+leg,0,turns_to_seat,0,4.25,turn,by hand,from the click
+socket,0,bore_d,0,25.60,mm,caliper,inside jaws at the female crests
+socket,0,socket_depth,0,24.0,mm,caliper depth rod,
+socket,0,boss_d,0,52.0,mm,caliper,
+top,0,top_mass,0,1000.0,g,scale,
