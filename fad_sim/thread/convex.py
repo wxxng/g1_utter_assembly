@@ -25,7 +25,7 @@ import warp as wp
 
 import newton
 
-from ..assets.utter import UtterHandles, add_utter, ensure_mujoco_attributes, load_params, mj_attrs, shape_cfg
+from ..assets.utter import MASK_DOMAIN, UtterHandles, add_utter, ensure_mujoco_attributes, load_params, mj_attrs, shape_cfg
 from ..assets.hull import convex_hull
 
 THREAD_BIT = 8
@@ -37,8 +37,26 @@ SOLVER_KW = dict(integrator="implicitfast", cone="elliptic", impratio=10.0, ncon
                  enable_multiccd=True)
 
 
-def make_solver(model: newton.Model, *, cpu: bool = False, **kw) -> newton.solvers.SolverMuJoCo:
+def unify_mask_domain(model: newton.Model, domain: int = MASK_DOMAIN) -> None:
+    """Put every shape with authored MuJoCo masks into one collision_mask_domain.
+
+    SolverMuJoCo keeps authored contype/conaffinity only when all colliding shapes share one domain, and
+    ModelBuilder.replicate() gives each copy a new domain id (newton 1.6.1), so a multi-world model would
+    otherwise get masks regenerated from collision groups, and thread pieces would collide with everything.
+    Only call this when all authored masks are meant to work together (true for fad_sim assets).
+    """
+    attr = getattr(getattr(model, "mujoco", None), "collision_mask_domain", None)
+    if attr is None:
+        return
+    dom = attr.numpy()
+    dom[dom >= 0] = domain
+    attr.assign(dom)
+
+
+def make_solver(model: newton.Model, *, cpu: bool = False, unify_masks: bool = True, **kw) -> newton.solvers.SolverMuJoCo:
     """SolverMuJoCo with the settings the thread numbers were tuned with.
+
+    unify_masks: see unify_mask_domain (needed after replicate()).
 
     cpu=True (use_mujoco_cpu): newton 1.6.1 rewrites body_inertia/body_iquat of the compiled MjModel
     (principal axes in another order) without rebuilding the body BVHs, which are stored in the inertial
@@ -47,6 +65,8 @@ def make_solver(model: newton.Model, *, cpu: bool = False, **kw) -> newton.solve
     """
     import mujoco
 
+    if unify_masks:
+        unify_mask_domain(model)
     solver = newton.solvers.SolverMuJoCo(model, use_mujoco_cpu=cpu, **{**SOLVER_KW, **kw})
     if cpu:
         solver.mj_model.opt.disableflags |= int(mujoco.mjtDisableBit.mjDSBL_MIDPHASE)
