@@ -5,7 +5,7 @@
 # Fields
 #   id, title     : stable ID used in PRs and results files
 #   owner         : workstream that implements the runner (W1..W5)
-#   device        : cpu | gpu  (gpu gates are run by 웅찬 on a GPU machine; the container has none)
+#   device        : cpu | gpu  (gpu gates run as Slurm jobs via gpu-dispatch; the container has none)
 #   backend       : mjwarp (current g1_utter/ path) | newton (fad_sim/) | both
 #   metric        : name of the number the runner reports
 #   op, threshold : pass if  <metric> <op> <threshold>

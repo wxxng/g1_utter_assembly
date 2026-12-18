@@ -1,24 +1,25 @@
-# 001. fork로 운영하고 dev에 모은다
+# 001. Work in a fork, integrate on dev
 
-- 날짜: 2026-12-18
-- 상태: 채택
+- Date: 2026-12-18
+- Status: accepted
+- Decided by: the user ("일단은 fork 해서 사용하자", 2026-12-18)
 
-## 배경
+## Context
 
-`MinchoU/g1_utter_assembly`는 MuJoCo / MJWarp로 UTTER 나사 체결을 검증한 레포예요. 우리는 여기에 Newton(Isaac Lab 3) 이전, 계측, real2sim, 자산 생성을 여러 세션이 병렬로 붙여야 해요. 원본에 쓰기 권한은 없고, upstream 변경은 계속 받아야 해요.
+`MinchoU/g1_utter_assembly` validates UTTER thread seating on MuJoCo / MJWarp. We need to add a Newton (Isaac Lab 3) port, measurement, real2sim and asset generation, with several sessions working in parallel. We have no write access to the original and want to keep taking upstream changes.
 
-## 결정
+## Decision
 
-1. `wxxng/g1_utter_assembly` fork에서 작업한다. `main`은 upstream 미러(fast-forward만), 통합은 `dev`, fork 기본 브랜치는 `dev`.
-2. 우리 코드는 새 패키지 `fad_sim/`과 `real2sim/`, `bench/`에 둔다. `g1_utter/`는 고치지 않고 import만 한다. 그래서 upstream sync는 거의 충돌이 없다.
-3. 세션마다 `ws/<W#>-<주제>` 브랜치, PR 하나는 게이트 하나 크기. 머지는 웅찬님만.
-4. upstream 반영은 `sync/upstream-<날짜>` 브랜치에서 merge(rebase 안 함). 절차는 `docs/upstream-sync.md`.
-5. upstream에도 쓸모 있는 수정은 `up/<주제>`로 cherry-pick해서 MinchoU에게 PR.
-6. 판정은 숫자로: `bench/gates.yaml`의 G0–G6. CPU 테스트는 GitHub Actions, GPU 게이트는 세션이 명령과 기대값을 PR에 적고 웅찬님이 실행해 `bench/results/`에 결과를 붙인다.
-7. G1/Sharpa 메시는 라이선스 때문에 레포에 넣지 않고 `G1_SHARPA_DIR`로 받는다.
+1. Work in the `wxxng/g1_utter_assembly` fork. `main` mirrors upstream (fast-forward only), integration happens on `dev`, and `dev` is the fork's default branch.
+2. Our code lives in new packages `fad_sim/`, `real2sim/` and `bench/`. `g1_utter/` is imported, never edited, so upstream syncs rarely conflict.
+3. One `ws/<W#>-<topic>` branch per session; one PR per gate. Only the user merges.
+4. Upstream changes come in through `sync/upstream-<date>` merge PRs (no rebase). See `docs/upstream-sync.md`.
+5. Fixes that help upstream go out as `up/<topic>` cherry-picks, after the user's OK.
+6. Pass/fail is numeric: G0–G6 in `bench/gates.yaml`. CPU tests run in GitHub Actions; GPU gates are run as Slurm jobs (via `gpu-dispatch`) from a committed head, with results under `bench/results/`.
+7. G1 / Sharpa meshes stay out of the repo (license) and come from `G1_SHARPA_DIR`.
 
-## 결과
+## Consequences
 
-- 장점: upstream을 계속 받으면서 우리 쪽 구조를 자유롭게 바꿀 수 있다. 세션 간 파일 충돌이 디렉터리 소유(`docs/ownership.md`)로 줄어든다.
-- 비용: `g1_utter/` 버그를 고치려면 upstream 왕복이 필요하다. 급하면 `fad_sim/` 쪽에서 감싸서 우회하고 `up/` PR을 같이 연다.
-- 나중에 collaborator가 되면 원본에서 바로 작업하도록 옮길 수 있다.
+- We can restructure our side freely while still taking upstream. Directory ownership (`docs/ownership.md`) keeps sessions from colliding.
+- Fixing a `g1_utter/` bug needs an upstream round trip. When urgent, wrap it on the `fad_sim/` side and open the `up/` PR alongside.
+- If we become collaborators upstream, work can move to the original repository.
