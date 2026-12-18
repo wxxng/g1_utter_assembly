@@ -1,0 +1,8 @@
+# CPU CI pins. requirements.txt (upstream) says mujoco>=3.3, which now resolves to 4.x.
+# g1_utter/robot.py builds weld equalities with 11 data values; mujoco>=3.17 expects 12 and
+# raises "data should be a list/array of size 12". 3.12 matches the Newton stack in
+# requirements-newton.txt (Isaac Lab 3.0.0 -> newton 1.6.1 -> mujoco 3.12). Tested 3.12, 3.13, 3.15, 3.16: ok.
+mujoco==3.12.0
+numpy>=1.26,<3
+pillow
+pyyaml

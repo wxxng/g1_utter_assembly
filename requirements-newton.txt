@@ -1,0 +1,20 @@
+# Newton / Isaac Lab 3 stack for fad_sim/ (GPU). Pinned to what Isaac Lab 3.0.0 itself pins on PyPI.
+# Checked 2026-12-18. Bump all of these in one PR and re-run every gate in bench/gates.yaml.
+#
+# Python 3.12 (isaaclab 3.0.0 requires >=3.12,<3.13). CUDA 12.8+ driver.
+#   python3.12 -m venv .venv-newton && . .venv-newton/bin/activate
+#   pip install -r requirements-newton.txt --extra-index-url https://download.pytorch.org/whl/cu128
+#   pip install "isaaclab[isaacsim]==3.0.0" --extra-index-url https://pypi.nvidia.com   # only if Kit/RTX rendering is needed
+#
+# Newer exists (newton 1.9.0 -> mujoco-warp 4.1, warp 1.20.1), but isaaclab 3.0.0 pins newton==1.6.1,
+# and g1_utter/ breaks on mujoco>=3.17 (weld eq data size 11 -> 12). See docs/decisions/002-version-pins.md.
+isaaclab==3.0.0
+newton[sim]==1.6.1
+warp-lang==1.17.0
+mujoco==3.12.0
+mujoco-warp==3.12.0
+torch==2.11.0
+torchvision==0.26.0
+rsl-rl-lib==5.5.1
+numpy>=1.26,<3
+pyyaml
