@@ -8,8 +8,10 @@ Scene (same layout as g1_utter.robot.build):
   * ground plane, static work table (box, top at TABLE_H);
   * G1 + Sharpa, pelvis fixed at (PELVIS_X, 0, pelvis_height), legs removed, only hands collide,
     no self-collision, position servos on waist / arms / fingers with the reference gains;
-  * UTTER: ``fad_sim.assets.utter.add_utter(builder, xform)`` when W1 provides it, otherwise a
-    placeholder free box for the upside-down top (TOP_HALF, TOP_MASS).
+  * UTTER: W1's convex-thread table (``fad_sim.thread.convex.build_utter_convex``) at robot.build's
+    top / leg poses when W1's code is present, otherwise a placeholder free box for the top.
+  * every colliding shape carries explicit MuJoCo contype / conaffinity in one mask domain
+    (robot 2 / 1, world and UTTER 1 / 3, thread pieces bit 8), so SolverMuJoCo keeps them.
 
   python -m fad_sim.scene.newton_scene --worlds 4 --steps 200 --device cpu   # smoke
   python -m fad_sim.scene.newton_scene --worlds 1024 --steps 2000 --device cuda:0 \
@@ -91,32 +93,121 @@ def add_utter_placeholder(builder: newton.ModelBuilder) -> int:
     return b
 
 
+def utter_world_poses() -> tuple[wp.transform, list[wp.transform]]:
+    """Top and leg poses of robot.build in world coordinates.
+
+    robot.build attaches utter.xml at frame F = (TOP_POS, TABLE_H, yaw +90 deg). In utter.xml the top
+    is at (0, 0, 0.0005) upside down (quat x 180 deg). The legs lie on the table along world -x
+    (foot -> stub), foot at x = LEG_FOOT_X, y = LEG_YS[k], 0.022 m above the table (utter.xml leg z).
+    """
+    from g1_utter import robot as ref
+    qf = _quat_xyzw((0, 0, 1), math.pi / 2)
+    frame = wp.transform(wp.vec3(gs.TOP_POS[0], gs.TOP_POS[1], gs.TABLE_H), qf)
+    top_local = wp.transform(wp.vec3(0.0, 0.0, 0.0005), _quat_xyzw((1, 0, 0), math.pi))
+    top = wp.transform_multiply(frame, top_local)
+    q_leg = _quat_xyzw((0, 1, 0), -math.pi / 2)        # euler (0, -90 deg, 0): local +z -> world -x
+    legs = [wp.transform(wp.vec3(ref.LEG_FOOT_X, y, gs.TABLE_H + 0.022), q_leg) for y in ref.LEG_YS]
+    return top, legs
+
+
+def _set_attr(builder, key, idx, value):
+    attr = builder.custom_attributes.get(key)
+    if attr is None:
+        return
+    if attr.values is None:
+        attr.values = {}
+    attr.values[idx] = value
+
+
+def tag_collision_masks(builder: newton.ModelBuilder, shapes, contype: int, conaffinity: int, domain: int) -> int:
+    """Give shapes explicit MuJoCo contype / conaffinity in one mask domain.
+
+    SolverMuJoCo keeps authored masks only when every colliding shape in the model carries them in the
+    same domain (W1's UTTER uses fad_sim.assets.utter.MASK_DOMAIN). Otherwise it regenerates all masks
+    from collision groups and the thread pieces (bit 8) would also touch hands and floor.
+    """
+    n = 0
+    for i in shapes:
+        if not (builder.shape_flags[i] & int(newton.ShapeFlags.COLLIDE_SHAPES)):
+            continue
+        _set_attr(builder, "mujoco:contype", i, int(contype))
+        _set_attr(builder, "mujoco:conaffinity", i, int(conaffinity))
+        _set_attr(builder, "mujoco:collision_mask_domain", i, int(domain))
+        n += 1
+    return n
+
+
+def unify_mask_domain(builder: newton.ModelBuilder, domain: int) -> None:
+    """One mask domain for all colliding shapes that already carry explicit contype / conaffinity."""
+    ct = builder.custom_attributes.get("mujoco:contype")
+    if ct is None or not ct.values:
+        return
+    for i in range(builder.shape_count):
+        if (builder.shape_flags[i] & int(newton.ShapeFlags.COLLIDE_SHAPES)) and i in ct.values:
+            _set_attr(builder, "mujoco:collision_mask_domain", i, int(domain))
+
+
+# robot.build: robot (hand) geoms contype 2 / conaffinity 1, world and UTTER geoms 1 / 3
+ROBOT_MASK = (2, 1)
+WORLD_MASK = (1, 3)
+DEFAULT_MASK_DOMAIN = 7001
+
+
+def mask_domain() -> int:
+    try:
+        from fad_sim.assets.utter import MASK_DOMAIN
+        return int(MASK_DOMAIN)
+    except ImportError:
+        return DEFAULT_MASK_DOMAIN
+
+
 def build_world(robot_mjcf: str, utter: str = "auto") -> tuple[newton.ModelBuilder, dict]:
-    """One world: robot + table + UTTER. utter: auto | placeholder | none."""
+    """One world: robot + table + UTTER.
+
+    utter: auto (W1 convex-thread table if fad_sim.thread.convex exists, else placeholder) | convex
+    (W1 table with convex threads) | plain (W1 table, no threads) | placeholder | none.
+    """
+    domain = mask_domain()
     wb = newton.ModelBuilder()
     newton.solvers.SolverMuJoCo.register_custom_attributes(wb)
+    s0 = wb.shape_count
     wb.add_mjcf(robot_mjcf, floating=False, enable_self_collisions=False, mesh_maxhullvert=gs.MAXHULL,
                 xform=wp.transform(wp.vec3(gs.PELVIS_X, 0.0, gs.pelvis_height_cached()), wp.quat_identity()))
     info = {"robot_joints": wb.joint_count, "groups": apply_actuator_groups(wb)}
+    info["robot_colliders"] = tag_collision_masks(wb, range(s0, wb.shape_count), *ROBOT_MASK, domain)
     home_joint_q(wb)
     # static work table
     tcfg = newton.ModelBuilder.ShapeConfig(mu=0.8)
-    wb.add_shape_box(-1, xform=wp.transform(wp.vec3(gs.TABLE_X, 0.0, gs.TABLE_H / 2), wp.quat_identity()),
-                     hx=gs.TABLE_SIZE[0], hy=gs.TABLE_SIZE[1], hz=gs.TABLE_H / 2, cfg=tcfg, label="work_table")
+    i = wb.add_shape_box(-1, xform=wp.transform(wp.vec3(gs.TABLE_X, 0.0, gs.TABLE_H / 2), wp.quat_identity()),
+                         hx=gs.TABLE_SIZE[0], hy=gs.TABLE_SIZE[1], hz=gs.TABLE_H / 2, cfg=tcfg, label="work_table")
+    tag_collision_masks(wb, [i], *WORLD_MASK, domain)
     info["utter"] = "none"
-    if utter != "none":
-        add = None
-        if utter == "auto":
-            try:
-                from fad_sim.assets.utter import add_utter as add   # W1, when it lands
-            except ImportError:
-                add = None
-        if add is not None:
-            add(wb, wp.transform(wp.vec3(gs.TOP_POS[0], gs.TOP_POS[1], gs.TABLE_H), _quat_xyzw((0, 0, 1), math.pi / 2)))
-            info["utter"] = "fad_sim.assets.utter"
+    if utter == "none":
+        return wb, info
+    kind = utter
+    if utter == "auto":
+        try:
+            import fad_sim.thread.convex  # noqa: F401  (W1)
+            kind = "convex"
+        except ImportError:
+            kind = "placeholder"
+    if kind in ("convex", "plain"):
+        top, legs = utter_world_poses()
+        if kind == "convex":
+            from fad_sim.thread.convex import build_utter_convex
+            _, h, tinfo = build_utter_convex(wb, ground=False, top_xform=top, leg_xforms=legs)
+            info["thread"] = {k: v for k, v in tinfo.items() if k == "pieces"}
         else:
-            add_utter_placeholder(wb)
-            info["utter"] = "placeholder"
+            from fad_sim.assets.utter import add_utter
+            add_utter(wb, ground=False, top_xform=top, leg_xforms=legs)
+        info["utter"] = f"fad_sim.{kind}"
+    elif kind == "placeholder":
+        s1 = wb.shape_count
+        add_utter_placeholder(wb)
+        tag_collision_masks(wb, range(s1, wb.shape_count), *WORLD_MASK, domain)
+        info["utter"] = "placeholder"
+    else:
+        raise ValueError(f"utter must be auto, convex, plain, placeholder or none; got {utter!r}")
     return wb, info
 
 
@@ -125,12 +216,24 @@ def build_scene(robot_mjcf: str, worlds: int, utter: str = "auto", spacing=(3.0,
     b = newton.ModelBuilder()
     newton.solvers.SolverMuJoCo.register_custom_attributes(b)
     b.replicate(wb, worlds, spacing=spacing)
-    b.add_ground_plane()
+    g = b.add_ground_plane()
+    tag_collision_masks(b, [g], *WORLD_MASK, mask_domain())
+    # replicate() renumbers mask domains per source builder; put every colliding shape back into one
+    unify_mask_domain(b, mask_domain())
     return b.finalize(), info
 
 
-def make_solver(model, dt=0.001, use_mujoco_cpu=False, nconmax=None, njmax=None, save_to_mjcf=None):
-    """MJWarp settings of the reference scene: implicitfast, pyramidal cone, Newton solver."""
+def make_solver(model, dt=0.001, use_mujoco_cpu=False, nconmax=None, njmax=None, save_to_mjcf=None, utter=""):
+    """Solver settings.
+
+    With W1's convex-thread table: W1's make_solver (SOLVER_KW: implicitfast, elliptic, impratio 10,
+    nconmax / njmax 1024, multiccd; CPU midphase off, see W1). Otherwise the reference scene's
+    options: implicitfast, pyramidal cone, Newton solver.
+    """
+    if utter == "fad_sim.convex":
+        from fad_sim.thread.convex import make_solver as w1_make_solver
+        kw = {k: v for k, v in (("nconmax", nconmax), ("njmax", njmax), ("save_to_mjcf", save_to_mjcf)) if v}
+        return w1_make_solver(model, cpu=use_mujoco_cpu, **kw)
     return newton.solvers.SolverMuJoCo(
         model, use_mujoco_cpu=use_mujoco_cpu, integrator="implicitfast", cone="pyramidal", solver="newton",
         nconmax=nconmax, njmax=njmax, use_mujoco_contacts=True, save_to_mjcf=save_to_mjcf)
@@ -145,7 +248,7 @@ def run(robot_mjcf, worlds, steps, dt=0.001, device=None, utter="auto", use_mujo
     with wp.ScopedDevice(device):
         t0 = time.time()
         model, info = build_scene(robot_mjcf, worlds, utter)
-        solver = make_solver(model, dt, use_mujoco_cpu=cpu, nconmax=nconmax, njmax=njmax)
+        solver = make_solver(model, dt, use_mujoco_cpu=cpu, nconmax=nconmax, njmax=njmax, utter=info["utter"])
         s0, s1, ctrl = model.state(), model.state(), model.control()
         newton.eval_fk(model, model.joint_q, model.joint_qd, s0)
         init_s = time.time() - t0
@@ -203,7 +306,7 @@ def main(argv=None):
     ap.add_argument("--steps", type=int, default=200)
     ap.add_argument("--dt", type=float, default=0.001)
     ap.add_argument("--device", default=None)
-    ap.add_argument("--utter", default="auto", choices=["auto", "placeholder", "none"])
+    ap.add_argument("--utter", default="auto", choices=["auto", "convex", "plain", "placeholder", "none"])
     ap.add_argument("--robot-dir", default=None, help="G1 + Sharpa folder (default: G1_SHARPA_DIR)")
     ap.add_argument("--out-dir", default="assets/scene_newton", help="where the robot MJCF is written (git-ignored)")
     ap.add_argument("--nconmax", type=int, default=None)
@@ -215,7 +318,7 @@ def main(argv=None):
     res, *_ = run(xml, a.worlds, a.steps, a.dt, a.device, a.utter, nconmax=a.nconmax, njmax=a.njmax)
     res["G6"] = {
         "physics_steps_per_s_ratio": round(res["physics_steps_per_s"] / G6_REFERENCE, 4),
-        "comparable": res["utter"] == "fad_sim.assets.utter" and a.worlds == 1024 and a.dt == 0.001,
+        "comparable": res["utter"] == "fad_sim.convex" and a.worlds == 1024 and a.dt == 0.001,
         "note": "reference 105k = MJWarp full G1 scene with convex threads; placeholder top is not comparable",
     }
     print(json.dumps(res, indent=1))

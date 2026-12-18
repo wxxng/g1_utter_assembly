@@ -13,6 +13,9 @@ Checks (each prints PASS / FAIL / SKIP; exit code 1 on any FAIL):
                  reference kp, effective kd, armature, joint range; no others
   newton_coll    same model: only hand links collide, no robot self-collision
   newton_idle    0.5 s with targets at home: state finite, placeholder top moves < 1 mm in xy
+  newton_utter   with W1's convex-thread UTTER (skipped until fad_sim/thread/convex.py exists):
+                 SolverMuJoCo keeps the authored masks (hands 2/1, world 1/3, threads bit 8: thread
+                 pieces touch neither hands nor floor), top / legs at robot.build's poses, 0.5 s finite
   isaaclab_*     (--isaaclab) env builds kit-less on CPU, 50 zero-action steps, the
                  save_to_mjcf dump passes the same PD and collision checks
 """
@@ -125,6 +128,49 @@ def check_newton(xml, ref):
            errors=[] if ok else [f"finite={res['finite']} top drift {drift_mm:.3f} mm"])
 
 
+def check_newton_utter(xml, ref):
+    try:
+        import fad_sim.thread.convex  # noqa: F401  (W1)
+        from fad_sim.scene import newton_scene as ns
+    except ImportError as e:
+        record("newton_utter", None, reason=f"W1 convex UTTER not present ({e})")
+        return
+    res, model, solver, s0 = ns.run(xml, worlds=1, steps=500, dt=0.001, device="cpu", utter="convex",
+                                    use_mujoco_cpu=True, warmup=0)
+    m = solver.mj_model
+    errs = []
+    masks = {}
+    for g in range(m.ngeom):
+        if m.geom_contype[g] or m.geom_conaffinity[g]:
+            masks.setdefault((int(m.geom_contype[g]), int(m.geom_conaffinity[g])), 0)
+            masks[(int(m.geom_contype[g]), int(m.geom_conaffinity[g]))] += 1
+    hand = (2, 1)
+    thread = [k for k in masks if k[0] == 8 and k[1] == 8]
+    if hand not in masks:
+        errs.append(f"robot masks not preserved: {sorted(masks)}")
+    if not thread:
+        errs.append(f"thread masks (8/8) not preserved: {sorted(masks)}")
+    for a in thread:
+        for b in masks:
+            if b in ((2, 1), (1, 3)) and ((a[0] & b[1]) or (b[0] & a[1])):
+                errs.append(f"thread pieces {a} collide with {b}")
+    errs += ad.diff(ref, ad.pd_table(m, known=list(ref), ctrl_from_joint_range=True)[0], force_limit_min=1e5)
+    top, legs = ns.utter_world_poses()
+    import warp as wp
+    q = s0.joint_q.numpy()
+    n_act = len(ref)
+    free = q[n_act:].reshape(-1, 7)
+    want = [top] + legs
+    # after 0.5 s the parts may settle onto the table: compare xy only (z within 2 cm)
+    for k, (got, w) in enumerate(zip(free, want)):
+        wp_ = np.array(wp.transform_get_translation(w))
+        if np.linalg.norm(got[:2] - wp_[:2]) > 0.005 or abs(got[2] - wp_[2]) > 0.02:
+            errs.append(f"free body {k} at {np.round(got[:3], 4)}, placed at {np.round(wp_, 4)}")
+    if not res["finite"]:
+        errs.append("state not finite")
+    record("newton_utter", not errs, utter=res["utter"], ngeom=int(m.ngeom), masks=len(masks), errors=errs)
+
+
 def check_isaaclab(robot_dir, ref):
     try:
         import gymnasium as gym
@@ -175,6 +221,7 @@ def main():
     ref = check_reference(robot_dir)
     xml = check_robot_mjcf(robot_dir, os.path.join(tmp, "robot"))
     check_newton(xml, ref)
+    check_newton_utter(xml, ref)
     if a.isaaclab:
         check_isaaclab(robot_dir, ref)
     fails = [k for k, v in RESULTS.items() if v["status"] == "FAIL"]

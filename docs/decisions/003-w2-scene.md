@@ -21,7 +21,8 @@ The MuJoCo reference scene is `g1_utter/robot.py` (`build()`): pelvis fixed, leg
 - `fad_sim/scene/g1_sharpa.py` reads gains, home pose, collision rule and layout from `g1_utter.robot` (import, never copy), so upstream retuning flows through.
 - Robot import: robot-only MJCF from `robot._robot_spec()` with joint damping and armature zeroed (the actuator config supplies them). Newton path: `ModelBuilder.add_mjcf`. Isaac Lab path: MJCF -> USD (`mujoco-usd-converter`) -> `UsdFileCfg`; `MjcfFileCfg` stays selectable (`FAD_ROBOT_IMPORTER=mjcf`) for machines with Isaac Sim.
 - Equality check: `fad_sim/scene/actuator_diff.py` compares, per actuated joint, servo type, kp, effective kd, armature, range and force limit, plus the collision filter, against `reference_pd_table()` (what robot.build assigns). It reads any compiled MuJoCo model, including `MJWarpSolverCfg.save_to_mjcf` dumps from the GPU run.
-- UTTER: placeholder top box until W1 provides `fad_sim/assets/utter.py:add_utter(builder, xform)`. G6 numbers on the placeholder are marked not comparable.
+- UTTER: W1's `build_utter_convex` at robot.build's poses when `fad_sim/thread/convex.py` exists (W1 branch `claude/project-thread-z7rliu`, commit a590dc1), otherwise a placeholder top box. G6 numbers on the placeholder are marked not comparable.
+- Collision masks: SolverMuJoCo keeps authored contype / conaffinity only when every colliding shape carries them in one `mujoco:collision_mask_domain` (W1 finding). The scene tags robot 2/1 and world 1/3 (robot.build's values) and re-applies W1's domain after `replicate()`, because `replicate()` gives each source builder a new domain id (code-verified: without the re-tag the solver regenerated masks).
 
 ## Results (code-verified, stub robot: 37 actuated joints; W2 container, CPU, 2026-12-18)
 
@@ -31,6 +32,7 @@ The MuJoCo reference scene is `g1_utter/robot.py` (`build()`): pelvis fixed, leg
 | Newton `add_mjcf` + SolverMuJoCo (MuJoCo CPU, 1 world) | 37/37 equal (kp, kd, armature, range); hands only collide; no self-collision |
 | Isaac Lab task, kit-less, CPU, 2 envs, 50 steps | runs, obs 154 = 3 x 37 + 43, no termination; save_to_mjcf dump 37/37 equal, collision filter equal |
 | rsl_rl PPO through `fad_sim.tasks.run train`, 8 envs, 3 iterations, CPU | runs |
+| Newton scene + W1 convex UTTER (a590dc1 files overlaid, not committed here), MuJoCo CPU, 0.5 s | masks kept (hands 2/1, world 1/3, UTTER 1/1, threads 8/8, bore 9/9); threads touch neither hands nor floor; top and leg poses equal robot.build's (mujoco 3.6) to 0.1 mm; finite |
 
 The real robot (61 actuated joints) has not been checked: it needs `G1_SHARPA_DIR` on a GPU node.
 
