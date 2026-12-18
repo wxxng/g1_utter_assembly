@@ -1,0 +1,2963 @@
+{
+ "summary": {
+  "ref": {
+   "seated": 139,
+   "cases": 144,
+   "not_seated": [
+    [
+     3,
+     140.0,
+     -1.33
+    ],
+    [
+     3,
+     150.0,
+     3.2
+    ],
+    [
+     0,
+     160.0,
+     3.18
+    ],
+    [
+     3,
+     210.0,
+     4.97
+    ],
+    [
+     3,
+     250.0,
+     5.06
+    ]
+   ],
+   "t_seat_median_s": 1.269999999999971,
+   "t_seat_max_s": 7.680000000000899
+  },
+  "newton": {
+   "seated": 139,
+   "cases": 144,
+   "not_seated": [
+    [
+     3,
+     140.0,
+     14.51
+    ],
+    [
+     3,
+     150.0,
+     3.2
+    ],
+    [
+     0,
+     160.0,
+     3.18
+    ],
+    [
+     0,
+     190.0,
+     3.32
+    ],
+    [
+     1,
+     320.0,
+     5.37
+    ]
+   ],
+   "t_seat_median_s": 1.2899999999999687,
+   "t_seat_max_s": 4.739999999999918
+  },
+  "agreement": "140/144"
+ },
+ "cases": [
+  {
+   "model": "newton",
+   "case": 0,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 0.0,
+   "final_depth_mm": 22.00246175297974,
+   "seated": true,
+   "t_seat": 1.1399999999999852
+  },
+  {
+   "model": "newton",
+   "case": 1,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 0.0,
+   "final_depth_mm": 22.003212553722744,
+   "seated": true,
+   "t_seat": 1.1299999999999863
+  },
+  {
+   "model": "newton",
+   "case": 2,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 0.0,
+   "final_depth_mm": 22.02271316975843,
+   "seated": true,
+   "t_seat": 1.1499999999999841
+  },
+  {
+   "model": "newton",
+   "case": 3,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 0.0,
+   "final_depth_mm": 22.00125093921906,
+   "seated": true,
+   "t_seat": 1.1899999999999797
+  },
+  {
+   "model": "newton",
+   "case": 4,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 10.0,
+   "final_depth_mm": 22.00696015840436,
+   "seated": true,
+   "t_seat": 1.0999999999999897
+  },
+  {
+   "model": "newton",
+   "case": 5,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 10.0,
+   "final_depth_mm": 22.00669169979139,
+   "seated": true,
+   "t_seat": 1.1899999999999797
+  },
+  {
+   "model": "newton",
+   "case": 6,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 10.0,
+   "final_depth_mm": 22.022450479956095,
+   "seated": true,
+   "t_seat": 1.1199999999999875
+  },
+  {
+   "model": "newton",
+   "case": 7,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 10.0,
+   "final_depth_mm": 22.006374162759446,
+   "seated": true,
+   "t_seat": 1.2199999999999764
+  },
+  {
+   "model": "newton",
+   "case": 8,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 20.0,
+   "final_depth_mm": 22.015312698009275,
+   "seated": true,
+   "t_seat": 1.0799999999999919
+  },
+  {
+   "model": "newton",
+   "case": 9,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 20.0,
+   "final_depth_mm": 22.00494156501876,
+   "seated": true,
+   "t_seat": 1.1299999999999863
+  },
+  {
+   "model": "newton",
+   "case": 10,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 20.0,
+   "final_depth_mm": 22.008123062298385,
+   "seated": true,
+   "t_seat": 1.1199999999999875
+  },
+  {
+   "model": "newton",
+   "case": 11,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 20.0,
+   "final_depth_mm": 22.00791163628327,
+   "seated": true,
+   "t_seat": 1.1299999999999863
+  },
+  {
+   "model": "newton",
+   "case": 12,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 30.0,
+   "final_depth_mm": 22.01672167796239,
+   "seated": true,
+   "t_seat": 1.0999999999999897
+  },
+  {
+   "model": "newton",
+   "case": 13,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 30.0,
+   "final_depth_mm": 22.00636196811443,
+   "seated": true,
+   "t_seat": 1.159999999999983
+  },
+  {
+   "model": "newton",
+   "case": 14,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 30.0,
+   "final_depth_mm": 22.00118088955292,
+   "seated": true,
+   "t_seat": 1.1299999999999863
+  },
+  {
+   "model": "newton",
+   "case": 15,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 30.0,
+   "final_depth_mm": 22.01722381898652,
+   "seated": true,
+   "t_seat": 1.0899999999999908
+  },
+  {
+   "model": "newton",
+   "case": 16,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 40.0,
+   "final_depth_mm": 22.005463248133132,
+   "seated": true,
+   "t_seat": 1.0999999999999897
+  },
+  {
+   "model": "newton",
+   "case": 17,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 40.0,
+   "final_depth_mm": 22.001281361630188,
+   "seated": true,
+   "t_seat": 1.1099999999999886
+  },
+  {
+   "model": "newton",
+   "case": 18,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 40.0,
+   "final_depth_mm": 22.00141451336087,
+   "seated": true,
+   "t_seat": 1.1199999999999875
+  },
+  {
+   "model": "newton",
+   "case": 19,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 40.0,
+   "final_depth_mm": 22.001587249808885,
+   "seated": true,
+   "t_seat": 1.1099999999999886
+  },
+  {
+   "model": "newton",
+   "case": 20,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 50.0,
+   "final_depth_mm": 22.006347793955822,
+   "seated": true,
+   "t_seat": 1.1399999999999852
+  },
+  {
+   "model": "newton",
+   "case": 21,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 50.0,
+   "final_depth_mm": 22.002649544101903,
+   "seated": true,
+   "t_seat": 1.1299999999999863
+  },
+  {
+   "model": "newton",
+   "case": 22,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 50.0,
+   "final_depth_mm": 22.001441020638836,
+   "seated": true,
+   "t_seat": 1.0799999999999919
+  },
+  {
+   "model": "newton",
+   "case": 23,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 50.0,
+   "final_depth_mm": 22.004233961040836,
+   "seated": true,
+   "t_seat": 1.069999999999993
+  },
+  {
+   "model": "newton",
+   "case": 24,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 60.0,
+   "final_depth_mm": 22.001179621202088,
+   "seated": true,
+   "t_seat": 3.8199999999996903
+  },
+  {
+   "model": "newton",
+   "case": 25,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 60.0,
+   "final_depth_mm": 24.414802517858533,
+   "seated": true,
+   "t_seat": 4.739999999999918
+  },
+  {
+   "model": "newton",
+   "case": 26,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 60.0,
+   "final_depth_mm": 22.001763722417355,
+   "seated": true,
+   "t_seat": 1.3999999999999566
+  },
+  {
+   "model": "newton",
+   "case": 27,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 60.0,
+   "final_depth_mm": 22.012962098858484,
+   "seated": true,
+   "t_seat": 1.5799999999999368
+  },
+  {
+   "model": "newton",
+   "case": 28,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 70.0,
+   "final_depth_mm": 22.002766040165866,
+   "seated": true,
+   "t_seat": 1.3899999999999577
+  },
+  {
+   "model": "newton",
+   "case": 29,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 70.0,
+   "final_depth_mm": 22.01057380154471,
+   "seated": true,
+   "t_seat": 2.0299999999998875
+  },
+  {
+   "model": "newton",
+   "case": 30,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 70.0,
+   "final_depth_mm": 22.001401800695515,
+   "seated": true,
+   "t_seat": 1.4299999999999533
+  },
+  {
+   "model": "newton",
+   "case": 31,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 70.0,
+   "final_depth_mm": 22.019875836173487,
+   "seated": true,
+   "t_seat": 1.45999999999995
+  },
+  {
+   "model": "newton",
+   "case": 32,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 80.0,
+   "final_depth_mm": 22.00128081031767,
+   "seated": true,
+   "t_seat": 2.0299999999998875
+  },
+  {
+   "model": "newton",
+   "case": 33,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 80.0,
+   "final_depth_mm": 22.01322231074557,
+   "seated": true,
+   "t_seat": 1.3999999999999566
+  },
+  {
+   "model": "newton",
+   "case": 34,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 80.0,
+   "final_depth_mm": 22.01808804772332,
+   "seated": true,
+   "t_seat": 1.3099999999999665
+  },
+  {
+   "model": "newton",
+   "case": 35,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 80.0,
+   "final_depth_mm": 22.00619903194654,
+   "seated": true,
+   "t_seat": 1.4299999999999533
+  },
+  {
+   "model": "newton",
+   "case": 36,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 90.0,
+   "final_depth_mm": 22.007175626068566,
+   "seated": true,
+   "t_seat": 1.3899999999999577
+  },
+  {
+   "model": "newton",
+   "case": 37,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 90.0,
+   "final_depth_mm": 22.019194829038703,
+   "seated": true,
+   "t_seat": 1.4999999999999456
+  },
+  {
+   "model": "newton",
+   "case": 38,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 90.0,
+   "final_depth_mm": 22.0381688321028,
+   "seated": true,
+   "t_seat": 1.36999999999996
+  },
+  {
+   "model": "newton",
+   "case": 39,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 90.0,
+   "final_depth_mm": 22.001396807127044,
+   "seated": true,
+   "t_seat": 1.3799999999999588
+  },
+  {
+   "model": "newton",
+   "case": 40,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 100.0,
+   "final_depth_mm": 22.00121026548893,
+   "seated": true,
+   "t_seat": 1.3099999999999665
+  },
+  {
+   "model": "newton",
+   "case": 41,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 100.0,
+   "final_depth_mm": 22.001987342149842,
+   "seated": true,
+   "t_seat": 1.4399999999999522
+  },
+  {
+   "model": "newton",
+   "case": 42,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 100.0,
+   "final_depth_mm": 22.00114850184611,
+   "seated": true,
+   "t_seat": 1.359999999999961
+  },
+  {
+   "model": "newton",
+   "case": 43,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 100.0,
+   "final_depth_mm": 22.004541919291725,
+   "seated": true,
+   "t_seat": 1.5399999999999412
+  },
+  {
+   "model": "newton",
+   "case": 44,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 110.0,
+   "final_depth_mm": 22.020417447510724,
+   "seated": true,
+   "t_seat": 1.3199999999999654
+  },
+  {
+   "model": "newton",
+   "case": 45,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 110.0,
+   "final_depth_mm": 22.001403595699223,
+   "seated": true,
+   "t_seat": 1.359999999999961
+  },
+  {
+   "model": "newton",
+   "case": 46,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 110.0,
+   "final_depth_mm": 22.00135493681404,
+   "seated": true,
+   "t_seat": 1.4399999999999522
+  },
+  {
+   "model": "newton",
+   "case": 47,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 110.0,
+   "final_depth_mm": 22.013815573003154,
+   "seated": true,
+   "t_seat": 1.3099999999999665
+  },
+  {
+   "model": "newton",
+   "case": 48,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 120.0,
+   "final_depth_mm": 24.41124846718735,
+   "seated": true,
+   "t_seat": 0.7500000000000006
+  },
+  {
+   "model": "newton",
+   "case": 49,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 120.0,
+   "final_depth_mm": 22.02200421391719,
+   "seated": true,
+   "t_seat": 1.3999999999999566
+  },
+  {
+   "model": "newton",
+   "case": 50,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 120.0,
+   "final_depth_mm": 22.00132292009243,
+   "seated": true,
+   "t_seat": 1.3799999999999588
+  },
+  {
+   "model": "newton",
+   "case": 51,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 120.0,
+   "final_depth_mm": 22.015393429322536,
+   "seated": true,
+   "t_seat": 1.359999999999961
+  },
+  {
+   "model": "newton",
+   "case": 52,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 130.0,
+   "final_depth_mm": 22.004754878397936,
+   "seated": true,
+   "t_seat": 1.359999999999961
+  },
+  {
+   "model": "newton",
+   "case": 53,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 130.0,
+   "final_depth_mm": 22.025391755095523,
+   "seated": true,
+   "t_seat": 1.3099999999999665
+  },
+  {
+   "model": "newton",
+   "case": 54,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 130.0,
+   "final_depth_mm": 22.005229367036,
+   "seated": true,
+   "t_seat": 1.4799999999999478
+  },
+  {
+   "model": "newton",
+   "case": 55,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 130.0,
+   "final_depth_mm": 22.004963383949505,
+   "seated": true,
+   "t_seat": 2.389999999999848
+  },
+  {
+   "model": "newton",
+   "case": 56,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 140.0,
+   "final_depth_mm": 22.004349242540673,
+   "seated": true,
+   "t_seat": 1.3199999999999654
+  },
+  {
+   "model": "newton",
+   "case": 57,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 140.0,
+   "final_depth_mm": 22.013608624066254,
+   "seated": true,
+   "t_seat": 1.3299999999999643
+  },
+  {
+   "model": "newton",
+   "case": 58,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 140.0,
+   "final_depth_mm": 22.009207257417252,
+   "seated": true,
+   "t_seat": 1.3199999999999654
+  },
+  {
+   "model": "newton",
+   "case": 59,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 140.0,
+   "final_depth_mm": 14.506827531366046,
+   "seated": false,
+   "t_seat": null
+  },
+  {
+   "model": "newton",
+   "case": 60,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 150.0,
+   "final_depth_mm": 22.007112942540022,
+   "seated": true,
+   "t_seat": 1.2999999999999676
+  },
+  {
+   "model": "newton",
+   "case": 61,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 150.0,
+   "final_depth_mm": 22.00121707718551,
+   "seated": true,
+   "t_seat": 1.3299999999999643
+  },
+  {
+   "model": "newton",
+   "case": 62,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 150.0,
+   "final_depth_mm": 22.001207933310127,
+   "seated": true,
+   "t_seat": 1.3199999999999654
+  },
+  {
+   "model": "newton",
+   "case": 63,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 150.0,
+   "final_depth_mm": 3.200278069997098,
+   "seated": false,
+   "t_seat": null
+  },
+  {
+   "model": "newton",
+   "case": 64,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 160.0,
+   "final_depth_mm": 3.1830512245813374,
+   "seated": false,
+   "t_seat": null
+  },
+  {
+   "model": "newton",
+   "case": 65,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 160.0,
+   "final_depth_mm": 22.014612938658377,
+   "seated": true,
+   "t_seat": 1.36999999999996
+  },
+  {
+   "model": "newton",
+   "case": 66,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 160.0,
+   "final_depth_mm": 22.001149880941213,
+   "seated": true,
+   "t_seat": 1.3799999999999588
+  },
+  {
+   "model": "newton",
+   "case": 67,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 160.0,
+   "final_depth_mm": 22.009850573378323,
+   "seated": true,
+   "t_seat": 1.3499999999999621
+  },
+  {
+   "model": "newton",
+   "case": 68,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 170.0,
+   "final_depth_mm": 22.007838814084845,
+   "seated": true,
+   "t_seat": 1.3799999999999588
+  },
+  {
+   "model": "newton",
+   "case": 69,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 170.0,
+   "final_depth_mm": 22.02113316344456,
+   "seated": true,
+   "t_seat": 1.3799999999999588
+  },
+  {
+   "model": "newton",
+   "case": 70,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 170.0,
+   "final_depth_mm": 22.00743097566017,
+   "seated": true,
+   "t_seat": 1.359999999999961
+  },
+  {
+   "model": "newton",
+   "case": 71,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 170.0,
+   "final_depth_mm": 22.02040496394602,
+   "seated": true,
+   "t_seat": 1.259999999999972
+  },
+  {
+   "model": "newton",
+   "case": 72,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 180.0,
+   "final_depth_mm": 22.021645231099527,
+   "seated": true,
+   "t_seat": 1.3399999999999632
+  },
+  {
+   "model": "newton",
+   "case": 73,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 180.0,
+   "final_depth_mm": 22.006307542639064,
+   "seated": true,
+   "t_seat": 1.3199999999999654
+  },
+  {
+   "model": "newton",
+   "case": 74,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 180.0,
+   "final_depth_mm": 22.028107168321995,
+   "seated": true,
+   "t_seat": 1.359999999999961
+  },
+  {
+   "model": "newton",
+   "case": 75,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 180.0,
+   "final_depth_mm": 22.029012745699653,
+   "seated": true,
+   "t_seat": 1.36999999999996
+  },
+  {
+   "model": "newton",
+   "case": 76,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 190.0,
+   "final_depth_mm": 3.3233368591285584,
+   "seated": false,
+   "t_seat": null
+  },
+  {
+   "model": "newton",
+   "case": 77,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 190.0,
+   "final_depth_mm": 22.02543225528037,
+   "seated": true,
+   "t_seat": 1.3299999999999643
+  },
+  {
+   "model": "newton",
+   "case": 78,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 190.0,
+   "final_depth_mm": 22.002880946827112,
+   "seated": true,
+   "t_seat": 1.4299999999999533
+  },
+  {
+   "model": "newton",
+   "case": 79,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 190.0,
+   "final_depth_mm": 22.002465885106922,
+   "seated": true,
+   "t_seat": 1.3099999999999665
+  },
+  {
+   "model": "newton",
+   "case": 80,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 200.0,
+   "final_depth_mm": 22.00126308952261,
+   "seated": true,
+   "t_seat": 1.2899999999999687
+  },
+  {
+   "model": "newton",
+   "case": 81,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 200.0,
+   "final_depth_mm": 22.001840498513907,
+   "seated": true,
+   "t_seat": 1.2999999999999676
+  },
+  {
+   "model": "newton",
+   "case": 82,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 200.0,
+   "final_depth_mm": 22.001314188878688,
+   "seated": true,
+   "t_seat": 1.5299999999999423
+  },
+  {
+   "model": "newton",
+   "case": 83,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 200.0,
+   "final_depth_mm": 22.00727447845429,
+   "seated": true,
+   "t_seat": 1.3499999999999621
+  },
+  {
+   "model": "newton",
+   "case": 84,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 210.0,
+   "final_depth_mm": 22.00516655495421,
+   "seated": true,
+   "t_seat": 1.3899999999999577
+  },
+  {
+   "model": "newton",
+   "case": 85,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 210.0,
+   "final_depth_mm": 22.001198364761834,
+   "seated": true,
+   "t_seat": 1.269999999999971
+  },
+  {
+   "model": "newton",
+   "case": 86,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 210.0,
+   "final_depth_mm": 22.022165864416788,
+   "seated": true,
+   "t_seat": 1.3199999999999654
+  },
+  {
+   "model": "newton",
+   "case": 87,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 210.0,
+   "final_depth_mm": 22.001455388236966,
+   "seated": true,
+   "t_seat": 1.2899999999999687
+  },
+  {
+   "model": "newton",
+   "case": 88,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 220.0,
+   "final_depth_mm": 22.00795441856242,
+   "seated": true,
+   "t_seat": 1.2899999999999687
+  },
+  {
+   "model": "newton",
+   "case": 89,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 220.0,
+   "final_depth_mm": 22.01497927410974,
+   "seated": true,
+   "t_seat": 1.3199999999999654
+  },
+  {
+   "model": "newton",
+   "case": 90,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 220.0,
+   "final_depth_mm": 22.00128008963403,
+   "seated": true,
+   "t_seat": 1.2899999999999687
+  },
+  {
+   "model": "newton",
+   "case": 91,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 220.0,
+   "final_depth_mm": 22.027277662750905,
+   "seated": true,
+   "t_seat": 1.3299999999999643
+  },
+  {
+   "model": "newton",
+   "case": 92,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 230.0,
+   "final_depth_mm": 22.001421139048546,
+   "seated": true,
+   "t_seat": 1.3299999999999643
+  },
+  {
+   "model": "newton",
+   "case": 93,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 230.0,
+   "final_depth_mm": 22.004373975761755,
+   "seated": true,
+   "t_seat": 1.2499999999999731
+  },
+  {
+   "model": "newton",
+   "case": 94,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 230.0,
+   "final_depth_mm": 22.030340955225764,
+   "seated": true,
+   "t_seat": 1.2999999999999676
+  },
+  {
+   "model": "newton",
+   "case": 95,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 230.0,
+   "final_depth_mm": 22.00645757198874,
+   "seated": true,
+   "t_seat": 1.359999999999961
+  },
+  {
+   "model": "newton",
+   "case": 96,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 240.0,
+   "final_depth_mm": 22.007004724219556,
+   "seated": true,
+   "t_seat": 1.3199999999999654
+  },
+  {
+   "model": "newton",
+   "case": 97,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 240.0,
+   "final_depth_mm": 22.005739088483388,
+   "seated": true,
+   "t_seat": 1.2899999999999687
+  },
+  {
+   "model": "newton",
+   "case": 98,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 240.0,
+   "final_depth_mm": 22.005522531896418,
+   "seated": true,
+   "t_seat": 1.259999999999972
+  },
+  {
+   "model": "newton",
+   "case": 99,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 240.0,
+   "final_depth_mm": 22.01003142818906,
+   "seated": true,
+   "t_seat": 1.8999999999999015
+  },
+  {
+   "model": "newton",
+   "case": 100,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 250.0,
+   "final_depth_mm": 22.00124246285689,
+   "seated": true,
+   "t_seat": 1.2799999999999698
+  },
+  {
+   "model": "newton",
+   "case": 101,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 250.0,
+   "final_depth_mm": 22.033830070271495,
+   "seated": true,
+   "t_seat": 1.2799999999999698
+  },
+  {
+   "model": "newton",
+   "case": 102,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 250.0,
+   "final_depth_mm": 22.006402371812385,
+   "seated": true,
+   "t_seat": 1.2399999999999742
+  },
+  {
+   "model": "newton",
+   "case": 103,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 250.0,
+   "final_depth_mm": 22.001149146782556,
+   "seated": true,
+   "t_seat": 1.2899999999999687
+  },
+  {
+   "model": "newton",
+   "case": 104,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 260.0,
+   "final_depth_mm": 22.006831851955226,
+   "seated": true,
+   "t_seat": 1.3099999999999665
+  },
+  {
+   "model": "newton",
+   "case": 105,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 260.0,
+   "final_depth_mm": 22.02654382750164,
+   "seated": true,
+   "t_seat": 1.2899999999999687
+  },
+  {
+   "model": "newton",
+   "case": 106,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 260.0,
+   "final_depth_mm": 22.006637398900477,
+   "seated": true,
+   "t_seat": 1.2999999999999676
+  },
+  {
+   "model": "newton",
+   "case": 107,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 260.0,
+   "final_depth_mm": 22.02452179202328,
+   "seated": true,
+   "t_seat": 1.2299999999999753
+  },
+  {
+   "model": "newton",
+   "case": 108,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 270.0,
+   "final_depth_mm": 22.00440669799655,
+   "seated": true,
+   "t_seat": 1.2099999999999775
+  },
+  {
+   "model": "newton",
+   "case": 109,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 270.0,
+   "final_depth_mm": 22.018455337405992,
+   "seated": true,
+   "t_seat": 1.259999999999972
+  },
+  {
+   "model": "newton",
+   "case": 110,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 270.0,
+   "final_depth_mm": 22.008349749572275,
+   "seated": true,
+   "t_seat": 1.259999999999972
+  },
+  {
+   "model": "newton",
+   "case": 111,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 270.0,
+   "final_depth_mm": 22.00115993320923,
+   "seated": true,
+   "t_seat": 1.3199999999999654
+  },
+  {
+   "model": "newton",
+   "case": 112,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 280.0,
+   "final_depth_mm": 22.005345038585258,
+   "seated": true,
+   "t_seat": 1.2099999999999775
+  },
+  {
+   "model": "newton",
+   "case": 113,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 280.0,
+   "final_depth_mm": 22.00865056069064,
+   "seated": true,
+   "t_seat": 1.2099999999999775
+  },
+  {
+   "model": "newton",
+   "case": 114,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 280.0,
+   "final_depth_mm": 22.01804350003522,
+   "seated": true,
+   "t_seat": 1.2499999999999731
+  },
+  {
+   "model": "newton",
+   "case": 115,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 280.0,
+   "final_depth_mm": 22.03089447534028,
+   "seated": true,
+   "t_seat": 1.2199999999999764
+  },
+  {
+   "model": "newton",
+   "case": 116,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 290.0,
+   "final_depth_mm": 22.01342940925216,
+   "seated": true,
+   "t_seat": 1.1899999999999797
+  },
+  {
+   "model": "newton",
+   "case": 117,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 290.0,
+   "final_depth_mm": 22.009157249634054,
+   "seated": true,
+   "t_seat": 1.269999999999971
+  },
+  {
+   "model": "newton",
+   "case": 118,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 290.0,
+   "final_depth_mm": 22.003851695103222,
+   "seated": true,
+   "t_seat": 1.2099999999999775
+  },
+  {
+   "model": "newton",
+   "case": 119,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 290.0,
+   "final_depth_mm": 22.015444371392473,
+   "seated": true,
+   "t_seat": 1.2199999999999764
+  },
+  {
+   "model": "newton",
+   "case": 120,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 300.0,
+   "final_depth_mm": 22.0036688827909,
+   "seated": true,
+   "t_seat": 1.269999999999971
+  },
+  {
+   "model": "newton",
+   "case": 121,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 300.0,
+   "final_depth_mm": 22.00692404663413,
+   "seated": true,
+   "t_seat": 1.2499999999999731
+  },
+  {
+   "model": "newton",
+   "case": 122,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 300.0,
+   "final_depth_mm": 22.001226799067137,
+   "seated": true,
+   "t_seat": 1.2199999999999764
+  },
+  {
+   "model": "newton",
+   "case": 123,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 300.0,
+   "final_depth_mm": 22.023550298746574,
+   "seated": true,
+   "t_seat": 1.4099999999999555
+  },
+  {
+   "model": "newton",
+   "case": 124,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 310.0,
+   "final_depth_mm": 22.005421949178462,
+   "seated": true,
+   "t_seat": 1.169999999999982
+  },
+  {
+   "model": "newton",
+   "case": 125,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 310.0,
+   "final_depth_mm": 22.006618965992363,
+   "seated": true,
+   "t_seat": 1.2399999999999742
+  },
+  {
+   "model": "newton",
+   "case": 126,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 310.0,
+   "final_depth_mm": 22.028546465361497,
+   "seated": true,
+   "t_seat": 1.169999999999982
+  },
+  {
+   "model": "newton",
+   "case": 127,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 310.0,
+   "final_depth_mm": 22.00273526803431,
+   "seated": true,
+   "t_seat": 1.1899999999999797
+  },
+  {
+   "model": "newton",
+   "case": 128,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 320.0,
+   "final_depth_mm": 22.001121105468524,
+   "seated": true,
+   "t_seat": 1.2199999999999764
+  },
+  {
+   "model": "newton",
+   "case": 129,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 320.0,
+   "final_depth_mm": 5.365507046439051,
+   "seated": false,
+   "t_seat": null
+  },
+  {
+   "model": "newton",
+   "case": 130,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 320.0,
+   "final_depth_mm": 22.000978441273833,
+   "seated": true,
+   "t_seat": 1.1999999999999786
+  },
+  {
+   "model": "newton",
+   "case": 131,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 320.0,
+   "final_depth_mm": 22.004641740424105,
+   "seated": true,
+   "t_seat": 1.169999999999982
+  },
+  {
+   "model": "newton",
+   "case": 132,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 330.0,
+   "final_depth_mm": 22.00282787289685,
+   "seated": true,
+   "t_seat": 1.159999999999983
+  },
+  {
+   "model": "newton",
+   "case": 133,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 330.0,
+   "final_depth_mm": 22.001131336603116,
+   "seated": true,
+   "t_seat": 1.169999999999982
+  },
+  {
+   "model": "newton",
+   "case": 134,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 330.0,
+   "final_depth_mm": 22.02752210099822,
+   "seated": true,
+   "t_seat": 1.1899999999999797
+  },
+  {
+   "model": "newton",
+   "case": 135,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 330.0,
+   "final_depth_mm": 22.023697198895153,
+   "seated": true,
+   "t_seat": 1.169999999999982
+  },
+  {
+   "model": "newton",
+   "case": 136,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 340.0,
+   "final_depth_mm": 22.035322547184936,
+   "seated": true,
+   "t_seat": 1.4199999999999544
+  },
+  {
+   "model": "newton",
+   "case": 137,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 340.0,
+   "final_depth_mm": 22.023621131317263,
+   "seated": true,
+   "t_seat": 1.169999999999982
+  },
+  {
+   "model": "newton",
+   "case": 138,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 340.0,
+   "final_depth_mm": 22.0111674108173,
+   "seated": true,
+   "t_seat": 1.1399999999999852
+  },
+  {
+   "model": "newton",
+   "case": 139,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 340.0,
+   "final_depth_mm": 22.00674421039204,
+   "seated": true,
+   "t_seat": 1.1399999999999852
+  },
+  {
+   "model": "newton",
+   "case": 140,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 350.0,
+   "final_depth_mm": 22.006606409770285,
+   "seated": true,
+   "t_seat": 1.1399999999999852
+  },
+  {
+   "model": "newton",
+   "case": 141,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 350.0,
+   "final_depth_mm": 22.0206085032722,
+   "seated": true,
+   "t_seat": 1.159999999999983
+  },
+  {
+   "model": "newton",
+   "case": 142,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 350.0,
+   "final_depth_mm": 22.024856629199007,
+   "seated": true,
+   "t_seat": 1.1399999999999852
+  },
+  {
+   "model": "newton",
+   "case": 143,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 350.0,
+   "final_depth_mm": 22.013230999035837,
+   "seated": true,
+   "t_seat": 1.159999999999983
+  },
+  {
+   "model": "ref",
+   "case": 0,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 0.0,
+   "final_depth_mm": 22.01275366894447,
+   "seated": true,
+   "t_seat": 1.1299999999999863
+  },
+  {
+   "model": "ref",
+   "case": 1,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 0.0,
+   "final_depth_mm": 22.014701527649823,
+   "seated": true,
+   "t_seat": 1.1199999999999875
+  },
+  {
+   "model": "ref",
+   "case": 2,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 0.0,
+   "final_depth_mm": 22.028193358687854,
+   "seated": true,
+   "t_seat": 1.1199999999999875
+  },
+  {
+   "model": "ref",
+   "case": 3,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 0.0,
+   "final_depth_mm": 22.023756072169768,
+   "seated": true,
+   "t_seat": 1.1299999999999863
+  },
+  {
+   "model": "ref",
+   "case": 4,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 10.0,
+   "final_depth_mm": 22.02382262056888,
+   "seated": true,
+   "t_seat": 1.169999999999982
+  },
+  {
+   "model": "ref",
+   "case": 5,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 10.0,
+   "final_depth_mm": 22.006692179402023,
+   "seated": true,
+   "t_seat": 1.1399999999999852
+  },
+  {
+   "model": "ref",
+   "case": 6,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 10.0,
+   "final_depth_mm": 22.008380059456446,
+   "seated": true,
+   "t_seat": 1.1299999999999863
+  },
+  {
+   "model": "ref",
+   "case": 7,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 10.0,
+   "final_depth_mm": 22.01307755127747,
+   "seated": true,
+   "t_seat": 1.1399999999999852
+  },
+  {
+   "model": "ref",
+   "case": 8,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 20.0,
+   "final_depth_mm": 22.006661304764364,
+   "seated": true,
+   "t_seat": 1.1499999999999841
+  },
+  {
+   "model": "ref",
+   "case": 9,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 20.0,
+   "final_depth_mm": 22.023771330638652,
+   "seated": true,
+   "t_seat": 1.0999999999999897
+  },
+  {
+   "model": "ref",
+   "case": 10,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 20.0,
+   "final_depth_mm": 22.00577191913414,
+   "seated": true,
+   "t_seat": 1.059999999999994
+  },
+  {
+   "model": "ref",
+   "case": 11,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 20.0,
+   "final_depth_mm": 22.01922604091138,
+   "seated": true,
+   "t_seat": 1.1199999999999875
+  },
+  {
+   "model": "ref",
+   "case": 12,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 30.0,
+   "final_depth_mm": 22.022243844285452,
+   "seated": true,
+   "t_seat": 1.169999999999982
+  },
+  {
+   "model": "ref",
+   "case": 13,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 30.0,
+   "final_depth_mm": 22.030422486660353,
+   "seated": true,
+   "t_seat": 1.1499999999999841
+  },
+  {
+   "model": "ref",
+   "case": 14,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 30.0,
+   "final_depth_mm": 22.01702824395371,
+   "seated": true,
+   "t_seat": 1.0999999999999897
+  },
+  {
+   "model": "ref",
+   "case": 15,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 30.0,
+   "final_depth_mm": 22.036570148381777,
+   "seated": true,
+   "t_seat": 1.059999999999994
+  },
+  {
+   "model": "ref",
+   "case": 16,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 40.0,
+   "final_depth_mm": 22.015821010407628,
+   "seated": true,
+   "t_seat": 1.1999999999999786
+  },
+  {
+   "model": "ref",
+   "case": 17,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 40.0,
+   "final_depth_mm": 22.00138979318991,
+   "seated": true,
+   "t_seat": 1.0799999999999919
+  },
+  {
+   "model": "ref",
+   "case": 18,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 40.0,
+   "final_depth_mm": 22.014440750287307,
+   "seated": true,
+   "t_seat": 1.159999999999983
+  },
+  {
+   "model": "ref",
+   "case": 19,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 40.0,
+   "final_depth_mm": 22.001849515964146,
+   "seated": true,
+   "t_seat": 1.1099999999999886
+  },
+  {
+   "model": "ref",
+   "case": 20,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 50.0,
+   "final_depth_mm": 22.001435205336517,
+   "seated": true,
+   "t_seat": 1.1099999999999886
+  },
+  {
+   "model": "ref",
+   "case": 21,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 50.0,
+   "final_depth_mm": 22.017649074744376,
+   "seated": true,
+   "t_seat": 1.1299999999999863
+  },
+  {
+   "model": "ref",
+   "case": 22,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 50.0,
+   "final_depth_mm": 22.03917553224856,
+   "seated": true,
+   "t_seat": 1.1299999999999863
+  },
+  {
+   "model": "ref",
+   "case": 23,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 50.0,
+   "final_depth_mm": 22.014768153030627,
+   "seated": true,
+   "t_seat": 1.1099999999999886
+  },
+  {
+   "model": "ref",
+   "case": 24,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 60.0,
+   "final_depth_mm": 22.00968360035417,
+   "seated": true,
+   "t_seat": 4.719999999999911
+  },
+  {
+   "model": "ref",
+   "case": 25,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 60.0,
+   "final_depth_mm": 22.004245589501377,
+   "seated": true,
+   "t_seat": 1.6999999999999236
+  },
+  {
+   "model": "ref",
+   "case": 26,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 60.0,
+   "final_depth_mm": 22.00915492761097,
+   "seated": true,
+   "t_seat": 1.7899999999999137
+  },
+  {
+   "model": "ref",
+   "case": 27,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 60.0,
+   "final_depth_mm": 22.011385295026926,
+   "seated": true,
+   "t_seat": 2.27999999999986
+  },
+  {
+   "model": "ref",
+   "case": 28,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 70.0,
+   "final_depth_mm": 22.02340684423256,
+   "seated": true,
+   "t_seat": 1.4299999999999533
+  },
+  {
+   "model": "ref",
+   "case": 29,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 70.0,
+   "final_depth_mm": 22.011936474605342,
+   "seated": true,
+   "t_seat": 1.4899999999999467
+  },
+  {
+   "model": "ref",
+   "case": 30,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 70.0,
+   "final_depth_mm": 22.023773170473582,
+   "seated": true,
+   "t_seat": 1.4999999999999456
+  },
+  {
+   "model": "ref",
+   "case": 31,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 70.0,
+   "final_depth_mm": 22.001388965008694,
+   "seated": true,
+   "t_seat": 1.5399999999999412
+  },
+  {
+   "model": "ref",
+   "case": 32,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 80.0,
+   "final_depth_mm": 22.012399091406138,
+   "seated": true,
+   "t_seat": 1.4299999999999533
+  },
+  {
+   "model": "ref",
+   "case": 33,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 80.0,
+   "final_depth_mm": 22.002248740322,
+   "seated": true,
+   "t_seat": 1.3899999999999577
+  },
+  {
+   "model": "ref",
+   "case": 34,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 80.0,
+   "final_depth_mm": 22.012066043401973,
+   "seated": true,
+   "t_seat": 1.359999999999961
+  },
+  {
+   "model": "ref",
+   "case": 35,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 80.0,
+   "final_depth_mm": 22.001416101415025,
+   "seated": true,
+   "t_seat": 1.3899999999999577
+  },
+  {
+   "model": "ref",
+   "case": 36,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 90.0,
+   "final_depth_mm": 22.004684098009573,
+   "seated": true,
+   "t_seat": 1.4199999999999544
+  },
+  {
+   "model": "ref",
+   "case": 37,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 90.0,
+   "final_depth_mm": 22.02098276506267,
+   "seated": true,
+   "t_seat": 1.359999999999961
+  },
+  {
+   "model": "ref",
+   "case": 38,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 90.0,
+   "final_depth_mm": 22.007846198247883,
+   "seated": true,
+   "t_seat": 1.3499999999999621
+  },
+  {
+   "model": "ref",
+   "case": 39,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 90.0,
+   "final_depth_mm": 22.001447749366523,
+   "seated": true,
+   "t_seat": 1.2799999999999698
+  },
+  {
+   "model": "ref",
+   "case": 40,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 100.0,
+   "final_depth_mm": 22.006365225028578,
+   "seated": true,
+   "t_seat": 1.3799999999999588
+  },
+  {
+   "model": "ref",
+   "case": 41,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 100.0,
+   "final_depth_mm": 22.006046992871287,
+   "seated": true,
+   "t_seat": 1.4399999999999522
+  },
+  {
+   "model": "ref",
+   "case": 42,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 100.0,
+   "final_depth_mm": 22.019063154970734,
+   "seated": true,
+   "t_seat": 1.3499999999999621
+  },
+  {
+   "model": "ref",
+   "case": 43,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 100.0,
+   "final_depth_mm": 22.006878878636225,
+   "seated": true,
+   "t_seat": 1.4399999999999522
+  },
+  {
+   "model": "ref",
+   "case": 44,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 110.0,
+   "final_depth_mm": 22.02641873744223,
+   "seated": true,
+   "t_seat": 1.3799999999999588
+  },
+  {
+   "model": "ref",
+   "case": 45,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 110.0,
+   "final_depth_mm": 22.005642352573354,
+   "seated": true,
+   "t_seat": 1.3299999999999643
+  },
+  {
+   "model": "ref",
+   "case": 46,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 110.0,
+   "final_depth_mm": 22.020936049676287,
+   "seated": true,
+   "t_seat": 1.3499999999999621
+  },
+  {
+   "model": "ref",
+   "case": 47,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 110.0,
+   "final_depth_mm": 22.00137686302117,
+   "seated": true,
+   "t_seat": 1.3799999999999588
+  },
+  {
+   "model": "ref",
+   "case": 48,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 120.0,
+   "final_depth_mm": 22.005424752307846,
+   "seated": true,
+   "t_seat": 1.4099999999999555
+  },
+  {
+   "model": "ref",
+   "case": 49,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 120.0,
+   "final_depth_mm": 22.013633913425185,
+   "seated": true,
+   "t_seat": 1.3099999999999665
+  },
+  {
+   "model": "ref",
+   "case": 50,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 120.0,
+   "final_depth_mm": 22.01615014148831,
+   "seated": true,
+   "t_seat": 1.3499999999999621
+  },
+  {
+   "model": "ref",
+   "case": 51,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 120.0,
+   "final_depth_mm": 22.024029495994444,
+   "seated": true,
+   "t_seat": 1.269999999999971
+  },
+  {
+   "model": "ref",
+   "case": 52,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 130.0,
+   "final_depth_mm": 22.004339474157497,
+   "seated": true,
+   "t_seat": 1.3799999999999588
+  },
+  {
+   "model": "ref",
+   "case": 53,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 130.0,
+   "final_depth_mm": 22.009644355058796,
+   "seated": true,
+   "t_seat": 1.36999999999996
+  },
+  {
+   "model": "ref",
+   "case": 54,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 130.0,
+   "final_depth_mm": 22.016679519297995,
+   "seated": true,
+   "t_seat": 1.8899999999999026
+  },
+  {
+   "model": "ref",
+   "case": 55,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 130.0,
+   "final_depth_mm": 22.008665759122607,
+   "seated": true,
+   "t_seat": 1.3499999999999621
+  },
+  {
+   "model": "ref",
+   "case": 56,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 140.0,
+   "final_depth_mm": 22.001265227929476,
+   "seated": true,
+   "t_seat": 1.3299999999999643
+  },
+  {
+   "model": "ref",
+   "case": 57,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 140.0,
+   "final_depth_mm": 22.01385744914539,
+   "seated": true,
+   "t_seat": 1.2899999999999687
+  },
+  {
+   "model": "ref",
+   "case": 58,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 140.0,
+   "final_depth_mm": 22.004955348455905,
+   "seated": true,
+   "t_seat": 1.3299999999999643
+  },
+  {
+   "model": "ref",
+   "case": 59,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 140.0,
+   "final_depth_mm": -1.3253480437254863,
+   "seated": false,
+   "t_seat": null
+  },
+  {
+   "model": "ref",
+   "case": 60,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 150.0,
+   "final_depth_mm": 22.003272429699233,
+   "seated": true,
+   "t_seat": 1.3299999999999643
+  },
+  {
+   "model": "ref",
+   "case": 61,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 150.0,
+   "final_depth_mm": 22.019593028979727,
+   "seated": true,
+   "t_seat": 1.359999999999961
+  },
+  {
+   "model": "ref",
+   "case": 62,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 150.0,
+   "final_depth_mm": 22.00606992475496,
+   "seated": true,
+   "t_seat": 1.3399999999999632
+  },
+  {
+   "model": "ref",
+   "case": 63,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 150.0,
+   "final_depth_mm": 3.2002697909603146,
+   "seated": false,
+   "t_seat": null
+  },
+  {
+   "model": "ref",
+   "case": 64,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 160.0,
+   "final_depth_mm": 3.183137801143227,
+   "seated": false,
+   "t_seat": null
+  },
+  {
+   "model": "ref",
+   "case": 65,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 160.0,
+   "final_depth_mm": 22.005805506622917,
+   "seated": true,
+   "t_seat": 1.36999999999996
+  },
+  {
+   "model": "ref",
+   "case": 66,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 160.0,
+   "final_depth_mm": 22.001427064521557,
+   "seated": true,
+   "t_seat": 2.0399999999998863
+  },
+  {
+   "model": "ref",
+   "case": 67,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 160.0,
+   "final_depth_mm": 22.001783547415698,
+   "seated": true,
+   "t_seat": 7.680000000000899
+  },
+  {
+   "model": "ref",
+   "case": 68,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 170.0,
+   "final_depth_mm": 22.001368660156864,
+   "seated": true,
+   "t_seat": 1.269999999999971
+  },
+  {
+   "model": "ref",
+   "case": 69,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 170.0,
+   "final_depth_mm": 22.0060460151162,
+   "seated": true,
+   "t_seat": 1.2899999999999687
+  },
+  {
+   "model": "ref",
+   "case": 70,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 170.0,
+   "final_depth_mm": 22.001355864659047,
+   "seated": true,
+   "t_seat": 1.4799999999999478
+  },
+  {
+   "model": "ref",
+   "case": 71,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 170.0,
+   "final_depth_mm": 22.001517991084118,
+   "seated": true,
+   "t_seat": 1.3199999999999654
+  },
+  {
+   "model": "ref",
+   "case": 72,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 180.0,
+   "final_depth_mm": 22.012597237396943,
+   "seated": true,
+   "t_seat": 1.3499999999999621
+  },
+  {
+   "model": "ref",
+   "case": 73,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 180.0,
+   "final_depth_mm": 22.02359787383519,
+   "seated": true,
+   "t_seat": 1.4099999999999555
+  },
+  {
+   "model": "ref",
+   "case": 74,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 180.0,
+   "final_depth_mm": 22.022008893597874,
+   "seated": true,
+   "t_seat": 1.3299999999999643
+  },
+  {
+   "model": "ref",
+   "case": 75,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 180.0,
+   "final_depth_mm": 22.00975888148777,
+   "seated": true,
+   "t_seat": 1.269999999999971
+  },
+  {
+   "model": "ref",
+   "case": 76,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 190.0,
+   "final_depth_mm": 22.01104599654184,
+   "seated": true,
+   "t_seat": 1.269999999999971
+  },
+  {
+   "model": "ref",
+   "case": 77,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 190.0,
+   "final_depth_mm": 22.00136820505547,
+   "seated": true,
+   "t_seat": 1.2499999999999731
+  },
+  {
+   "model": "ref",
+   "case": 78,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 190.0,
+   "final_depth_mm": 22.00722528634476,
+   "seated": true,
+   "t_seat": 2.18999999999987
+  },
+  {
+   "model": "ref",
+   "case": 79,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 190.0,
+   "final_depth_mm": 22.00132392836261,
+   "seated": true,
+   "t_seat": 1.2899999999999687
+  },
+  {
+   "model": "ref",
+   "case": 80,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 200.0,
+   "final_depth_mm": 22.006578566871905,
+   "seated": true,
+   "t_seat": 1.2799999999999698
+  },
+  {
+   "model": "ref",
+   "case": 81,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 200.0,
+   "final_depth_mm": 22.013218128814618,
+   "seated": true,
+   "t_seat": 1.2499999999999731
+  },
+  {
+   "model": "ref",
+   "case": 82,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 200.0,
+   "final_depth_mm": 22.032939413788846,
+   "seated": true,
+   "t_seat": 1.2499999999999731
+  },
+  {
+   "model": "ref",
+   "case": 83,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 200.0,
+   "final_depth_mm": 22.00753409432907,
+   "seated": true,
+   "t_seat": 1.3499999999999621
+  },
+  {
+   "model": "ref",
+   "case": 84,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 210.0,
+   "final_depth_mm": 22.01389278208411,
+   "seated": true,
+   "t_seat": 1.3199999999999654
+  },
+  {
+   "model": "ref",
+   "case": 85,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 210.0,
+   "final_depth_mm": 22.00606939105174,
+   "seated": true,
+   "t_seat": 1.6099999999999335
+  },
+  {
+   "model": "ref",
+   "case": 86,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 210.0,
+   "final_depth_mm": 22.006247852539193,
+   "seated": true,
+   "t_seat": 1.3299999999999643
+  },
+  {
+   "model": "ref",
+   "case": 87,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 210.0,
+   "final_depth_mm": 4.965585432096772,
+   "seated": false,
+   "t_seat": null
+  },
+  {
+   "model": "ref",
+   "case": 88,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 220.0,
+   "final_depth_mm": 22.001334526366286,
+   "seated": true,
+   "t_seat": 1.1799999999999808
+  },
+  {
+   "model": "ref",
+   "case": 89,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 220.0,
+   "final_depth_mm": 22.001837112905015,
+   "seated": true,
+   "t_seat": 1.2299999999999753
+  },
+  {
+   "model": "ref",
+   "case": 90,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 220.0,
+   "final_depth_mm": 22.020676813098067,
+   "seated": true,
+   "t_seat": 1.2899999999999687
+  },
+  {
+   "model": "ref",
+   "case": 91,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 220.0,
+   "final_depth_mm": 22.018169149086056,
+   "seated": true,
+   "t_seat": 1.2999999999999676
+  },
+  {
+   "model": "ref",
+   "case": 92,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 230.0,
+   "final_depth_mm": 22.004751554349355,
+   "seated": true,
+   "t_seat": 1.3199999999999654
+  },
+  {
+   "model": "ref",
+   "case": 93,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 230.0,
+   "final_depth_mm": 22.003831982115738,
+   "seated": true,
+   "t_seat": 1.259999999999972
+  },
+  {
+   "model": "ref",
+   "case": 94,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 230.0,
+   "final_depth_mm": 22.003603810466213,
+   "seated": true,
+   "t_seat": 1.2799999999999698
+  },
+  {
+   "model": "ref",
+   "case": 95,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 230.0,
+   "final_depth_mm": 22.01196329044635,
+   "seated": true,
+   "t_seat": 1.2399999999999742
+  },
+  {
+   "model": "ref",
+   "case": 96,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 240.0,
+   "final_depth_mm": 22.013857779882194,
+   "seated": true,
+   "t_seat": 1.2299999999999753
+  },
+  {
+   "model": "ref",
+   "case": 97,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 240.0,
+   "final_depth_mm": 22.011880884009642,
+   "seated": true,
+   "t_seat": 1.2899999999999687
+  },
+  {
+   "model": "ref",
+   "case": 98,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 240.0,
+   "final_depth_mm": 22.01348993701577,
+   "seated": true,
+   "t_seat": 1.2999999999999676
+  },
+  {
+   "model": "ref",
+   "case": 99,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 240.0,
+   "final_depth_mm": 22.013533353674365,
+   "seated": true,
+   "t_seat": 1.3099999999999665
+  },
+  {
+   "model": "ref",
+   "case": 100,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 250.0,
+   "final_depth_mm": 22.006670787867783,
+   "seated": true,
+   "t_seat": 1.2399999999999742
+  },
+  {
+   "model": "ref",
+   "case": 101,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 250.0,
+   "final_depth_mm": 22.005472205177373,
+   "seated": true,
+   "t_seat": 1.2499999999999731
+  },
+  {
+   "model": "ref",
+   "case": 102,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 250.0,
+   "final_depth_mm": 22.00135270807146,
+   "seated": true,
+   "t_seat": 1.2199999999999764
+  },
+  {
+   "model": "ref",
+   "case": 103,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 250.0,
+   "final_depth_mm": 5.059585028074523,
+   "seated": false,
+   "t_seat": null
+  },
+  {
+   "model": "ref",
+   "case": 104,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 260.0,
+   "final_depth_mm": 22.017943942430858,
+   "seated": true,
+   "t_seat": 1.2499999999999731
+  },
+  {
+   "model": "ref",
+   "case": 105,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 260.0,
+   "final_depth_mm": 22.020992381484685,
+   "seated": true,
+   "t_seat": 1.259999999999972
+  },
+  {
+   "model": "ref",
+   "case": 106,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 260.0,
+   "final_depth_mm": 22.001379212860115,
+   "seated": true,
+   "t_seat": 1.4099999999999555
+  },
+  {
+   "model": "ref",
+   "case": 107,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 260.0,
+   "final_depth_mm": 22.005937083906954,
+   "seated": true,
+   "t_seat": 1.2299999999999753
+  },
+  {
+   "model": "ref",
+   "case": 108,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 270.0,
+   "final_depth_mm": 22.00661725038036,
+   "seated": true,
+   "t_seat": 1.2099999999999775
+  },
+  {
+   "model": "ref",
+   "case": 109,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 270.0,
+   "final_depth_mm": 22.021948224632617,
+   "seated": true,
+   "t_seat": 1.2499999999999731
+  },
+  {
+   "model": "ref",
+   "case": 110,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 270.0,
+   "final_depth_mm": 22.006575630753225,
+   "seated": true,
+   "t_seat": 1.2399999999999742
+  },
+  {
+   "model": "ref",
+   "case": 111,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 270.0,
+   "final_depth_mm": 22.006014698594186,
+   "seated": true,
+   "t_seat": 1.269999999999971
+  },
+  {
+   "model": "ref",
+   "case": 112,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 280.0,
+   "final_depth_mm": 22.00632513186802,
+   "seated": true,
+   "t_seat": 1.2499999999999731
+  },
+  {
+   "model": "ref",
+   "case": 113,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 280.0,
+   "final_depth_mm": 22.003996796999143,
+   "seated": true,
+   "t_seat": 1.269999999999971
+  },
+  {
+   "model": "ref",
+   "case": 114,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 280.0,
+   "final_depth_mm": 22.00640939686911,
+   "seated": true,
+   "t_seat": 1.1999999999999786
+  },
+  {
+   "model": "ref",
+   "case": 115,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 280.0,
+   "final_depth_mm": 22.01578495996961,
+   "seated": true,
+   "t_seat": 1.269999999999971
+  },
+  {
+   "model": "ref",
+   "case": 116,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 290.0,
+   "final_depth_mm": 22.02886103728648,
+   "seated": true,
+   "t_seat": 1.2199999999999764
+  },
+  {
+   "model": "ref",
+   "case": 117,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 290.0,
+   "final_depth_mm": 22.016150248067387,
+   "seated": true,
+   "t_seat": 1.1999999999999786
+  },
+  {
+   "model": "ref",
+   "case": 118,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 290.0,
+   "final_depth_mm": 22.011895251567434,
+   "seated": true,
+   "t_seat": 1.1899999999999797
+  },
+  {
+   "model": "ref",
+   "case": 119,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 290.0,
+   "final_depth_mm": 22.01597371416986,
+   "seated": true,
+   "t_seat": 1.2099999999999775
+  },
+  {
+   "model": "ref",
+   "case": 120,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 300.0,
+   "final_depth_mm": 22.017327456300094,
+   "seated": true,
+   "t_seat": 1.2099999999999775
+  },
+  {
+   "model": "ref",
+   "case": 121,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 300.0,
+   "final_depth_mm": 22.00754887971627,
+   "seated": true,
+   "t_seat": 1.1899999999999797
+  },
+  {
+   "model": "ref",
+   "case": 122,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 300.0,
+   "final_depth_mm": 22.011338773495446,
+   "seated": true,
+   "t_seat": 1.1799999999999808
+  },
+  {
+   "model": "ref",
+   "case": 123,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 300.0,
+   "final_depth_mm": 22.001240240901822,
+   "seated": true,
+   "t_seat": 1.4799999999999478
+  },
+  {
+   "model": "ref",
+   "case": 124,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 310.0,
+   "final_depth_mm": 22.001371731921004,
+   "seated": true,
+   "t_seat": 1.2099999999999775
+  },
+  {
+   "model": "ref",
+   "case": 125,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 310.0,
+   "final_depth_mm": 22.00375532956847,
+   "seated": true,
+   "t_seat": 1.2099999999999775
+  },
+  {
+   "model": "ref",
+   "case": 126,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 310.0,
+   "final_depth_mm": 22.00803188807361,
+   "seated": true,
+   "t_seat": 1.169999999999982
+  },
+  {
+   "model": "ref",
+   "case": 127,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 310.0,
+   "final_depth_mm": 22.00144567400199,
+   "seated": true,
+   "t_seat": 1.1999999999999786
+  },
+  {
+   "model": "ref",
+   "case": 128,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 320.0,
+   "final_depth_mm": 22.029713329511296,
+   "seated": true,
+   "t_seat": 1.169999999999982
+  },
+  {
+   "model": "ref",
+   "case": 129,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 320.0,
+   "final_depth_mm": 22.030511304327014,
+   "seated": true,
+   "t_seat": 1.1499999999999841
+  },
+  {
+   "model": "ref",
+   "case": 130,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 320.0,
+   "final_depth_mm": 22.00128261336529,
+   "seated": true,
+   "t_seat": 1.1499999999999841
+  },
+  {
+   "model": "ref",
+   "case": 131,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 320.0,
+   "final_depth_mm": 22.006323517255296,
+   "seated": true,
+   "t_seat": 1.159999999999983
+  },
+  {
+   "model": "ref",
+   "case": 132,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 330.0,
+   "final_depth_mm": 22.001406473545305,
+   "seated": true,
+   "t_seat": 1.2999999999999676
+  },
+  {
+   "model": "ref",
+   "case": 133,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 330.0,
+   "final_depth_mm": 22.001341531372308,
+   "seated": true,
+   "t_seat": 1.1799999999999808
+  },
+  {
+   "model": "ref",
+   "case": 134,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 330.0,
+   "final_depth_mm": 22.028876508461266,
+   "seated": true,
+   "t_seat": 1.159999999999983
+  },
+  {
+   "model": "ref",
+   "case": 135,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 330.0,
+   "final_depth_mm": 22.03005571289044,
+   "seated": true,
+   "t_seat": 1.1799999999999808
+  },
+  {
+   "model": "ref",
+   "case": 136,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 340.0,
+   "final_depth_mm": 22.00180864136341,
+   "seated": true,
+   "t_seat": 1.45999999999995
+  },
+  {
+   "model": "ref",
+   "case": 137,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 340.0,
+   "final_depth_mm": 22.001256601030164,
+   "seated": true,
+   "t_seat": 1.2099999999999775
+  },
+  {
+   "model": "ref",
+   "case": 138,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 340.0,
+   "final_depth_mm": 22.0152800557025,
+   "seated": true,
+   "t_seat": 1.159999999999983
+  },
+  {
+   "model": "ref",
+   "case": 139,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 340.0,
+   "final_depth_mm": 22.006414020425854,
+   "seated": true,
+   "t_seat": 1.1399999999999852
+  },
+  {
+   "model": "ref",
+   "case": 140,
+   "socket": 0,
+   "leg": 1,
+   "yaw_deg": 350.0,
+   "final_depth_mm": 22.02181984437451,
+   "seated": true,
+   "t_seat": 1.169999999999982
+  },
+  {
+   "model": "ref",
+   "case": 141,
+   "socket": 1,
+   "leg": 2,
+   "yaw_deg": 350.0,
+   "final_depth_mm": 22.025760074128524,
+   "seated": true,
+   "t_seat": 1.169999999999982
+  },
+  {
+   "model": "ref",
+   "case": 142,
+   "socket": 2,
+   "leg": 3,
+   "yaw_deg": 350.0,
+   "final_depth_mm": 22.020965310473933,
+   "seated": true,
+   "t_seat": 1.1299999999999863
+  },
+  {
+   "model": "ref",
+   "case": 143,
+   "socket": 3,
+   "leg": 0,
+   "yaw_deg": 350.0,
+   "final_depth_mm": 22.00184421063245,
+   "seated": true,
+   "t_seat": 1.169999999999982
+  }
+ ],
+ "seconds": 8.0,
+ "wall_s": 1032.4,
+ "meta": {
+  "commit": "a590dc1",
+  "date": "2026-12-18",
+  "host": "W1 dev container (CPU, 4 procs)",
+  "mujoco": "3.12.0",
+  "newton": "1.6.1",
+  "note": "MuJoCo CPU float64 for both models; Newton model compiled by SolverMuJoCo (use_mujoco_cpu, midphase off)"
+ }
+}
