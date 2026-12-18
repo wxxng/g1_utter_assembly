@@ -1,39 +1,45 @@
-<!-- PR into dev. One PR = one gate (or one piece of infra). Branch: ws/<W#>-<topic> from dev. -->
+<!-- PRs target `dev`. Keep one PR = one gate (or one piece of infra).
+     Branch: ws/<W#>-<topic> from dev. Title: Conventional Commits, e.g. "feat(thread): port convex threads to Newton". -->
 
-## 무엇을 바꿨나
+## Summary
+
+<!-- What changed and why, 1-3 sentences. Link the issue or plan section. -->
+
+Workstream: W?
+
+## Changes
 
 -
 
-워크스트림: W?   ·   계획 문서: https://claude.ai/artifact/W2A4jPAXRvy6P4qxZBWS2P
+## Gates affected
 
-## 바뀐 게이트
-
-| 게이트 | 이전 | 이후 | 결과 파일 |
+| Gate | Before | After | Results file |
 |---|---|---|---|
 | G? | | | `bench/results/...json` |
 
-게이트를 바꾸지 않으면 "없음"이라고 적기.
+<!-- Write "None" if no gate changes. -->
 
-## CPU 테스트 (CI가 자동으로 돌림)
+## Testing
 
-- [ ] `tests/test_convex_thread.py --engine cpu`
-- [ ] `tests/test_flip.py`
+CPU (run by CI):
+
+- [ ] `python tests/test_convex_thread.py --engine cpu`
+- [ ] `python tests/test_flip.py`
 - [ ] `python -m fad_sim.bench.gates --check`
 
-## GPU 실행 요청 (컨테이너에 GPU 없음, 웅찬님이 실행)
+GPU (the dev container has no GPU; to be run by the maintainer):
 
 ```bash
-# 환경: requirements-newton.txt (또는 MJWarp 경로는 requirements.txt -c constraints-cpu.txt + mujoco-warp)
-# 명령:
-
-# 기대값:
+# environment:
+# command:
+# expected:
 ```
 
-결과 JSON을 `bench/results/`에 붙이거나 이 PR에 댓글로 남겨 주세요.
+Attach the result JSON under `bench/results/` or as a PR comment.
 
-## 체크
+## Checklist
 
-- [ ] `g1_utter/`를 고치지 않았다 (고쳤다면 이유와 `up/` PR 계획)
-- [ ] 버전 고정(`requirements-newton.txt`, `constraints-cpu.txt`)을 바꿨다면 모든 게이트 재실행 결과를 붙였다
-- [ ] G1/Sharpa 메시 같은 라이선스 자산을 넣지 않았다
-- [ ] 결정이 있으면 `docs/decisions/NNN-*.md`를 추가했다
+- [ ] No changes to `g1_utter/` (if changed: reason and the matching `up/` PR)
+- [ ] If a version pin changed (`requirements-newton.txt`, `constraints-cpu.txt`), all gates were re-run
+- [ ] No licensed assets (G1 / Sharpa meshes) committed
+- [ ] Decision record added under `docs/decisions/` if a design decision was made
