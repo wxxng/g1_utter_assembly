@@ -7,7 +7,7 @@ parameter file `assets/utter/utter_params.json`, so an upstream parameter change
 Only the collision model is built; the helix-tube visual meshes of utter.xml are visual-only and dropped
 (SolverMuJoCo skips visual-only geoms). The helical follower joints of utter.xml are not built here:
 this module serves the convex-thread mode, where they are frozen (see fad_sim/thread/convex.py and
-docs/decisions/003-helical-weld-toggle-in-newton.md for the helical mode).
+docs/decisions/004-helical-mode-on-newton.md for the helical mode).
 
 Frames are the same as in g1_utter/asset.py: top origin at the table surface centre, socket frames at
 the socket mouths with +z into the socket, leg origin at the foot with +z toward the threaded stub.
@@ -133,7 +133,8 @@ def hull_mesh(points) -> newton.Mesh:
 
 def add_utter(builder: newton.ModelBuilder, params: dict | None = None, *, ground: bool = True,
               top_xform: wp.transform | None = None, leg_xforms: list | None = None,
-              label_prefix: str = "", stub_radius: float | None = None, thread_bit: int = 0) -> UtterHandles:
+              label_prefix: str = "", stub_radius: float | None = None, thread_bit: int = 0,
+              stub: bool = True, bore: bool = True) -> UtterHandles:
     """Add one UTTER table (top with 4 socket sites + 4 free legs) to `builder`.
 
     Default poses are those of utter.xml: the top upside down on the floor, the legs side by side
@@ -143,6 +144,8 @@ def add_utter(builder: newton.ModelBuilder, params: dict | None = None, *, groun
     stub_radius, thread_bit: used by fad_sim.thread.convex. The convex-thread mode shrinks the stub to
     the thread core and lets the stub and the bore wall boxes collide with the thread pieces
     (contype/conaffinity |= thread_bit), as g1_utter/thread_convex.py does.
+    stub, bore: False leaves out the stub cylinder / the bore wall boxes (fad_sim.thread.sdf_mesh puts one
+    continuous thread mesh in their place).
     """
     ensure_mujoco_attributes(builder)
     p = dict(params or load_params())
@@ -201,7 +204,7 @@ def add_utter(builder: newton.ModelBuilder, params: dict | None = None, *, groun
         h_solid = -p["plate_t"] - zc
         add_shape("cylinder", h.top, f"boss{k}", tf((cx, cy, zc + h_solid / 2)), cfg, mj_attrs(),
                   radius=p["boss_r"], half_height=h_solid / 2)
-        for j in range(NSEG):
+        for j in range(NSEG if bore else 0):
             th = 2 * math.pi * j / NSEG
             rc = p["sock_r"] + ring_t / 2
             # utter.xml rounds these positions to 5 decimals and the angle to 3 (degrees)
@@ -231,10 +234,11 @@ def add_utter(builder: newton.ModelBuilder, params: dict | None = None, *, groun
         add_shape("convex_hull", b, f"leg{k}_shaft", tf((0, 0, 0)), lcfg, mj_attrs(condim=6), mesh=shaft)
         add_shape("cylinder", b, f"leg{k}_collar", tf((0, 0, z0 + p["collar_t"] / 2)), lcfg, mj_attrs(condim=6),
                   radius=p["collar_r"], half_height=p["collar_t"] / 2)
-        add_shape("cylinder", b, f"leg{k}_stub", tf((0, 0, z0 + p["collar_t"] + p["stub_len"] / 2)), cfg,
-                  mj_attrs(contype=1 | thread_bit, conaffinity=1 | thread_bit),
-                  radius=stub_radius if stub_radius is not None else p["stub_r"] - p["clear"] / 2,
-                  half_height=p["stub_len"] / 2)
+        if stub:
+            add_shape("cylinder", b, f"leg{k}_stub", tf((0, 0, z0 + p["collar_t"] + p["stub_len"] / 2)), cfg,
+                      mj_attrs(contype=1 | thread_bit, conaffinity=1 | thread_bit),
+                      radius=stub_radius if stub_radius is not None else p["stub_r"] - p["clear"] / 2,
+                      half_height=p["stub_len"] / 2)
         h.sites[f"leg{k}_tip"] = builder.add_site(b, xform=tf((0, 0, z0 + p["collar_t"] + p["stub_len"])),
                                                   label=L(f"leg{k}_tip"), scale=(0.003, 0.003, 0.003))
         h.sites[f"leg{k}_foot"] = builder.add_site(b, label=L(f"leg{k}_foot"), scale=(0.003, 0.003, 0.003))
