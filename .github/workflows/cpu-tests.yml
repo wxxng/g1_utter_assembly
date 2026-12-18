@@ -20,6 +20,10 @@ jobs:
             cmd: python tests/test_flip.py --log bench/results/ci_flip.json
           - name: gates-yaml
             cmd: python -m fad_sim.bench.gates --check
+          - name: bench-selftest
+            cmd: python -m fad_sim.bench.selftest
+          - name: bench-smoke
+            cmd: python -m fad_sim.bench.run --backend cpu --preset smoke --out bench/results/ci_bench_smoke.json
     name: ${{ matrix.test.name }}
     steps:
       - uses: actions/checkout@v4
