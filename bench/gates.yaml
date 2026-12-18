@@ -96,10 +96,12 @@ gates:
     threshold: 0.8
     reference_value: 105000             # physics steps/s, MJWarp, full G1 scene, 1024 worlds
     also_log: [gpu_memory_gb]
-    runner: null
+    # comparable only once W1's UTTER asset is in fad_sim/assets (result JSON: G6.comparable)
+    runner: "python -m fad_sim.scene.newton_scene --worlds 1024 --steps 2000 --dt 0.001 --device cuda:0 --json bench/results/G6_<date>.json"
     reference: "README: 105k physics steps/s at 1024 worlds"
 
 # CPU checks run on every PR by .github/workflows/cpu-tests.yml (not gates, but must stay green):
 cpu_ci:
   - "python tests/test_convex_thread.py --engine cpu"
   - "python tests/test_flip.py"
+  - "python -m fad_sim.scene.test_scene_cpu   # W2, stub robot; --isaaclab adds the Isaac Lab task"
