@@ -1,0 +1,51 @@
+# Variant axes for the UTTER table (W5). Every range here is an ESTIMATE until W4 real2sim
+# measurements arrive; replace the range and set `source` when they do.
+#
+# Each axis:
+#   kind    : uniform | choice
+#   range   : [lo, hi]   (uniform, SI units)    | values: [...] (choice)
+#   nominal : value used for the nominal variant (upstream g1_utter values)
+#   source  : where the range comes from
+#
+# Sampling is Latin hypercube over the uniform axes (one stratum per variant per axis) and
+# a balanced shuffle over the choice axes, with a fixed seed, so variant i is reproducible.
+
+version: 1
+seed: 0
+
+axes:
+  # thread (g1_utter/thread_convex.py profile())
+  thread_radial_clear:   # crest-to-opposite-root gap of the convex thread pieces
+    {kind: uniform, range: [0.0001, 0.0005], nominal: 0.0003, unit: m, source: "estimate; W4 clearance grid is 0-0.4 mm"}
+  thread_axial_clear:    # gap between facing flanks
+    {kind: uniform, range: [0.0001, 0.0004], nominal: 0.0002, unit: m, source: "estimate"}
+  thread_friction:       # sliding friction of thread pieces (upstream 0.3)
+    {kind: uniform, range: [0.15, 0.5], nominal: 0.3, unit: "-", source: "estimate; PP on PP 0.2-0.4"}
+  part_friction:         # sliding friction of all other table/leg geoms (upstream 0.6)
+    {kind: uniform, range: [0.4, 0.9], nominal: 0.6, unit: "-", source: "estimate"}
+
+  # mass (official total 1.6 kg, split estimated upstream)
+  mass_leg: {kind: uniform, range: [0.12, 0.18], nominal: 0.15, unit: kg, source: "estimate, +-20 %"}
+  mass_top: {kind: uniform, range: [0.85, 1.15], nominal: 1.0, unit: kg, source: "estimate, +-15 %"}
+
+  # top size (official 58 x 42 cm) and socket placement
+  L: {kind: uniform, range: [0.57, 0.59], nominal: 0.58, unit: m, source: "official +-1 cm"}
+  W: {kind: uniform, range: [0.41, 0.43], nominal: 0.42, unit: m, source: "official +-1 cm"}
+  # boss centre offsets, applied mirror-symmetric. Upper bound +2 mm: the 26 mm boss then
+  # touches the table edge (checks.conformance fails a boss outside the top).
+  socket_dx:             # from (L/2 - 0.028)
+    {kind: uniform, range: [-0.004, 0.002], nominal: 0.0, unit: m, source: "estimate"}
+  socket_dy:             # from (W/2 - 0.028)
+    {kind: uniform, range: [-0.004, 0.002], nominal: 0.0, unit: m, source: "estimate"}
+
+  # top pose on the floor (upside down, as in the challenge)
+  top_yaw: {kind: uniform, range: [-3.14159, 3.14159], nominal: 0.0, unit: rad, source: "full circle"}
+  top_x:   {kind: uniform, range: [-0.05, 0.05], nominal: 0.0, unit: m, source: "estimate"}
+  top_y:   {kind: uniform, range: [-0.05, 0.05], nominal: 0.0, unit: m, source: "estimate"}
+
+  # leg start state for the Interaction check (leg placed 1.5 mm outside the mouth)
+  start_yaw:        {kind: uniform, range: [0.0, 6.28319], nominal: 0.0, unit: rad, source: "full circle"}
+  start_tilt_deg:   {kind: uniform, range: [0.0, 1.5], nominal: 0.0, unit: deg, source: "estimate; helical catch cone is 6 deg"}
+  start_offset:     {kind: uniform, range: [0.0, 0.0005], nominal: 0.0, unit: m, source: "estimate; helical catch radius is 2.5 mm"}
+  socket: {kind: choice, values: [0, 1, 2, 3], nominal: 0, source: "all sockets"}
+  leg:    {kind: choice, values: [0, 1, 2, 3], nominal: 1, source: "all legs"}

@@ -18,6 +18,8 @@ jobs:
             cmd: python tests/test_convex_thread.py --engine cpu
           - name: flip
             cmd: python tests/test_flip.py --log bench/results/ci_flip.json
+          - name: gen-selftest
+            cmd: python -m fad_sim.gen.selftest --log bench/results/ci_gen_selftest.json
           - name: gates-yaml
             cmd: python -m fad_sim.bench.gates --check
     name: ${{ matrix.test.name }}
