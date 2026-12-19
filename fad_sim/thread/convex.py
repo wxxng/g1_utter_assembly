@@ -118,11 +118,13 @@ def _mesh(points) -> newton.Mesh:
 
 
 def add_convex_threads(builder: newton.ModelBuilder, h: UtterHandles, *, seg_deg=20.0, radial_clear=0.0003,
-                       axial_clear=0.0002, lead=True, solref=THREAD_SOLREF, label_prefix: str = "") -> dict:
+                       axial_clear=0.0002, lead=True, solref=THREAD_SOLREF, label_prefix: str = "",
+                       legs=None, sockets=None) -> dict:
     """Add male ridge pieces to each leg and female ridge pieces to each socket of the top.
 
     The UTTER part must have been added with stub_radius = profile()["m_root"] and thread_bit = THREAD_BIT
-    (build_utter_convex does both).
+    (build_utter_convex does both). legs, sockets: indices to thread (default all four); a world that screws
+    one leg into one socket only needs that pair.
     """
     p = h.params
     pitch = p["pitch"]
@@ -144,6 +146,8 @@ def add_convex_threads(builder: newton.ModelBuilder, h: UtterHandles, *, seg_deg
     z_stub = p["leg_len"] + p["collar_t"]
     counts = {}
     for j, leg in enumerate(h.legs):
+        if legs is not None and j not in legs:
+            continue
         poses = helix_poses(pitch, seg, pr["a"], 0.0, p["stub_len"], 0.0)
         for i, (z, th) in enumerate(poses):
             mesh = meshes["male_end"] if lead and i == len(poses) - 1 else meshes["male"]
@@ -155,6 +159,8 @@ def add_convex_threads(builder: newton.ModelBuilder, h: UtterHandles, *, seg_deg
     bx, by = p["boss_xy"]
     corners = [(1, 1), (-1, 1), (-1, -1), (1, -1)]
     for k, (sx, sy) in enumerate(corners):
+        if sockets is not None and k not in sockets:
+            continue
         # socket k sits at (sx*bx, sy*by, -boss_h) in the top frame; its +z (into the socket) is the top's +z.
         # Female helix half a pitch from the male one so the ridges interleave at zero relative yaw.
         poses = helix_poses(pitch, seg, pr["a"], 0.0, p["sock_depth"], pitch / 2)
@@ -170,7 +176,7 @@ def add_convex_threads(builder: newton.ModelBuilder, h: UtterHandles, *, seg_deg
 
 def build_utter_convex(builder: newton.ModelBuilder | None = None, params: dict | None = None, *, seg_deg=20.0,
                        radial_clear=0.0003, axial_clear=0.0002, lead=True, solref=THREAD_SOLREF, ground=True,
-                       label_prefix: str = "", **utter_kw):
+                       label_prefix: str = "", legs=None, sockets=None, **utter_kw):
     """UTTER table + four legs + convex threads (+ floor). Returns (builder, handles, thread_info)."""
     builder = builder or newton.ModelBuilder()
     ensure_mujoco_attributes(builder)
@@ -179,5 +185,5 @@ def build_utter_convex(builder: newton.ModelBuilder | None = None, params: dict 
     h = add_utter(builder, p, ground=ground, stub_radius=pr["m_root"], thread_bit=THREAD_BIT,
                   label_prefix=label_prefix, **utter_kw)
     info = add_convex_threads(builder, h, seg_deg=seg_deg, radial_clear=radial_clear, axial_clear=axial_clear,
-                              lead=lead, solref=solref, label_prefix=label_prefix)
+                              lead=lead, solref=solref, label_prefix=label_prefix, legs=legs, sockets=sockets)
     return builder, h, info

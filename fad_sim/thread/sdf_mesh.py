@@ -21,7 +21,7 @@ import warp as wp
 import newton
 
 from ..assets.utter import UtterHandles, add_utter, ensure_mujoco_attributes, load_params, mj_attrs, shape_cfg
-from .convex import THREAD_FRICTION, profile
+from .convex import THREAD_FRICTION, THREAD_SOLREF, profile
 
 
 def _ridge(u, pitch, a, b):
@@ -94,29 +94,56 @@ def mesh_check(V, F):
     return vol, len(V) - len(cnt) + len(F), bool(np.all(cnt == 2))
 
 
-def build_utter_sdf(builder: newton.ModelBuilder, *, hydroelastic=False, params=None, ground=False, sdf_resolution=256,
-                    kh=1.0e10, **utter_kw) -> UtterHandles:
-    """UTTER with continuous SDF thread meshes instead of convex pieces (stub and bore boxes left out)."""
+SDF_RESOLUTION = 256           # voxels along the longest mesh axis: ~0.12 mm on the 31 mm bore tube
+SDF_NARROW_BAND = (-0.002, 0.002)
+SDF_GAP = 0.0005               # contact detection distance [m]
+HYDRO_KH = 1.0e11              # hydroelastic stiffness [Pa/m]; Newton's nut_bolt_hydro uses 1e11 (1e10 left it cocked)
+
+_MESH_CACHE = {}
+
+
+def thread_meshes(p, pr, resolution=SDF_RESOLUTION):
+    """(male, female) newton.Mesh with SDFs, built once per process and resolution (needs CUDA)."""
+    key = (resolution, tuple(sorted(pr.items())))
+    if key not in _MESH_CACHE:
+        Vm, Fm = male_thread_mesh(p, pr)
+        Vf, Ff = female_thread_mesh(p, pr)
+        male, female = newton.Mesh(Vm, Fm.flatten()), newton.Mesh(Vf, Ff.flatten())
+        for mesh in (male, female):     # mesh SDFs are attached to the mesh (wp.Volume)
+            mesh.build_sdf(max_resolution=resolution, narrow_band_range=SDF_NARROW_BAND, margin=SDF_GAP)
+        _MESH_CACHE[key] = (male, female)
+    return _MESH_CACHE[key]
+
+
+def build_utter_sdf(builder: newton.ModelBuilder, *, hydroelastic=False, params=None, ground=False,
+                    sdf_resolution=SDF_RESOLUTION, kh=HYDRO_KH, legs=None, sockets=None, **utter_kw) -> UtterHandles:
+    """UTTER with continuous SDF thread meshes instead of convex pieces (stub and bore boxes left out).
+
+    Only the threads are SDF meshes; the plate, rims, ribs, bosses, leg shafts and collars stay primitives /
+    convex hulls (the Play2Perfect split: SDF only where the fit needs it). legs, sockets: indices that get a
+    thread (default all four), so a world screwing leg j into socket k carries one SDF pair.
+    Contact solref is THREAD_SOLREF as on the convex pieces (hydroelastic contacts take their stiffness from kh).
+    """
     ensure_mujoco_attributes(builder)
     p = params or load_params()
     pr = profile(p)
     h = add_utter(builder, p, ground=ground, stub=False, bore=False, **utter_kw)
     cfg = shape_cfg(builder, friction=THREAD_FRICTION)
-    cfg.gap = 0.0005
+    cfg.gap = SDF_GAP
     cfg.is_hydroelastic = hydroelastic
     cfg.kh = kh
-    Vm, Fm = male_thread_mesh(p, pr)
-    Vf, Ff = female_thread_mesh(p, pr)
-    male, female = newton.Mesh(Vm, Fm.flatten()), newton.Mesh(Vf, Ff.flatten())
-    for mesh in (male, female):         # mesh SDFs are attached to the mesh (needs CUDA: wp.Volume)
-        mesh.build_sdf(max_resolution=sdf_resolution, narrow_band_range=(-0.002, 0.002), margin=cfg.gap)
-    attrs = mj_attrs(condim=3, contype=1, conaffinity=1)
+    male, female = thread_meshes(p, pr, sdf_resolution)
+    attrs = mj_attrs(condim=3, solref=THREAD_SOLREF, contype=1, conaffinity=1)
     z_stub = p["leg_len"] + p["collar_t"]
     for j, leg in enumerate(h.legs):
+        if legs is not None and j not in legs:
+            continue
         h.shapes[f"leg{j}_thread"] = builder.add_shape_mesh(leg, xform=wp.transform(wp.vec3(0.0, 0.0, z_stub), wp.quat_identity()),
                                                             mesh=male, cfg=cfg, label=f"leg{j}_thread", custom_attributes=attrs)
     bx, by = p["boss_xy"]
     for k, (sx, sy) in enumerate([(1, 1), (-1, 1), (-1, -1), (1, -1)]):
+        if sockets is not None and k not in sockets:
+            continue
         h.shapes[f"sock{k}_thread"] = builder.add_shape_mesh(
             h.top, xform=wp.transform(wp.vec3(sx * bx, sy * by, -p["boss_h"]), wp.quat_identity()), mesh=female, cfg=cfg,
             label=f"sock{k}_thread", custom_attributes=attrs)
