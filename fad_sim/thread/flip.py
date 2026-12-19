@@ -1,0 +1,194 @@
+"""G3 on Newton: screw four legs into the upside-down top, flip the table with a gripper, stand it, lift it.
+
+Port of tests/test_flip.py to the Newton API, batched over worlds (worlds differ in the legs' start yaw).
+The gripper is a kinematic body (a MuJoCo mocap body) welded to the top by an equality that is switched
+on and off per phase, and its pose is written into MJWarp's mocap arrays every step.
+
+Phases (s): screw 0-3 (torque + push on each leg until it is within 0.3 mm of the seat), settle to 4.0,
+grab 4.0, lift 0.55 m to 5.0, turn 180 deg about x to 7.0, lower onto the feet to 8.4, release 8.5,
+stand to 10.5, grab again and lift 0.3 m to 12.0, hold to 14.0.
+Pass (as tests/test_flip.py): after the screw phase every leg stays within 1 mm of the seat and turns
+back < 10 deg, and the table stands upright.
+"""
+from __future__ import annotations
+
+import math
+import time
+
+import numpy as np
+import warp as wp
+
+import newton
+
+from ..assets.utter import ensure_mujoco_attributes, mj_attrs, shape_cfg
+from .convex import DT, build_utter_convex, make_solver
+from .screw import socket_local_xforms
+from newton._src.solvers.mujoco.equality import _add_equality_constraint   # no public API in newton 1.6.1
+
+T_SCREW, T_REL = 3.0, 3.5
+T_GRAB = T_REL + 0.5
+T_LIFT1, T_TURN, T_DOWN = T_GRAB + 1.0, T_GRAB + 3.0, T_GRAB + 4.5
+T_STAND_END = T_DOWN + 2.0
+T_LIFT2_END = T_STAND_END + 1.5
+T_END = T_LIFT2_END + 2.0
+
+
+@wp.func
+def smooth(x: float):
+    y = wp.clamp(x, 0.0, 1.0)
+    return y * y * (3.0 - 2.0 * y)
+
+
+@wp.kernel
+def flip_kernel(t: float, body_q: wp.array[wp.transform], body_qd: wp.array[wp.spatial_vector],
+                top_body: wp.array[wp.int32], legs: wp.array2d[wp.int32], sock_local: wp.array[wp.transform],
+                tip_local: wp.vec3, stub_len: float, h_stand: float, grip0: wp.array[wp.transform], phase: int,
+                tau: wp.array2d[float], unscrew: wp.array2d[float], depth: wp.array2d[float], min_depth: wp.array2d[float],
+                max_unscrew: wp.array2d[float], top_up: wp.array[float], top_z: wp.array[float],
+                body_f: wp.array[wp.spatial_vector], mocap_pos: wp.array2d[wp.vec3], mocap_quat: wp.array2d[wp.quat]):
+    w, k = wp.tid()
+    X_top = body_q[top_body[w]]
+    sock = X_top * sock_local[k]
+    zs = wp.quat_rotate(wp.transform_get_rotation(sock), wp.vec3(0.0, 0.0, 1.0))
+    lb = legs[w, k]
+    tip = wp.transform_point(body_q[lb], tip_local)
+    dep = wp.dot(tip - wp.transform_get_translation(sock), zs)
+    depth[w, k] = dep
+    rel = wp.dot(wp.spatial_bottom(body_qd[lb]) - wp.spatial_bottom(body_qd[top_body[w]]), zs)
+    if phase == 0:                                   # screw
+        tq = float(0.0)
+        if dep < stub_len - 0.0003:
+            tq = wp.clamp(0.12 + 0.004 * (2.0 * wp.pi - rel), -0.3, 0.3)
+        tau[w, k] = tq
+        body_f[lb] = wp.spatial_vector(2.0 * zs, tq * zs)
+        min_depth[w, k] = 1.0e9
+    else:
+        body_f[lb] = wp.spatial_vector(wp.vec3(0.0), wp.vec3(0.0))
+        unscrew[w, k] = unscrew[w, k] - rel * 0.001    # turned back (positive = unscrewing)
+        min_depth[w, k] = wp.min(min_depth[w, k], dep)
+        max_unscrew[w, k] = wp.max(max_unscrew[w, k], wp.abs(unscrew[w, k]))
+    if k == 0:
+        up = wp.quat_rotate(wp.transform_get_rotation(X_top), wp.vec3(0.0, 0.0, 1.0))
+        top_up[w] = up[2]
+        top_z[w] = wp.transform_get_translation(X_top)[2]
+        # gripper pose
+        g0 = grip0[w]
+        p0 = wp.transform_get_translation(g0)
+        q0 = wp.transform_get_rotation(g0)
+        if phase == 2:                                # flip: lift, turn, lower
+            lift = 0.55 * smooth((t - 4.0) / 1.0)
+            turn = wp.pi * smooth((t - 5.0) / 2.0)
+            q = wp.quat_from_axis_angle(wp.vec3(1.0, 0.0, 0.0), turn) * q0
+            z_up = p0[2] + lift
+            z_end = h_stand + 0.002
+            z = z_up + (z_end - z_up) * smooth((t - 7.0) / (8.5 - 0.1 - 7.0))
+            mocap_pos[w, 0] = wp.vec3(p0[0], p0[1], z)
+            mocap_quat[w, 0] = wp.quat(q[3], q[0], q[1], q[2])          # MuJoCo order wxyz stored in a quat
+        elif phase == 4:                              # lift again
+            mocap_pos[w, 0] = p0 + wp.vec3(0.0, 0.0, 0.3 * smooth((t - 10.5) / 1.5))
+            mocap_quat[w, 0] = wp.quat(q0[3], q0[0], q0[1], q0[2])
+
+
+def run_flip(nworld=16, device=None, verbose=True, max_steps=None):
+    tb = newton.ModelBuilder()
+    ensure_mujoco_attributes(tb)
+    tb, h, _ = build_utter_convex(tb, ground=False)
+    grip = tb.add_link(xform=wp.transform(wp.vec3(0.0, 0.0, 0.3), wp.quat_identity()), mass=0.0, label="grip",
+                       is_kinematic=True)
+    tb.add_articulation([tb.add_joint_fixed(-1, grip, parent_xform=wp.transform(wp.vec3(0.0, 0.0, 0.3), wp.quat_identity()),
+                                            label="grip_fix")], label="grip")
+    _add_equality_constraint(tb, newton.EqType.WELD, body1=grip, body2=h.top, enabled=False, label="hold",
+                             custom_attributes={"mujoco:eq_solref": wp.vec2(0.01, 1.0)})
+    p = h.params
+    nbw = tb.body_count
+    main = newton.ModelBuilder()
+    ensure_mujoco_attributes(main)
+    main.add_shape_plane(body=-1, width=3.0, length=3.0, cfg=shape_cfg(main), label="floor", custom_attributes=mj_attrs())
+    main.replicate(tb, world_count=nworld)
+    model = main.finalize(device=device)
+    dev = model.device
+
+    # legs above their own sockets, 1.5 mm outside the mouth, start yaw differs per world
+    sl = socket_local_xforms(p)
+    bq = model.body_q.numpy(); jq = model.joint_q.numpy(); jqs = model.joint_q_start.numpy(); jch = model.joint_child.numpy()
+    legs = np.zeros((nworld, 4), np.int32); tops = np.zeros(nworld, np.int32)
+    for w in range(nworld):
+        top = w * nbw + h.top; tops[w] = top
+        X_top = wp.transform(wp.vec3(*bq[top][:3]), wp.quat(*bq[top][3:]))
+        for k in range(4):
+            leg = w * nbw + h.legs[k]; legs[w, k] = leg
+            yaw = 2 * math.pi * w / max(nworld, 1) + 0.37 * k
+            X = X_top * sl[k] * wp.transform(wp.vec3(0.0, 0.0, -0.0015 - (p["leg_len"] + p["collar_t"] + p["stub_len"])),
+                                             wp.quat_from_axis_angle(wp.vec3(0.0, 0.0, 1.0), yaw))
+            jnt = int(np.flatnonzero(jch == leg)[0])
+            jq[jqs[jnt]:jqs[jnt] + 7] = [*X.p, *X.q]
+    model.joint_q.assign(jq)
+    s0, s1, ctrl = model.state(), model.state(), model.control()
+    newton.eval_fk(model, model.joint_q, model.joint_qd, s0)
+    solver = make_solver(model)
+    mj = solver.mj_model
+    hold = [i for i in range(mj.neq) if mj.eq_type[i] == 1][0]
+    # weld data = anchor(3), relpose(3 + quat wxyz), torquescale: grip and top coincide when it switches on
+    # (Newton leaves an identity relpose at zero so MuJoCo would take the offset at qpos0 instead)
+    ed = solver.mjw_model.eq_data.numpy(); ed[:, hold, :11] = [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1]
+    solver.mjw_model.eq_data.assign(ed)
+    A = lambda *s, dt=float: wp.zeros(s, dtype=dt, device=dev)
+    tau, unscrew, depth, mind, maxu = A(nworld, 4), A(nworld, 4), A(nworld, 4), A(nworld, 4), A(nworld, 4)
+    top_up, top_z = A(nworld), A(nworld)
+    grip0 = wp.zeros(nworld, dtype=wp.transform, device=dev)
+    legs_wp = wp.array(legs, dtype=wp.int32, device=dev); tops_wp = wp.array(tops, dtype=wp.int32, device=dev)
+    sl_wp = wp.array(sl, dtype=wp.transform, device=dev)
+    tip_local = wp.vec3(0.0, 0.0, p["leg_len"] + p["collar_t"] + p["stub_len"])
+    log = []
+
+    def set_hold(on):
+        ea = solver.mjw_data.eq_active.numpy(); ea[:, hold] = on
+        solver.mjw_data.eq_active.assign(ea)
+
+    def grab():
+        q = s0.body_q.numpy()[tops]
+        grip0.assign(q)
+        mp = solver.mjw_data.mocap_pos.numpy(); mq = solver.mjw_data.mocap_quat.numpy()
+        mp[:, 0] = q[:, :3]; mq[:, 0] = q[:, [6, 3, 4, 5]]
+        solver.mjw_data.mocap_pos.assign(mp); solver.mjw_data.mocap_quat.assign(mq)
+        set_hold(True)
+
+    phase = 0
+    t0 = time.time()
+    nsteps = int(round(T_END / DT)) if max_steps is None else max_steps
+    stand = (np.zeros(nworld), np.zeros(nworld)); seated0 = np.zeros((nworld, 4))
+    for i in range(nsteps):
+        t = i * DT
+        if phase == 0 and t >= T_SCREW:
+            phase = 1
+            unscrew.zero_()
+            seated0 = depth.numpy().copy()
+        if phase == 1 and t >= T_GRAB:
+            grab(); phase = 2
+        if phase == 2 and t >= T_DOWN:
+            set_hold(False); phase = 3
+        if phase == 3 and t >= T_STAND_END:
+            stand = (top_up.numpy().copy(), top_z.numpy().copy())
+            grab(); phase = 4
+        wp.launch(flip_kernel, dim=(nworld, 4), device=dev,
+                  inputs=[t, s0.body_q, s0.body_qd, tops_wp, legs_wp, sl_wp, tip_local, p["stub_len"], p["H"], grip0, phase],
+                  outputs=[tau, unscrew, depth, mind, maxu, top_up, top_z, s0.body_f, solver.mjw_data.mocap_pos,
+                           solver.mjw_data.mocap_quat])
+        solver.step(s0, s1, ctrl, None, DT)
+        s0, s1 = s1, s0
+        if verbose and i % 1000 == 999:
+            d = depth.numpy()
+            print(f"t {t + DT:5.1f} phase {phase} depth_mm(w0) {np.round(1000 * d[0], 2).tolist()} "
+                  f"unscrew_deg(w0) {np.round(np.degrees(unscrew.numpy()[0]), 2).tolist()} top_up(w0) {top_up.numpy()[0]:+.3f} "
+                  f"({time.time() - t0:.0f} s)", flush=True)
+    seat_mm = 1000 * p["stub_len"]
+    min_depth = 1000 * mind.numpy(); max_unscrew = np.degrees(maxu.numpy())
+    depth_loss = seat_mm - min_depth
+    ok_stand = (stand[0] > 0.99) & (np.abs(stand[1] - p["H"]) < 0.02)
+    finite = bool(np.all(np.isfinite(depth.numpy())))
+    return dict(nworld=nworld, seat_mm=seat_mm, max_depth_loss_mm=float(depth_loss.max()),
+                max_unscrew_deg=float(max_unscrew.max()), stand_ok_fraction=float(ok_stand.mean()),
+                seated_after_screw_fraction=float((seated0 > p["stub_len"] - 0.001).mean()),
+                worst_world=int(np.argmax(depth_loss.max(1))), finite=finite,
+                min_depth_mm=min_depth.round(3).tolist(), max_unscrew_per_leg_deg=max_unscrew.round(2).tolist(),
+                wall_s=round(time.time() - t0, 1))

@@ -1,0 +1,212 @@
+{
+ "opt.disableflags": {
+  "ok": true,
+  "detail": "ref 0 newton 16384"
+ },
+ "opt.timestep": {
+  "ok": true,
+  "detail": "ref 0.001 newton 0.001"
+ },
+ "opt.integrator": {
+  "ok": true,
+  "detail": "ref 3 newton 3"
+ },
+ "opt.cone": {
+  "ok": true,
+  "detail": "ref 1 newton 1"
+ },
+ "opt.impratio": {
+  "ok": true,
+  "detail": "ref 10.0 newton 10.0"
+ },
+ "opt.noslip_iterations": {
+  "ok": true,
+  "detail": "ref 0 newton 0"
+ },
+ "opt.iterations": {
+  "ok": true,
+  "detail": "ref 100 newton 100"
+ },
+ "opt.ls_iterations": {
+  "ok": true,
+  "detail": "ref 50 newton 50"
+ },
+ "opt.solver": {
+  "ok": true,
+  "detail": "ref 2 newton 2"
+ },
+ "njnt": {
+  "ok": true,
+  "detail": "ref 5 newton 5"
+ },
+ "nq": {
+  "ok": true,
+  "detail": "ref 35 newton 35"
+ },
+ "nv": {
+  "ok": true,
+  "detail": "ref 30 newton 30"
+ },
+ "neq": {
+  "ok": true,
+  "detail": "ref 0 newton 0"
+ },
+ "nbody": {
+  "ok": true,
+  "detail": "ref 10 (incl. 4 socket bodies) newton 6"
+ },
+ "body.top.mass": {
+  "ok": true,
+  "detail": "1.08 vs 1.0800000429153442"
+ },
+ "body.top.com": {
+  "ok": true,
+  "detail": "[0.         0.         0.01501852] vs [0.         0.         0.01501852]"
+ },
+ "body.top.inertia": {
+  "ok": true,
+  "detail": "[0.01758555 0.03376715 0.05095144] vs [0.01758555 0.03376716 0.05095145]"
+ },
+ "body.top.jnt": {
+  "ok": true,
+  "detail": "1 vs 1"
+ },
+ "socket0.frame": {
+  "ok": true,
+  "detail": "[ 0.262  -0.182   0.0465] vs [ 0.26199999 -0.182       0.0465    ]"
+ },
+ "socket1.frame": {
+  "ok": true,
+  "detail": "[-0.262  -0.182   0.0465] vs [-0.26199999 -0.182       0.0465    ]"
+ },
+ "socket2.frame": {
+  "ok": true,
+  "detail": "[-0.262   0.182   0.0465] vs [-0.26199999  0.182       0.0465    ]"
+ },
+ "socket3.frame": {
+  "ok": true,
+  "detail": "[0.262  0.182  0.0465] vs [0.26199999 0.182      0.0465    ]"
+ },
+ "body.leg0.mass": {
+  "ok": true,
+  "detail": "0.15 vs 0.15000000596046448"
+ },
+ "body.leg0.com": {
+  "ok": true,
+  "detail": "[-0.0088  0.3     0.022 ] vs [-0.0088      0.30000001  0.022     ]"
+ },
+ "body.leg0.inertia": {
+  "ok": true,
+  "detail": "[3.0e-05 1.8e-03 1.8e-03] vs [2.99999992e-05 1.79999904e-03 1.79999904e-03]"
+ },
+ "body.leg0.jnt": {
+  "ok": true,
+  "detail": "1 vs 1"
+ },
+ "body.leg1.mass": {
+  "ok": true,
+  "detail": "0.15 vs 0.15000000596046448"
+ },
+ "body.leg1.com": {
+  "ok": true,
+  "detail": "[-0.0088  0.365   0.022 ] vs [-0.0088      0.36500001  0.022     ]"
+ },
+ "body.leg1.inertia": {
+  "ok": true,
+  "detail": "[3.0e-05 1.8e-03 1.8e-03] vs [2.99999992e-05 1.79999904e-03 1.79999904e-03]"
+ },
+ "body.leg1.jnt": {
+  "ok": true,
+  "detail": "1 vs 1"
+ },
+ "body.leg2.mass": {
+  "ok": true,
+  "detail": "0.15 vs 0.15000000596046448"
+ },
+ "body.leg2.com": {
+  "ok": true,
+  "detail": "[-0.0088  0.43    0.022 ] vs [-0.0088      0.43000001  0.022     ]"
+ },
+ "body.leg2.inertia": {
+  "ok": true,
+  "detail": "[3.0e-05 1.8e-03 1.8e-03] vs [2.99999992e-05 1.79999904e-03 1.79999904e-03]"
+ },
+ "body.leg2.jnt": {
+  "ok": true,
+  "detail": "1 vs 1"
+ },
+ "body.leg3.mass": {
+  "ok": true,
+  "detail": "0.15 vs 0.15000000596046448"
+ },
+ "body.leg3.com": {
+  "ok": true,
+  "detail": "[-0.0088  0.495   0.022 ] vs [-0.0088  0.495   0.022 ]"
+ },
+ "body.leg3.inertia": {
+  "ok": true,
+  "detail": "[3.0e-05 1.8e-03 1.8e-03] vs [2.99999992e-05 1.79999904e-03 1.79999904e-03]"
+ },
+ "body.leg3.jnt": {
+  "ok": true,
+  "detail": "1 vs 1"
+ },
+ "dof_armature": {
+  "ok": true,
+  "detail": ""
+ },
+ "dof_damping": {
+  "ok": true,
+  "detail": ""
+ },
+ "dof_frictionloss": {
+  "ok": true,
+  "detail": ""
+ },
+ "n_colliding_geoms": {
+  "ok": true,
+  "detail": "ref 736 newton 736"
+ },
+ "geoms_matched": {
+  "ok": true,
+  "detail": "736/736"
+ },
+ "worst_geom_pos_m": 7.502164609593203e-07,
+ "pieces": {
+  "leg0": 77,
+  "leg1": 77,
+  "leg2": 77,
+  "leg3": 77,
+  "socket0": 85,
+  "socket1": 85,
+  "socket2": 85,
+  "socket3": 85
+ },
+ "dynamics": {
+  "seconds": 3.0,
+  "ref_final_depth_mm": 22.012039386424597,
+  "newton_final_depth_mm": 22.001451395330506,
+  "ref_turns": 4.050317636511623,
+  "newton_turns": 4.028117629900346,
+  "max_depth_diff_mm": 0.4420970221175914,
+  "wall_s": 9.5
+ },
+ "dyn.depth_track": {
+  "ok": true,
+  "detail": "max depth difference 0.442 mm"
+ },
+ "dyn.same_outcome": {
+  "ok": true,
+  "detail": "seated ref True newton True"
+ },
+ "pass": true,
+ "meta": {
+  "commit": "ed7d496",
+  "date": "2026-12-18",
+  "host": "W1 dev container (CPU)",
+  "newton": "1.6.1",
+  "warp": "1.17.0",
+  "mujoco": "3.12.0",
+  "mujoco_warp": "3.12.0"
+ }
+}
