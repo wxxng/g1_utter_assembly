@@ -28,15 +28,19 @@ from ..assets.utter import ensure_mujoco_attributes, mj_attrs, shape_cfg
 from .convex import DT, SOLVER_KW, build_utter_convex, make_solver
 
 PUSH_N = 2.0
+# G1 drive: a hand that holds the leg on the socket axis and turns it at 1 rev/s. Free-leg torque drive spins the
+# leg to ~6 rev/s within 20 ms and lets it wander ~3 mm off axis at the mouth, where 5/144 start angles jam
+# (w1/g1-failure-analysis). k_tilt [N m/rad], c_tilt [N m s/rad], k_lat [N/m], c_lat [N s/m], k_spin [N m s/rad].
+HAND = dict(spin=2.0 * math.pi, k_spin=0.05, tau_max=0.3, k_tilt=2.0, c_tilt=0.02, k_lat=200.0, c_lat=2.0)
 SUB = 5                         # physics steps per controller update (and per CUDA graph launch)
 SEAT_TOL = 0.0015
 
 
 @wp.kernel
-def screw_ctrl_kernel(body_q: wp.array[wp.transform], body_qd: wp.array[wp.spatial_vector],
+def screw_ctrl_kernel(body_q: wp.array[wp.transform], body_qd: wp.array[wp.spatial_vector], body_com: wp.array[wp.vec3],
                       leg_body: wp.array[wp.int32], top_body: wp.array[wp.int32],
                       sock_local: wp.array[wp.transform], tip_local: wp.vec3, push: float, on: wp.array[wp.int32],
-                      update: int, dt: float,
+                      update: int, dt: float, hand: int, hand_k: wp.vec4, hand_spin: wp.vec3,
                       tau: wp.array[float], ang: wp.array[float], depth: wp.array[float], spin_out: wp.array[float],
                       body_f: wp.array[wp.spatial_vector]):
     w = wp.tid()
@@ -46,13 +50,25 @@ def screw_ctrl_kernel(body_q: wp.array[wp.transform], body_qd: wp.array[wp.spati
     om = wp.spatial_bottom(body_qd[lb])
     spin = wp.dot(om, zs)
     if update != 0:
-        tau[w] = wp.clamp(0.12 + 0.004 * (2.0 * wp.pi - spin), -0.3, 0.3)
+        if hand != 0:
+            tau[w] = wp.clamp(hand_spin[1] * (hand_spin[0] - spin), -hand_spin[2], hand_spin[2])
+        else:
+            tau[w] = wp.clamp(0.12 + 0.004 * (2.0 * wp.pi - spin), -0.3, 0.3)
     tip = wp.transform_point(body_q[lb], tip_local)
-    depth[w] = wp.dot(tip - wp.transform_get_translation(sock), zs)
+    ps = wp.transform_get_translation(sock)
+    depth[w] = wp.dot(tip - ps, zs)
     spin_out[w] = spin
     ang[w] = ang[w] + spin * dt
     if on[w] != 0:
-        body_f[lb] = wp.spatial_vector(push * zs, tau[w] * zs)
+        f = push * zs
+        t = tau[w] * zs
+        if hand != 0:            # PD on the leg tilt and on the lateral offset of its COM from the socket axis
+            zl = wp.quat_rotate(wp.transform_get_rotation(body_q[lb]), wp.vec3(0.0, 0.0, 1.0))
+            t = t + hand_k[0] * wp.cross(zl, zs) - hand_k[1] * (om - spin * zs)
+            r = wp.transform_point(body_q[lb], body_com[lb]) - ps
+            v = wp.spatial_top(body_qd[lb])
+            f = f - hand_k[2] * (r - wp.dot(r, zs) * zs) - hand_k[3] * (v - wp.dot(v, zs) * zs)
+        body_f[lb] = wp.spatial_vector(f, t)
     else:
         body_f[lb] = wp.spatial_vector(wp.vec3(0.0), wp.vec3(0.0))
 
@@ -80,16 +96,27 @@ def socket_local_xforms(p):
             for sx, sy in [(1, 1), (-1, 1), (-1, -1), (1, -1)]]
 
 
-def build_batch(pairs, yaws, *, device=None, backend="mujoco", solver_kw=None, template_fn=None, cpu_solver=False):
-    """pairs[w] = (socket k, leg j); yaws[w] = leg start yaw about the socket axis [rad]."""
+def build_batch(pairs, yaws, *, device=None, backend="mujoco", solver_kw=None, template_fn=None, cpu_solver=False,
+                used_only=False, kh=None, contacts_per_world=None):
+    """pairs[w] = (socket k, leg j); yaws[w] = leg start yaw about the socket axis [rad].
+
+    used_only: thread only the pair that is screwed (all worlds must then share one pair), so the worlds carry
+    one male and one female thread instead of four of each. kh: hydroelastic stiffness (newton_hydro).
+    contacts_per_world: Newton pipeline contact budget per world (default 2048)."""
     n = len(pairs)
+    sub = {}
+    if used_only:
+        if len(set(map(tuple, pairs))) != 1:
+            raise ValueError("used_only needs one (socket, leg) pair for all worlds; batch per pair")
+        k0, j0 = pairs[0]
+        sub = dict(legs=(j0,), sockets=(k0,))
     tb = newton.ModelBuilder()
     ensure_mujoco_attributes(tb)
     if template_fn is None and backend in ("newton_sdf", "newton_hydro"):
-        from .sdf_mesh import build_utter_sdf
-        h = build_utter_sdf(tb, hydroelastic=backend == "newton_hydro")
+        from .sdf_mesh import HYDRO_KH, build_utter_sdf
+        h = build_utter_sdf(tb, hydroelastic=backend == "newton_hydro", kh=kh or HYDRO_KH, **sub)
     elif template_fn is None:
-        tb, h, _ = build_utter_convex(tb, ground=False)
+        tb, h, _ = build_utter_convex(tb, ground=False, **sub)
     else:
         h = template_fn(tb, backend)
     p = h.params
@@ -128,9 +155,16 @@ def build_batch(pairs, yaws, *, device=None, backend="mujoco", solver_kw=None, t
     if backend == "mujoco":
         solver = make_solver(model, cpu=cpu_solver, **kw)
     else:
-        pipeline = newton.CollisionPipeline(model, reduce_contacts=True, rigid_contact_max=kw.pop("rigid_contact_max", 2048 * n),
-                                            broad_phase="sap")
+        cpw = contacts_per_world or 2048
+        hydro_cfg = None
+        if backend == "newton_hydro":     # as newton/examples/contacts/example_nut_bolt_hydro.py
+            from newton.geometry import HydroelasticSDF
+            hydro_cfg = HydroelasticSDF.Config(mc_edge_clamp_min=0.0)
+        pipeline = newton.CollisionPipeline(model, reduce_contacts=True, rigid_contact_max=cpw * n, broad_phase="sap",
+                                            sdf_hydroelastic_config=hydro_cfg)
         contacts = pipeline.contacts()
+        kw.setdefault("nconmax", cpw)
+        kw.setdefault("njmax", cpw)
         solver = make_solver(model, cpu=cpu_solver, use_mujoco_contacts=False, **kw)
     dev = model.device
     return Batch(model, solver, pipeline, contacts, state_0, state_1, control,
@@ -139,8 +173,10 @@ def build_batch(pairs, yaws, *, device=None, backend="mujoco", solver_kw=None, t
                  wp.vec3(0.0, 0.0, p["leg_len"] + p["collar_t"] + p["stub_len"]), p, n)
 
 
-def run_screw(b: Batch, seconds: float, *, push=PUSH_N, on=None, log_every=0.1, use_graph=None, verbose=True):
-    """Step all worlds; returns dict of arrays: t, depth[T, N], turns[T, N] (logged every log_every s)."""
+def run_screw(b: Batch, seconds: float, *, push=PUSH_N, on=None, log_every=0.1, use_graph=None, verbose=True, ctrl="torque"):
+    """Step all worlds; returns dict of arrays: t, depth[T, N], turns[T, N] (logged every log_every s).
+
+    ctrl "torque" is the README drive on a free leg, "hand" the G1 drive (HAND)."""
     dev = b.model.device
     n = b.nworld
     tau = wp.zeros(n, dtype=float, device=dev)
@@ -150,12 +186,15 @@ def run_screw(b: Batch, seconds: float, *, push=PUSH_N, on=None, log_every=0.1, 
     on_arr = wp.array(np.ones(n, np.int32) if on is None else np.asarray(on, np.int32), dtype=wp.int32, device=dev)
     use_graph = (wp.get_device(dev).is_cuda if use_graph is None else use_graph)
     nan_seen = False
+    hand = 1 if ctrl == "hand" else 0
+    hk = wp.vec4(HAND["k_tilt"], HAND["c_tilt"], HAND["k_lat"], HAND["c_lat"])
+    hs = wp.vec3(HAND["spin"], HAND["k_spin"], HAND["tau_max"])
 
     def substeps():
         for i in range(SUB):
             wp.launch(screw_ctrl_kernel, dim=n, device=dev,
-                      inputs=[b.state_0.body_q, b.state_0.body_qd, b.leg_body, b.top_body, b.sock_local, b.tip_local,
-                              push, on_arr, 1 if i == 0 else 0, DT],
+                      inputs=[b.state_0.body_q, b.state_0.body_qd, b.model.body_com, b.leg_body, b.top_body, b.sock_local, b.tip_local,
+                              push, on_arr, 1 if i == 0 else 0, DT, hand, hk, hs],
                       outputs=[tau, ang, depth, spin, b.state_0.body_f])
             if b.pipeline is not None:
                 b.pipeline.collide(b.state_0, b.contacts)

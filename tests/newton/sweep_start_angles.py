@@ -1,10 +1,14 @@
 """G1 on CPU: start-angle sweep (4 sockets x 36 yaws = 144 cases) on the MJCF reference and on the
 Newton-built model compiled by SolverMuJoCo, both stepped with MuJoCo CPU (float64, one case per process).
 
-Case c: socket k = c % 4, leg j = (k + 1) % 4, start yaw = 10 deg * (c // 4). Controller and seat test as in
-tests/test_convex_thread.py (push 2 N, torque about the axis, seated when the tip is within 1.5 mm of the seat).
+Case c: socket k = c % 4, leg j = (k + 1) % 4, start yaw = 10 deg * (c // 4) + offset. Seat test as in
+tests/test_convex_thread.py (seated when the tip is within 1.5 mm of the seat). Two drives:
+  torque : the README test, push 2 N and torque tau = clip(0.12 + 0.004 (2 pi - spin)) on a free leg
+  hand   : the G1 gate, a hand that holds the leg axis on the socket axis and turns it at 1 rev/s
+           (fad_sim.thread.screw.HAND), push 2 N
 
   python tests/newton/sweep_start_angles.py --model both --procs 4 --log bench/results/g1_cpu_sweep.json
+  python tests/newton/sweep_start_angles.py --model ref --ctrl hand --offsets 0,2.5,5,7.5 --seconds 10
 The GPU gate G1 runs the same cases batched on MJWarp through Newton: python -m fad_sim.thread.gates g1
 """
 import argparse, json, math, multiprocessing as mp, os, sys, time
@@ -44,12 +48,13 @@ def models(which):
 
 def run_case(args):
     import mujoco
-    which, c, seconds = args
+    which, c, seconds, ctrl, off, early = args
     from fad_sim.assets.utter import load_params
+    from fad_sim.thread.screw import HAND
     P = load_params()
     m, q0, frame, tip = models(which)
     d = mujoco.MjData(m); d.qpos[:] = q0; mujoco.mj_forward(m, d)
-    k, j, yaw = c % 4, (c % 4 + 1) % 4, math.radians(10.0 * (c // 4))
+    k, j, yaw = c % 4, (c % 4 + 1) % 4, math.radians(10.0 * (c // 4) + off)
     l = m.body(f"leg{j}").id; adr = m.jnt_qposadr[m.body_jntadr[l]]
     ps, Rs = (x.copy() for x in frame(d, k))
     qs = np.zeros(4); mujoco.mju_mat2Quat(qs, Rs.flatten())
@@ -62,8 +67,20 @@ def run_case(args):
         ps, Rs = frame(d, k); zs = Rs[:, 2]
         if i % 5 == 0:
             v = np.zeros(6); mujoco.mj_objectVelocity(m, d, mujoco.mjtObj.mjOBJ_BODY, l, v, 0)
-            spin = v[:3] @ zs; tau = float(np.clip(0.12 + 0.004 * (2 * math.pi - spin), -0.3, 0.3))
-        d.xfrc_applied[l] = np.r_[2 * zs, tau * zs]
+            spin = v[:3] @ zs
+            if ctrl == "torque":
+                tau = float(np.clip(0.12 + 0.004 * (2 * math.pi - spin), -0.3, 0.3))
+            else:
+                tau = float(np.clip(HAND["k_spin"] * (HAND["spin"] - spin), -HAND["tau_max"], HAND["tau_max"]))
+        f = np.r_[2 * zs, tau * zs]
+        if ctrl == "hand":              # PD on the leg tilt and on the lateral offset of its COM from the socket axis
+            v = np.zeros(6); mujoco.mj_objectVelocity(m, d, mujoco.mjtObj.mjOBJ_BODY, l, v, 0)
+            w, vl = v[:3], v[3:]
+            zl = d.xmat[l].reshape(3, 3)[:, 2]
+            f[3:] += HAND["k_tilt"] * np.cross(zl, zs) - HAND["c_tilt"] * (w - (w @ zs) * zs)
+            r = d.xipos[l] - ps
+            f[:3] += -HAND["k_lat"] * (r - (r @ zs) * zs) - HAND["c_lat"] * (vl - (vl @ zs) * zs)
+        d.xfrc_applied[l] = f
         mujoco.mj_step(m, d)
         if i % 10 == 9:
             depth = float((d.site_xpos[ti] - frame(d, k)[0]) @ frame(d, k)[1][:, 2])
@@ -71,9 +88,11 @@ def run_case(args):
                 break
             if depth > P["stub_len"] - 0.0015:
                 t_seat = t_seat if t_seat is not None else d.time
+                if early and d.time - t_seat >= 0.2:
+                    break                       # seated and stayed seated for 0.2 s
             else:
                 t_seat = None
-    return dict(model=which, case=c, socket=k, leg=j, yaw_deg=10.0 * (c // 4), final_depth_mm=1000 * depth,
+    return dict(model=which, case=c, offset_deg=off, socket=k, leg=j, yaw_deg=10.0 * (c // 4) + off, final_depth_mm=1000 * depth,
                 seated=bool(depth > P["stub_len"] - 0.0015), t_seat=t_seat)
 
 
@@ -83,28 +102,35 @@ if __name__ == "__main__":
     ap.add_argument("--seconds", type=float, default=8.0)
     ap.add_argument("--cases", type=int, default=144)
     ap.add_argument("--procs", type=int, default=max(1, os.cpu_count() or 1))
+    ap.add_argument("--ctrl", default="torque", choices=["torque", "hand"])
+    ap.add_argument("--offsets", default="0", help="start-yaw offsets [deg], comma separated; each adds 144 cases")
+    ap.add_argument("--early-stop", action="store_true", help="end a case once it stayed seated for 0.2 s")
     ap.add_argument("--log", default="")
     a = ap.parse_args()
     which = ["ref", "newton"] if a.model == "both" else [a.model]
-    jobs = [(w, c, a.seconds) for w in which for c in range(a.cases)]
+    offs = [float(x) for x in a.offsets.split(",")]
+    jobs = [(w, c, a.seconds, a.ctrl, o, a.early_stop) for w in which for o in offs for c in range(a.cases)]
     t0 = time.time(); out = []
     with mp.get_context("fork").Pool(a.procs) as pool:
         for r in pool.imap_unordered(run_case, jobs):
             out.append(r)
             if len(out) % 24 == 0:
                 print(f"{len(out)}/{len(jobs)} done ({time.time() - t0:.0f} s)", flush=True)
-    summary = {}
+    summary = dict(ctrl=a.ctrl, offsets_deg=offs)
     for w in which:
-        rs = sorted([r for r in out if r["model"] == w], key=lambda r: r["case"])
+        rs = sorted([r for r in out if r["model"] == w], key=lambda r: (r["offset_deg"], r["case"]))
         ok = [r for r in rs if r["seated"]]
         ts = [r["t_seat"] for r in ok if r["t_seat"] is not None]
-        summary[w] = dict(seated=len(ok), cases=len(rs), not_seated=[(r["socket"], r["yaw_deg"], round(r["final_depth_mm"], 2)) for r in rs if not r["seated"]],
+        per = {str(o): sum(r["seated"] for r in rs if r["offset_deg"] == o) for o in offs}
+        summary[w] = dict(seated=len(ok), cases=len(rs), seated_per_offset=per, seated_min_offset=min(per.values()),
+                          not_seated=[(r["socket"], r["yaw_deg"], round(r["final_depth_mm"], 2)) for r in rs if not r["seated"]],
                           t_seat_median_s=float(np.median(ts)) if ts else None, t_seat_max_s=float(max(ts)) if ts else None)
-        print(f"{w}: seated {len(ok)}/{len(rs)}  t_seat median {summary[w]['t_seat_median_s']} max {summary[w]['t_seat_max_s']}  not seated {summary[w]['not_seated']}")
+        print(f"{w}: seated {len(ok)}/{len(rs)} per offset {per}  t_seat median {summary[w]['t_seat_median_s']} max {summary[w]['t_seat_max_s']}  not seated {summary[w]['not_seated']}")
     if len(which) == 2:
-        by = {(r["model"], r["case"]): r for r in out}
-        agree = sum(by[("ref", c)]["seated"] == by[("newton", c)]["seated"] for c in range(a.cases))
-        summary["agreement"] = f"{agree}/{a.cases}"
+        by = {(r["model"], r["offset_deg"], r["case"]): r for r in out}
+        keys = [(o, c) for o in offs for c in range(a.cases)]
+        agree = sum(by[("ref", o, c)]["seated"] == by[("newton", o, c)]["seated"] for o, c in keys)
+        summary["agreement"] = f"{agree}/{len(keys)}"
         print("same outcome on", summary["agreement"], "cases")
     if a.log:
         os.makedirs(os.path.dirname(a.log) or ".", exist_ok=True)

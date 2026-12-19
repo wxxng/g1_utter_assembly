@@ -1,7 +1,8 @@
 """W1 gate runners on Newton (G0-G3 of bench/gates.yaml) and the collision-backend A/B.
 
   python -m fad_sim.thread.gates g0 --device cuda:0 --nworld 1024
-  python -m fad_sim.thread.gates g1 --device cuda:0                 # 144 worlds: 4 sockets x 36 start yaws
+  python -m fad_sim.thread.gates g1 --device cuda:0                 # 4 sockets x 36 yaws x 4 offsets, hand drive
+  python -m fad_sim.thread.gates g1ab --device cuda:0 --backends mujoco,newton_sdf,newton_hydro
   python -m fad_sim.thread.gates g2 --device cuda:0 --nworld 1024
   python -m fad_sim.thread.gates g3 --device cuda:0 --nworld 16
   python -m fad_sim.thread.gates ab --device cuda:0 --nworld 256    # G2 on every collision backend
@@ -17,6 +18,7 @@ import math
 import os
 import subprocess
 import sys
+import time
 
 import numpy as np
 
@@ -55,18 +57,62 @@ def g0(a):
     return {"G0": dict(steps_without_error=1000 if finite and not r["nan"] else 0)}, dict(steps_per_s=r["steps_per_s"])
 
 
-def g1(a):
+def g1(a, backend=None):
+    """G1: 4 sockets x 36 start yaws (10 deg apart) x start-yaw offsets, hand drive by default.
+
+    Batched per socket (leg (k + 1) % 4 into socket k), threads on that pair only (--used-only, default on).
+    Returns seated counts per offset and per socket, speed (physics steps/s over all worlds) and memory."""
+    import warp as wp
+
     from .screw import build_batch, run_screw, seated
-    cases = list(range(144))
-    pairs = [(c % 4, (c % 4 + 1) % 4) for c in cases]
-    yaws = [math.radians(10.0 * (c // 4)) for c in cases]
-    b = build_batch(pairs, yaws, device=a.device, backend=a.backend)
-    r = run_screw(b, a.seconds or 8.0)
-    ok = seated(r, b.params)
-    fail = [dict(socket=pairs[c][0], leg=pairs[c][1], yaw_deg=10.0 * (c // 4), final_depth_mm=round(1000 * float(r["depth"][-1, c]), 2))
-            for c in cases if not ok[c]]
-    return {"G1": dict(seated_start_angles=int(ok.sum()))}, dict(cases=len(cases), not_seated=fail, nan=r["nan"],
-                                                                 steps_per_s=r["steps_per_s"])
+    be = backend or a.backend
+    offs = [float(x) for x in a.offsets.split(",")]
+    dev = wp.get_device(a.device)
+    mem = dev.is_cuda and wp.is_mempool_enabled(dev)
+    seconds = a.seconds or 10.0
+    cases, fail, sps, walls, peak = [], [], [], [], 0
+    for k in range(4):
+        pairs = [(k, (k + 1) % 4)] * (36 * len(offs))
+        yaws_deg = [10.0 * i + o for o in offs for i in range(36)]
+        t0 = time.time()
+        b = build_batch(pairs, [math.radians(y) for y in yaws_deg], device=a.device, backend=be, used_only=a.used_only,
+                        kh=a.kh or None)
+        build_s = time.time() - t0
+        r = run_screw(b, seconds, ctrl=a.ctrl, verbose=False)
+        ok = seated(r, b.params)
+        if mem:
+            peak = max(peak, wp.get_mempool_used_mem_high(dev))
+        sps.append(r["steps_per_s"]); walls.append(dict(build_s=round(build_s, 1), run_s=round(r["wall_s"], 1)))
+        for w, y in enumerate(yaws_deg):
+            cases.append(dict(socket=k, leg=(k + 1) % 4, yaw_deg=y, offset_deg=offs[w // 36], seated=bool(ok[w]),
+                              final_depth_mm=round(1000 * float(r["depth"][-1, w]), 2)))
+        fail += [c for c in cases[-len(yaws_deg):] if not c["seated"]]
+        print(f"{be} socket {k}: seated {int(ok.sum())}/{len(ok)}  {r['steps_per_s']:.0f} steps/s  nan {r['nan']}", flush=True)
+        del b
+    per_off = {str(o): sum(c["seated"] for c in cases if c["offset_deg"] == o) for o in offs}
+    n_ok = sum(c["seated"] for c in cases)
+    res = {"G1": dict(seated_fraction=n_ok / len(cases), seated_min_offset=min(per_off.values()))}
+    return res, dict(backend=be, ctrl=a.ctrl, used_only=a.used_only, offsets_deg=offs, seconds=seconds, cases=len(cases),
+                     seated=n_ok, seated_per_offset=per_off,
+                     seated_per_socket={str(k): sum(c["seated"] for c in cases if c["socket"] == k) for k in range(4)},
+                     not_seated=fail, steps_per_s_per_batch=[round(x) for x in sps],
+                     steps_per_s=float(np.mean(sps)), mempool_peak_gb=round(peak / 2**30, 3) if mem else None,
+                     wall=walls, kh=a.kh or None)
+
+
+def g1ab(a):
+    """G1 on each collision backend (convex pieces on MJWarp, Newton SDF point contacts, SDF hydroelastic)."""
+    out, extra = {}, {}
+    for be in a.backends.split(","):
+        try:
+            res, ex = g1(a, backend=be)
+            out[be] = res["G1"]; extra[be] = ex
+        except Exception as e:                              # a backend that does not build is a result too
+            import traceback
+            out[be] = None; extra[be] = dict(error=f"{type(e).__name__}: {e}", trace=traceback.format_exc()[-2000:])
+        print(be, out[be], {k: v for k, v in extra[be].items() if k in ("seated", "steps_per_s", "mempool_peak_gb", "error")},
+              flush=True)
+    return {"G1AB": out}, extra
 
 
 def g2(a, backend=None):
@@ -104,22 +150,28 @@ def ab(a):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("gate", choices=["g0", "g1", "g2", "g3", "ab"])
+    ap.add_argument("gate", choices=["g0", "g1", "g2", "g3", "ab", "g1ab"])
     ap.add_argument("--device", default=None)
     ap.add_argument("--nworld", type=int, default=1024)
     ap.add_argument("--seconds", type=float, default=0.0)
     ap.add_argument("--backend", default="mujoco", choices=["mujoco", "newton", "newton_sdf", "newton_hydro"])
     ap.add_argument("--backends", default="mujoco,newton,newton_sdf,newton_hydro")
+    ap.add_argument("--ctrl", default="hand", choices=["hand", "torque"], help="G1 drive (screw.HAND or the README torque)")
+    ap.add_argument("--offsets", default="0,2.5,5,7.5", help="G1 start-yaw offsets [deg]; 144 cases each")
+    ap.add_argument("--used-only", default=True, action=argparse.BooleanOptionalAction,
+                    help="G1: thread only the screwed pair in each world")
+    ap.add_argument("--kh", type=float, default=0.0, help="hydroelastic stiffness (default sdf_mesh.HYDRO_KH)")
     ap.add_argument("--out", default="")
     a = ap.parse_args()
     sys.path.insert(0, ROOT)
-    results, extra = dict(g0=g0, g1=g1, g2=g2, g3=g3, ab=ab)[a.gate](a)
-    doc = dict(gate=a.gate.upper(), backend=a.backend if a.gate != "ab" else a.backends, results=results, extra=extra,
+    multi = a.gate in ("ab", "g1ab")
+    results, extra = dict(g0=g0, g1=g1, g2=g2, g3=g3, ab=ab, g1ab=g1ab)[a.gate](a)
+    doc = dict(gate=a.gate.upper(), backend=a.backend if not multi else a.backends, results=results, extra=extra,
                meta=meta(a.device), argv=sys.argv[1:])
-    if a.gate != "ab":
+    if not multi:
         from fad_sim.bench.gates import judge, load
         doc["judged"] = {k: v for k, v in judge(load(), results).items() if k in results}
-    out = a.out or os.path.join(ROOT, "bench", "results", f"{a.gate}_newton_{a.backend if a.gate != 'ab' else 'ab'}_{datetime.date.today()}.json")
+    out = a.out or os.path.join(ROOT, "bench", "results", f"{a.gate}_newton_{a.backend if not multi else a.gate}_{datetime.date.today()}.json")
     os.makedirs(os.path.dirname(out), exist_ok=True)
     json.dump(doc, open(out, "w"), indent=1, default=float)
     print(json.dumps(dict(results=results, judged=doc.get("judged"), out=out), default=float))

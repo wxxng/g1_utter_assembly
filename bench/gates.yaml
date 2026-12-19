@@ -28,16 +28,20 @@ gates:
     reference: "new"
 
   - id: G1
-    title: Convex thread, all start angles
+    title: Convex thread, all start angles, hand drive
     owner: W1
     device: gpu
     backend: both
-    metric: seated_start_angles
-    op: ">="
-    threshold: 144          # of 144 = 4 sockets x 36 start angles, one world each
-    runner: "python tests/newton/sweep_start_angles.py --model ref   # MuJoCo CPU, one case per process"
+    # Hand drive (fad_sim.thread.screw.HAND): leg axis held on the socket axis, 1 rev/s, push 2 N, 10 s.
+    # 4 sockets x 36 start yaws x 4 offsets (0, 2.5, 5, 7.5 deg) = 576 cases, so no single yaw grid decides.
+    # Redefined 2026-12-19 (user decision): the README torque drive spins a free leg to ~6 rev/s and 5/144 jam at
+    # the mouth on the reference too (w1/g1-failure-analysis). CPU reference 572/576, Newton model 574/576.
+    metrics:
+      - {metric: seated_fraction, op: ">=", threshold: 0.99}
+      - {metric: seated_min_offset, op: ">=", threshold: 142}   # of 144, worst offset
+    runner: "python tests/newton/sweep_start_angles.py --model ref --ctrl hand --offsets 0,2.5,5,7.5 --seconds 10 --early-stop"
     runner_newton: "python -m fad_sim.thread.gates g1 --device cuda:0"
-    reference: "README: 144/144 seated (MuJoCo CPU)"
+    reference: "README torque drive: 144/144 seated (MuJoCo CPU); re-run 139/144 (bench/results/g1_cpu_sweep_2026-12-18.json)"
 
   - id: G2
     title: Batched seating
