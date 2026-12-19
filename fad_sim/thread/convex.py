@@ -14,7 +14,7 @@ invariant under rotate + advance), so each side needs one mesh, placed once per 
     solver = newton.solvers.SolverMuJoCo(model, **SOLVER_KW)
 
 The solver settings that the thread numbers were tuned with (g1_utter: implicitfast, elliptic cone,
-impratio 10, dt 1 ms, nconmax/njmax 1024) are in SOLVER_KW and DT.
+impratio 10, dt 1 ms, nconmax 1024, njmax 3072) are in SOLVER_KW and DT.
 """
 from __future__ import annotations
 
@@ -33,7 +33,9 @@ THREAD_FRICTION = (0.3, 0.005, 0.0001)
 THREAD_SOLREF = (0.0015, 1.0)
 DT = 0.001                     # dt 2 ms with these stiff contacts lets a leg come out (g1_utter/thread_convex.py)
 # multiccd: MuJoCo 3.12 default (on in the MJCF reference); Newton turns it off unless asked.
-SOLVER_KW = dict(integrator="implicitfast", cone="elliptic", impratio=10.0, nconmax=1024, njmax=1024,
+# njmax: an elliptic condim-3 contact takes 3 constraint rows, so 1024 contacts need up to 3072 rows. njmax 1024
+# overflowed ~250 times per G1 run on MJWarp (933f5e8, w1_g1ab_3356397); g1_utter/env_touch.py uses 2048.
+SOLVER_KW = dict(integrator="implicitfast", cone="elliptic", impratio=10.0, nconmax=1024, njmax=3072,
                  enable_multiccd=True)
 
 
