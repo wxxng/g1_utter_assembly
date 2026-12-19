@@ -60,7 +60,8 @@ def g0(a):
 def g1(a, backend=None):
     """G1: 4 sockets x 36 start yaws (10 deg apart) x start-yaw offsets, hand drive by default.
 
-    Batched per socket (leg (k + 1) % 4 into socket k), threads on that pair only (--used-only, default on).
+    Batched per socket (leg (k + 1) % 4 into socket k), threads on that pair only (--used-only, default on), in
+    batches of --max-worlds (default all 36 x offsets; newton_hydro needs 36 on a 24 GB GPU: 18.6 GB peak).
     Returns seated counts per offset and per socket, speed (physics steps/s over all worlds) and memory."""
     import warp as wp
 
@@ -71,31 +72,36 @@ def g1(a, backend=None):
     mem = dev.is_cuda and wp.is_mempool_enabled(dev)
     seconds = a.seconds or 10.0
     cases, fail, sps, walls, peak = [], [], [], [], 0
+    all_yaws = [10.0 * i + o for o in offs for i in range(36)]
+    chunk = a.max_worlds or len(all_yaws)
+    nan_worlds = 0
     for k in range(4):
-        pairs = [(k, (k + 1) % 4)] * (36 * len(offs))
-        yaws_deg = [10.0 * i + o for o in offs for i in range(36)]
-        t0 = time.time()
-        b = build_batch(pairs, [math.radians(y) for y in yaws_deg], device=a.device, backend=be, used_only=a.used_only,
-                        kh=a.kh or None)
-        build_s = time.time() - t0
-        r = run_screw(b, seconds, ctrl=a.ctrl, verbose=False)
-        ok = seated(r, b.params)
-        if mem:
-            peak = max(peak, wp.get_mempool_used_mem_high(dev))
-        sps.append(r["steps_per_s"]); walls.append(dict(build_s=round(build_s, 1), run_s=round(r["wall_s"], 1)))
-        for w, y in enumerate(yaws_deg):
-            cases.append(dict(socket=k, leg=(k + 1) % 4, yaw_deg=y, offset_deg=offs[w // 36], seated=bool(ok[w]),
-                              final_depth_mm=round(1000 * float(r["depth"][-1, w]), 2)))
-        fail += [c for c in cases[-len(yaws_deg):] if not c["seated"]]
-        print(f"{be} socket {k}: seated {int(ok.sum())}/{len(ok)}  {r['steps_per_s']:.0f} steps/s  nan {r['nan']}", flush=True)
-        del b
+        for c0 in range(0, len(all_yaws), chunk):
+            yaws_deg = all_yaws[c0:c0 + chunk]
+            t0 = time.time()
+            b = build_batch([(k, (k + 1) % 4)] * len(yaws_deg), [math.radians(y) for y in yaws_deg], device=a.device,
+                            backend=be, used_only=a.used_only, kh=a.kh or None)
+            build_s = time.time() - t0
+            r = run_screw(b, seconds, ctrl=a.ctrl, verbose=False)
+            ok = seated(r, b.params)
+            if mem:
+                peak = max(peak, wp.get_mempool_used_mem_high(dev))
+            nan_worlds += int((~np.isfinite(r["depth"]).all(axis=0)).sum())
+            sps.append(r["steps_per_s"]); walls.append(dict(build_s=round(build_s, 1), run_s=round(r["wall_s"], 1)))
+            for w, y in enumerate(yaws_deg):
+                cases.append(dict(socket=k, leg=(k + 1) % 4, yaw_deg=y, offset_deg=offs[(c0 + w) // 36], seated=bool(ok[w]),
+                                  final_depth_mm=round(1000 * float(r["depth"][-1, w]), 2)))
+            fail += [c for c in cases[-len(yaws_deg):] if not c["seated"]]
+            print(f"{be} socket {k} worlds {c0}..{c0 + len(yaws_deg) - 1}: seated {int(ok.sum())}/{len(ok)}  "
+                  f"{r['steps_per_s']:.0f} steps/s  nan {r['nan']}", flush=True)
+            del b
     per_off = {str(o): sum(c["seated"] for c in cases if c["offset_deg"] == o) for o in offs}
     n_ok = sum(c["seated"] for c in cases)
     res = {"G1": dict(seated_fraction=n_ok / len(cases), seated_min_offset=min(per_off.values()))}
     return res, dict(backend=be, ctrl=a.ctrl, used_only=a.used_only, offsets_deg=offs, seconds=seconds, cases=len(cases),
                      seated=n_ok, seated_per_offset=per_off,
                      seated_per_socket={str(k): sum(c["seated"] for c in cases if c["socket"] == k) for k in range(4)},
-                     not_seated=fail, steps_per_s_per_batch=[round(x) for x in sps],
+                     not_seated=fail, nan_worlds=nan_worlds, worlds_per_batch=chunk, steps_per_s_per_batch=[round(x) for x in sps],
                      steps_per_s=float(np.mean(sps)), mempool_peak_gb=round(peak / 2**30, 3) if mem else None,
                      wall=walls, kh=a.kh or None)
 
@@ -160,6 +166,7 @@ if __name__ == "__main__":
     ap.add_argument("--offsets", default="0,2.5,5,7.5", help="G1 start-yaw offsets [deg]; 144 cases each")
     ap.add_argument("--used-only", default=True, action=argparse.BooleanOptionalAction,
                     help="G1: thread only the screwed pair in each world")
+    ap.add_argument("--max-worlds", type=int, default=0, help="G1: worlds per batch (default 36 x offsets)")
     ap.add_argument("--kh", type=float, default=0.0, help="hydroelastic stiffness (default sdf_mesh.HYDRO_KH)")
     ap.add_argument("--out", default="")
     a = ap.parse_args()

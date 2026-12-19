@@ -164,7 +164,7 @@ def build_batch(pairs, yaws, *, device=None, backend="mujoco", solver_kw=None, t
                                             sdf_hydroelastic_config=hydro_cfg)
         contacts = pipeline.contacts()
         kw.setdefault("nconmax", cpw)
-        kw.setdefault("njmax", cpw)
+        kw.setdefault("njmax", 3 * cpw)          # elliptic condim 3: 3 rows per contact
         solver = make_solver(model, cpu=cpu_solver, use_mujoco_contacts=False, **kw)
     dev = model.device
     return Batch(model, solver, pipeline, contacts, state_0, state_1, control,

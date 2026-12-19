@@ -94,7 +94,8 @@ def mesh_check(V, F):
     return vol, len(V) - len(cnt) + len(F), bool(np.all(cnt == 2))
 
 
-SDF_RESOLUTION = 256           # voxels along the longest mesh axis: ~0.12 mm on the 31 mm bore tube
+SDF_RESOLUTION = 256           # voxels along the longest mesh axis: 0.207 mm on the 52 mm female tube (measured,
+                               # w1_g1ab sdfdiag_3356397), ~0.12 mm on the male stub. 512 did not seat more legs.
 SDF_NARROW_BAND = (-0.002, 0.002)
 SDF_GAP = 0.0005               # contact detection distance [m]
 HYDRO_KH = 1.0e11              # hydroelastic stiffness [Pa/m]; Newton's nut_bolt_hydro uses 1e11 (1e10 left it cocked)

@@ -8,7 +8,7 @@
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=32G
-#SBATCH --time=02:00:00
+#SBATCH --time=04:00:00
 #SBATCH --output=%x-%j.out
 set -euo pipefail
 PYTHON=${PYTHON:?set PYTHON to the env python}
@@ -21,12 +21,12 @@ nvidia-smi --query-gpu=name,memory.total,driver_version --format=csv > "$OUT/gpu
 "$PYTHON" -c "import warp; warp.init()" > "$OUT/warp_init.txt" 2>&1
 # 1) the gate: convex pieces on MJWarp, hand drive, 576 cases
 "$PYTHON" -m fad_sim.thread.gates g1 --device cuda:0 --out "$OUT/g1_mujoco.json" 2>&1 | tee "$OUT/g1_mujoco.log"
-# 2) the A/B on the same 576 cases: convex (MuJoCo contacts), Newton SDF point contacts, SDF hydroelastic
-"$PYTHON" -m fad_sim.thread.gates g1ab --device cuda:0 --backends mujoco,newton,newton_sdf,newton_hydro \
+# 2) the A/B on the same 576 cases: convex (MuJoCo contacts), convex (Newton contacts), Newton SDF point contacts
+"$PYTHON" -m fad_sim.thread.gates g1ab --device cuda:0 --backends mujoco,newton,newton_sdf \
   --out "$OUT/g1ab.json" 2>&1 | tee "$OUT/g1ab.log"
-# 3) hydroelastic stiffness check (default 1e11): one decade either side
-for KH in 1e10 1e12; do
-  "$PYTHON" -m fad_sim.thread.gates g1ab --device cuda:0 --backends newton_hydro --kh $KH \
+# 3) SDF hydroelastic at kh 1e10, 1e11 (default), 1e12; 36 worlds per batch (144 runs out of memory on 24 GB)
+for KH in 1e10 1e11 1e12; do
+  "$PYTHON" -m fad_sim.thread.gates g1ab --device cuda:0 --backends newton_hydro --kh $KH --max-worlds 36 \
     --out "$OUT/g1ab_hydro_kh$KH.json" 2>&1 | tee "$OUT/g1ab_hydro_kh$KH.log"
 done
 # 4) the old torque drive on the convex pieces, for the record (README test)
