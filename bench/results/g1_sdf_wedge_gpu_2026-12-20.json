@@ -1,0 +1,277 @@
+{
+ "note": "G1 (hand drive, 576 cases x 10 s) on the wedge-lead SDF meshes, two runs, and on the convex default, one run. Unedited gate runner output.",
+ "run_folder": "RLLab /data2/woongchan/FAD/runs/w1_sdfwedge-20261220/g1_3356397",
+ "code_diff_bytes": 0,
+ "runs": [
+  {
+   "gate": "G1AB",
+   "backend": "newton_sdf",
+   "results": {
+    "G1AB": {
+     "newton_sdf": {
+      "seated_fraction": 1.0,
+      "seated_min_offset": 144
+     }
+    }
+   },
+   "extra": {
+    "newton_sdf": {
+     "backend": "newton_sdf",
+     "ctrl": "hand",
+     "used_only": true,
+     "offsets_deg": [
+      0.0,
+      2.5,
+      5.0,
+      7.5
+     ],
+     "seconds": 10.0,
+     "cases": 576,
+     "seated": 576,
+     "seated_per_offset": {
+      "0.0": 144,
+      "2.5": 144,
+      "5.0": 144,
+      "7.5": 144
+     },
+     "seated_per_socket": {
+      "0": 144,
+      "1": 144,
+      "2": 144,
+      "3": 144
+     },
+     "not_seated": [],
+     "nan_worlds": 0,
+     "worlds_per_batch": 144,
+     "steps_per_s_per_batch": [
+      47922,
+      47557,
+      47315,
+      47850
+     ],
+     "steps_per_s": 47660.7936735718,
+     "mempool_peak_gb": 0.416,
+     "wall": [
+      {
+       "build_s": 7.7,
+       "run_s": 30.0
+      },
+      {
+       "build_s": 1.1,
+       "run_s": 30.3
+      },
+      {
+       "build_s": 1.1,
+       "run_s": 30.4
+      },
+      {
+       "build_s": 1.1,
+       "run_s": 30.1
+      }
+     ],
+     "kh": null
+    }
+   },
+   "meta": {
+    "date": "2026-12-20T05:31:42+00:00",
+    "commit": "f88f357f21389c15140d6a77d0301d29cd241319",
+    "dirty": false,
+    "device": "cuda:0",
+    "device_name": "NVIDIA GeForce RTX 4090",
+    "newton": "1.6.1",
+    "warp": "1.17.0",
+    "mujoco": "3.12.0",
+    "mujoco_warp": "3.12.0",
+    "slurm_job": "3356397"
+   },
+   "argv": [
+    "g1ab",
+    "--device",
+    "cuda:0",
+    "--backends",
+    "newton_sdf",
+    "--out",
+    "/scratch2/woongchan/FAD/runs/w1_sdfwedge-20261220/g1_3356397/sdf_a.json"
+   ]
+  },
+  {
+   "gate": "G1AB",
+   "backend": "newton_sdf",
+   "results": {
+    "G1AB": {
+     "newton_sdf": {
+      "seated_fraction": 1.0,
+      "seated_min_offset": 144
+     }
+    }
+   },
+   "extra": {
+    "newton_sdf": {
+     "backend": "newton_sdf",
+     "ctrl": "hand",
+     "used_only": true,
+     "offsets_deg": [
+      0.0,
+      2.5,
+      5.0,
+      7.5
+     ],
+     "seconds": 10.0,
+     "cases": 576,
+     "seated": 576,
+     "seated_per_offset": {
+      "0.0": 144,
+      "2.5": 144,
+      "5.0": 144,
+      "7.5": 144
+     },
+     "seated_per_socket": {
+      "0": 144,
+      "1": 144,
+      "2": 144,
+      "3": 144
+     },
+     "not_seated": [],
+     "nan_worlds": 0,
+     "worlds_per_batch": 144,
+     "steps_per_s_per_batch": [
+      47677,
+      47573,
+      47196,
+      47924
+     ],
+     "steps_per_s": 47592.57444135452,
+     "mempool_peak_gb": 0.416,
+     "wall": [
+      {
+       "build_s": 2.9,
+       "run_s": 30.2
+      },
+      {
+       "build_s": 1.1,
+       "run_s": 30.3
+      },
+      {
+       "build_s": 1.1,
+       "run_s": 30.5
+      },
+      {
+       "build_s": 1.1,
+       "run_s": 30.0
+      }
+     ],
+     "kh": null
+    }
+   },
+   "meta": {
+    "date": "2026-12-20T05:37:23+00:00",
+    "commit": "f88f357f21389c15140d6a77d0301d29cd241319",
+    "dirty": false,
+    "device": "cuda:0",
+    "device_name": "NVIDIA GeForce RTX 4090",
+    "newton": "1.6.1",
+    "warp": "1.17.0",
+    "mujoco": "3.12.0",
+    "mujoco_warp": "3.12.0",
+    "slurm_job": "3356397"
+   },
+   "argv": [
+    "g1ab",
+    "--device",
+    "cuda:0",
+    "--backends",
+    "newton_sdf",
+    "--out",
+    "/scratch2/woongchan/FAD/runs/w1_sdfwedge-20261220/g1_3356397/sdf_b.json"
+   ]
+  },
+  {
+   "gate": "G1",
+   "backend": "mujoco",
+   "results": {
+    "G1": {
+     "seated_fraction": 1.0,
+     "seated_min_offset": 144
+    }
+   },
+   "extra": {
+    "backend": "mujoco",
+    "ctrl": "hand",
+    "used_only": true,
+    "offsets_deg": [
+     0.0,
+     2.5,
+     5.0,
+     7.5
+    ],
+    "seconds": 10.0,
+    "cases": 576,
+    "seated": 576,
+    "seated_per_offset": {
+     "0.0": 144,
+     "2.5": 144,
+     "5.0": 144,
+     "7.5": 144
+    },
+    "seated_per_socket": {
+     "0": 144,
+     "1": 144,
+     "2": 144,
+     "3": 144
+    },
+    "not_seated": [],
+    "nan_worlds": 0,
+    "worlds_per_batch": 144,
+    "steps_per_s_per_batch": [
+     52698,
+     53081,
+     53123,
+     52014
+    ],
+    "steps_per_s": 52728.81196979524,
+    "mempool_peak_gb": 1.245,
+    "wall": [
+     {
+      "build_s": 2.6,
+      "run_s": 27.3
+     },
+     {
+      "build_s": 1.2,
+      "run_s": 27.1
+     },
+     {
+      "build_s": 1.2,
+      "run_s": 27.1
+     },
+     {
+      "build_s": 1.2,
+      "run_s": 27.7
+     }
+    ],
+    "kh": null
+   },
+   "meta": {
+    "date": "2026-12-20T05:35:11+00:00",
+    "commit": "f88f357f21389c15140d6a77d0301d29cd241319",
+    "dirty": false,
+    "device": "cuda:0",
+    "device_name": "NVIDIA GeForce RTX 4090",
+    "newton": "1.6.1",
+    "warp": "1.17.0",
+    "mujoco": "3.12.0",
+    "mujoco_warp": "3.12.0",
+    "slurm_job": "3356397"
+   },
+   "argv": [
+    "g1",
+    "--device",
+    "cuda:0",
+    "--out",
+    "/scratch2/woongchan/FAD/runs/w1_sdfwedge-20261220/g1_3356397/g1_mujoco.json"
+   ],
+   "judged": {
+    "G1": true
+   }
+  }
+ ]
+}
