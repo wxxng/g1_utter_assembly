@@ -226,7 +226,7 @@ def run_screw(b: Batch, seconds: float, *, push=PUSH_N, on=None, log_every=0.1, 
             if verbose and len(T) % max(1, int(round(1.0 / log_every))) == 0:
                 wall = time.time() - t0
                 print(f"t {done * DT:5.2f} depth_mm(w0..3) {np.round(1000 * d[:4], 2).tolist()} seated "
-                      f"{np.mean(d > b.params['stub_len'] - SEAT_TOL):.3f}  {done * n / max(wall, 1e-9):.0f} steps/s",
+                      f"{np.mean(at_seat(d, b.params)):.3f}  {done * n / max(wall, 1e-9):.0f} steps/s",
                       flush=True)
     wp.synchronize_device(dev)
     if not T or T[-1] < done * DT:                   # always end with the final state
@@ -238,10 +238,16 @@ def run_screw(b: Batch, seconds: float, *, push=PUSH_N, on=None, log_every=0.1, 
                 steps_per_s=steps * n / max(wall, 1e-9), nan=bool(nan_seen))
 
 
+def at_seat(depth, p):
+    """Tip depth within SEAT_TOL of the seat, on both sides. The collar stops a threaded leg at stub_len; a leg that
+    slipped out of the mouth and came to rest outside the socket reads 24.4 mm, so a lower bound alone counts it as seated."""
+    return np.abs(depth - p["stub_len"]) < SEAT_TOL
+
+
 def seated(res, p, by_time=None):
     """Fraction-ready boolean per world: seated at the end (or at by_time) and still seated at the end."""
     d = res["depth"]
-    seat = d > p["stub_len"] - SEAT_TOL
+    seat = at_seat(d, p)
     if by_time is None:
         return seat[-1]
     i = int(np.searchsorted(res["t"], by_time - 1e-9))
