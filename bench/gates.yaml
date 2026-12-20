@@ -115,3 +115,4 @@ cpu_ci:
   - "python tests/test_flip.py"
   - "python tests/newton/test_utter_stool_cpu.py --log bench/results/ci_utter_stool.json"
   - "python tests/newton/test_couple_cpu.py --log bench/results/ci_couple.json"
+  - "python tests/newton/test_mammut_cpu.py --product mammut_stool --log bench/results/ci_mammut_stool.json"
