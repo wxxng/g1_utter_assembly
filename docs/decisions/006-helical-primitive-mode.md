@@ -1,10 +1,10 @@
 # 006. Helical "primitive" thread mode on Newton: entry lip, thread-phase gate, screw joint
 
 - Date: 2026-12-20
-- Status: proposed (W1, user asked for it on 2026-12-20; GPU G1 comparison pending)
+- Status: proposed (W1, user asked for it on 2026-12-20; GPU G1 comparison done, see below)
 - Follows: [004](004-helical-mode-on-newton.md) (per-world weld toggles work on Newton)
-- Evidence so far: `tests/newton/test_helical_cpu.py` (CPU, MJWarp kernels on the CPU device, newton 1.6.1,
-  mujoco-warp 3.12.0, one run, deterministic)
+- Evidence: `tests/newton/test_helical_cpu.py` (CPU, one deterministic run) and
+  `bench/results/g1_helical_gpu_2026-12-20.json` (GPU, 22aa126, RTX 4090, job 3424110, one run per row)
 
 ## Question
 
@@ -55,13 +55,36 @@ the mouth (w1/g1-failure-analysis, b2e711c). A leg that would jam there should n
    slowly and some legs take more than 8 s to catch. The speed gain of this mode therefore comes from fewer contacts
    at dt 1 ms first; larger steps need a better hunt (lip friction, hand gains) and are not claimed yet.
 
+## GPU G1 comparison (run-verified, 22aa126, RTX 4090, 144 worlds per batch, one run each, 2026-12-20)
+
+| Backend | Seated / 576 | Physics steps/s | Mempool peak | Seated yaw mean (p05 / p95 / max abs dev) |
+|---|---|---|---|---|
+| helical, dt 1 ms, phase gate | 576 | 267k | 0.16 GB | 25.3 deg (-8.1 / 12.3 / 17.4) |
+| helical, dt 1 ms, no phase gate | 576 | 334k | 0.16 GB | 179.0 deg (-161 / 161 / 179), i.e. spread over the circle |
+| helical, dt 2.5 ms, phase gate | **400** (fails G1) | 163k | 0.16 GB | 45.4 deg (-19.5 / 18.3 / 145) |
+| convex (`mujoco`) | 576 | 53.2k | 1.25 GB | 24.0 deg (-1.0 / 1.9 / 3.8) |
+| SDF (`newton_sdf`) | 576 | 48.0k | 1.25 GB | 16.9 deg (-0.6 / 1.4 / 2.1) |
+
+At 288 worlds (3 s, speed only): helical 487k vs convex 102k steps/s (4.8x). Helical is 5.0x convex at 144 worlds.
+UTTER-only scene: in the full G1 scene the robot's contacts will take a larger share, so the ratio there is unknown.
+
+Reading:
+- The primitive passes G1 at dt 1 ms and is about 5x faster with an eighth of the memory, not the blog's 284x: our
+  precise model is convex pieces, not a mesh SDF with hydroelastic contact.
+- The phase gate does its job: the mean seated yaw is 25.3 deg vs convex 24.0 deg, while without it the seated yaw is
+  arbitrary. The spread is wider than convex (max 17.4 vs 3.8 deg), so the +-12 deg window plus catch latency is the
+  limit. The CPU claim of 1.1-3.3 deg held only for its four start yaws. A narrower window (or catching at the exact
+  phase) is the follow-up if goals need it.
+- SDF seats at 16.9 deg, 7 deg off convex; PHASE_OFFSET_DEG follows convex, the default.
+- dt 2.5 ms is not usable as is (400/576, 176 cases not investigated), so no time-step gain is claimed.
+
 ## Decision (proposed)
 
 1. Add `helical` as a third backend next to `mujoco` (convex, default) and `newton_sdf` (decision 005).
 2. Use it the way the blog does: fast early RL on the primitive, then fine-tune on convex (or SDF). It is not a
    final model: tilt jams, cross-threading and friction-driven stalls cannot happen in it.
 3. Judge it on the same G1 576-case gate, plus throughput and seated yaw against convex, on GPU
-   (`bench/slurm/w1_g1_helical.sbatch`).
+   (`bench/slurm/w1_g1_helical.sbatch`): passed at dt 1 ms (table above). Keep dt 1 ms for this mode.
 
 ## Caveats
 
@@ -69,5 +92,5 @@ the mouth (w1/g1-failure-analysis, b2e711c). A leg that would jam there should n
   thread load after catch goes through the weld and the thread equality.
 - `newton._src.solvers.mujoco.equality._add_equality_constraint` is still private (decision 004).
 - The coupling writes MJWarp arrays directly; the CPU MuJoCo path (`use_mujoco_cpu`) is not supported.
-- `PHASE_OFFSET_DEG` comes from one CPU run with two start yaws. The GPU run logs `final_yaw_deg` per case for every
-  backend, which gives the better number.
+- `PHASE_OFFSET_DEG` (25 deg) came from one CPU run with two start yaws; the GPU convex mean over 576 cases is
+  24.0 deg, so it stays.
