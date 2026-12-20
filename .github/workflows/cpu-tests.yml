@@ -20,6 +20,8 @@ jobs:
             cmd: python tests/test_flip.py --log bench/results/ci_flip.json
           - name: gates-yaml
             cmd: python -m fad_sim.bench.gates --check
+          - name: reset-helix
+            cmd: python tests/test_reset_helix.py
     name: ${{ matrix.test.name }}
     steps:
       - uses: actions/checkout@v4
