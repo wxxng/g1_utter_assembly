@@ -577,15 +577,35 @@ def save(path, bank, states, reasons, tries, secs, seed):
     )
 
 
+def merge(paths, out):
+    """Concatenate bank chunks (same bank, different seeds) into one file; info sums counts and reasons."""
+    zs = [np.load(p) for p in paths]
+    infos = [json.loads(str(z["info"])) for z in zs]
+    keys = [k for k in zs[0].files if k not in ("bank", "info", "joint_names")]
+    reasons = {}
+    for i in infos:
+        for k, v in i["reasons"].items():
+            reasons[k] = reasons.get(k, 0) + v
+    info = dict(infos[0], n=sum(i["n"] for i in infos), tries=sum(i["tries"] for i in infos), reasons=reasons,
+                seconds=round(sum(i["seconds"] for i in infos), 1), seed=[i["seed"] for i in infos])
+    np.savez_compressed(out, bank=zs[0]["bank"], joint_names=zs[0]["joint_names"], info=json.dumps(info),
+                        **{k: np.concatenate([z[k] for z in zs]) for k in keys})
+    return info
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("--bank", required=True, choices=BANKS)
+    ap.add_argument("--merge", nargs="+", help="merge these chunk files into --out and exit")
+    ap.add_argument("--bank", choices=BANKS)
     ap.add_argument("--n", type=int, default=100)
     ap.add_argument("--workers", type=int, default=4)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--tlimit", type=float, default=3600.0, help="wall-time cap per worker [s]")
     ap.add_argument("--out", required=True)
     a = ap.parse_args()
+    if a.merge:
+        print(json.dumps(merge(a.merge, a.out)))
+        raise SystemExit
     states, reasons, tries, secs = build(a.bank, a.n, a.workers, a.seed, a.tlimit)
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     save(a.out, a.bank, states, reasons, tries, secs, a.seed)

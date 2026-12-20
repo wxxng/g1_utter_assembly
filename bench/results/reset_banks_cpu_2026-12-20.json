@@ -1,0 +1,235 @@
+{
+ "date": "2026-12-20",
+ "commit": "ff51f95 (generator; chunk merge added after)",
+ "label": "run-verified, one generation run, CPU MuJoCo 3.12.0, 4 cores, cloud container",
+ "scene": "g1_utter.robot.build(coupling='convex') built with mujoco 3.3.7 from public G1 + Sharpa Wave sources, dt 1 ms",
+ "grasp_banks": {
+  "right": {
+   "n": 1000,
+   "tries": 6360
+  },
+  "left": {
+   "n": 600,
+   "tries": 4167
+  }
+ },
+ "banks": {
+  "reaching": {
+   "n": 10000,
+   "tries": 11328,
+   "reasons": {
+    "ok": 10000,
+    "drift_leg": 718,
+    "penetration": 604,
+    "penetration_thread": 5,
+    "layout": 1
+   },
+   "cpu_wall_s": 65.8,
+   "side": {
+    "": 10000
+   },
+   "socket": {
+    "-1": 10000
+   },
+   "unique_grasps": 0
+  },
+  "near_object": {
+   "n": 10000,
+   "tries": 728134,
+   "reasons": {
+    "penetration": 369675,
+    "ik": 188730,
+    "no_grasp_from_above": 142766,
+    "ok": 10000,
+    "layout": 16031,
+    "drift_leg": 928,
+    "penetration_thread": 4
+   },
+   "cpu_wall_s": 1860.2,
+   "side": {
+    "left": 2338,
+    "right": 7662
+   },
+   "socket": {
+    "-1": 10000
+   },
+   "unique_grasps": 1432
+  },
+  "grasped": {
+   "n": 10000,
+   "tries": 23620,
+   "reasons": {
+    "ik": 9487,
+    "ok": 10000,
+    "penetration": 3609,
+    "drift_leg": 511,
+    "slip": 2,
+    "penetration_thread": 11
+   },
+   "cpu_wall_s": 220.1,
+   "side": {
+    "left": 2498,
+    "right": 7502
+   },
+   "socket": {
+    "-1": 10000
+   },
+   "unique_grasps": 1586
+  },
+  "near_goal": {
+   "n": 10000,
+   "tries": 18086,
+   "reasons": {
+    "penetration": 473,
+    "leg_overlap": 1238,
+    "ok": 10000,
+    "drift_leg": 522,
+    "ik": 4815,
+    "penetration_thread": 1033,
+    "slip": 5
+   },
+   "cpu_wall_s": 297.6,
+   "side": {
+    "left": 2623,
+    "right": 7377
+   },
+   "socket": {
+    "0": 2635,
+    "1": 2408,
+    "2": 2572,
+    "3": 2385
+   },
+   "mode": {
+    "helix": 7111,
+    "mouth": 2889
+   },
+   "depth_mm_p5_p50_p95": [
+    -2.1,
+    6.7,
+    20.2
+   ],
+   "unique_grasps": 1590
+  },
+  "regrasp": {
+   "n": 10000,
+   "tries": 119758,
+   "reasons": {
+    "penetration": 74067,
+    "ik": 35202,
+    "ok": 10000,
+    "drift_leg": 477,
+    "penetration_thread": 2,
+    "tip_over": 9,
+    "layout": 1
+   },
+   "cpu_wall_s": 520.8,
+   "side": {
+    "left": 2622,
+    "right": 7378
+   },
+   "socket": {
+    "0": 2614,
+    "1": 2310,
+    "2": 2688,
+    "3": 2388
+   },
+   "mode": {
+    "regrasp": 10000
+   },
+   "depth_mm_p5_p50_p95": [
+    3.9,
+    12.4,
+    20.8
+   ],
+   "unique_grasps": 1482
+  },
+  "support_hand": {
+   "n": 10000,
+   "tries": 917577,
+   "reasons": {
+    "ik_support": 435622,
+    "penetration": 146006,
+    "ik": 255559,
+    "leg_overlap": 60754,
+    "ok": 10000,
+    "no_support_contact": 6997,
+    "penetration_thread": 1882,
+    "drift_leg": 744,
+    "layout": 13
+   },
+   "cpu_wall_s": 4987.6,
+   "side": {
+    "right": 10000
+   },
+   "socket": {
+    "0": 2681,
+    "1": 2354,
+    "2": 2520,
+    "3": 2445
+   },
+   "mode": {
+    "helix": 6870,
+    "mouth": 3130
+   },
+   "unique_grasps": 889
+  },
+  "assembly_progress": {
+   "n": 10000,
+   "tries": 54609,
+   "reasons": {
+    "no_grasp_from_above": 2452,
+    "ok": 10000,
+    "ik": 33375,
+    "penetration": 7258,
+    "drift_leg": 239,
+    "leg_overlap": 909,
+    "penetration_thread": 368,
+    "slip": 8
+   },
+   "cpu_wall_s": 951.1,
+   "side": {
+    "left": 2509,
+    "right": 7491
+   },
+   "socket": {
+    "0": 2553,
+    "1": 2529,
+    "2": 2414,
+    "3": 2504
+   },
+   "mode": {
+    "helix": 2551,
+    "mouth": 1072,
+    "regrasp": 554
+   },
+   "n_seated": {
+    "0": 2488,
+    "1": 2498,
+    "2": 2524,
+    "3": 2490
+   },
+   "kind": {
+    "grasped": 5794,
+    "near_goal": 3623,
+    "near_object": 29,
+    "regrasp": 554
+   },
+   "unique_grasps": 1589
+  }
+ },
+ "near_goal_screw_check": {
+  "drive": "W1 G1-gate hand drive (axis held, 1 rev/s, 2 N), 8 s",
+  "helix": {
+   "seated": 100,
+   "n": 100
+  },
+  "mouth": {
+   "seated": 100,
+   "n": 100
+  },
+  "median_time_to_seat_s": {
+   "helix": 2.167,
+   "mouth": 4.5975
+  }
+ }
+}

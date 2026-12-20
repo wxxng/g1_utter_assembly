@@ -63,6 +63,13 @@ Part frames: `top` origin at the centre of the table surface (+z surface normal,
 `leg{k}` origin at the foot, +z toward the threaded stub. The work table top is at z = 0.68 m, the pelvis is fixed at
 (-0.12, 0, 0.79).
 
+## v1 run (2026-12-20)
+
+10,000 states per bank, 70,000 in total, CPU (4 cores, MuJoCo 3.12.0), generator at ff51f95, chunks merged with
+`python -m fad_sim.gen.banks --merge`. Counts, rejection reasons and mixes: `bench/results/reset_banks_cpu_2026-12-20.json`.
+Near-goal check (`scripts/check_near_goal.py`, 8 s, W1 hand drive): 100 / 100 helix states and 100 / 100 mouth
+states seat (one sample of 200 states).
+
 ## Known gaps
 
 - Upper body only: pelvis fixed, legs removed (as in `g1_utter/robot.py`). No whole-body pose bank or balance
@@ -73,5 +80,8 @@ Part frames: `top` origin at the centre of the table surface (+z surface normal,
   tried and the opposed thumb collides with the wall), so the support hand presses on the rim.
 - The robot model is rebuilt from public sources (unitree_ros G1 + sharpa-urdf-usd-xml Wave), with an estimated
   hand mount; the lab's `g1_29dof_sharpa_mj.urdf` may differ.
+- Mixes are set by acceptance, not stratified. In `assembly_progress` the next-leg kind came out grasped 5,794,
+  near_goal 3,623, regrasp 554, near_object 29 (near_object is accepted ~1 % of the time); near_goal is 71 % helix
+  / 29 % mouth instead of 60 / 40. A per-kind quota in the generator fixes this.
 - States are generated in MuJoCo; a Newton or Isaac env loads them through `pose_*` and `joint_q` and should
   re-run its own settle check.
