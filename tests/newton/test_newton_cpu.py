@@ -1,7 +1,7 @@
 """Fast CPU checks of the Newton side that need no stepping.
 
   python tests/newton/test_newton_cpu.py
-1. Continuous thread meshes (A/B backends) are closed and have the right topology and volume.
+1. Continuous thread meshes (A/B backends) are closed, have the right topology and volume, and no grid steps.
 2. A replicated (multi-world) model keeps the authored MuJoCo contact masks: thread pieces 8/8, stub and
    bore wall 9/9, the rest 1/1 (newton 1.6.1 replicate() splits the mask domain; make_solver unifies it).
 3. Piece counts match g1_utter/thread_convex.py; a used-only world (G1) threads one leg and one socket.
@@ -13,6 +13,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 sys.path.insert(0, ROOT)
 
 import mujoco                                                               # noqa: E402
+import numpy as np                                                          # noqa: E402
 
 import newton                                                               # noqa: E402
 from fad_sim.assets.utter import ensure_mujoco_attributes, load_params, mj_attrs, shape_cfg   # noqa: E402
@@ -35,6 +36,13 @@ hi = math.pi * (p["boss_r"] ** 2 - pr["f_crest"] ** 2) * p["sock_depth"]
 print(f"female thread mesh: {len(V)} verts, volume {vol * 1e6:.3f} cm3 ({lo * 1e6:.3f}..{hi * 1e6:.3f}), chi {chi} (torus 0), closed {closed}")
 if not (closed and chi == 0 and lo < vol < hi):
     fails.append("female thread mesh")
+for name, mesh, radii in (("male", male_thread_mesh, (pr["m_root"], pr["m_crest"])),
+                          ("female", female_thread_mesh, (pr["f_root"], pr["f_crest"], p["boss_r"]))):
+    r = np.linalg.norm(mesh(p, pr)[0][:, :2], axis=1); r = r[r > 1e-6]      # without the cap centres
+    off = np.abs(r[:, None] - np.array(radii)).min(axis=1).max()
+    print(f"{name} thread mesh: vertices off the root/crest radii by at most {off * 1e6:.2f} um")
+    if off > 1e-6:
+        fails.append(f"{name} thread mesh has steps on the flanks")
 
 tb = newton.ModelBuilder(); ensure_mujoco_attributes(tb)
 tb, h, info = build_utter_convex(tb, ground=False)
@@ -60,7 +68,6 @@ print("used-only pieces", info["pieces"])
 if info["pieces"] != {"leg1": 77, "socket0": 85}:
     fails.append(f"used-only piece counts {info['pieces']}")
 
-import numpy as np                                                          # noqa: E402
 from fad_sim.thread.screw import build_batch, run_screw                     # noqa: E402
 b = build_batch([(0, 1)] * 2, [0.0, math.radians(30.0)], device="cpu", used_only=True)
 r = run_screw(b, 0.3, ctrl="hand", verbose=False, log_every=0.05)
