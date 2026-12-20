@@ -1,0 +1,114 @@
+{
+ "note": "Summary of the G1 A/B GPU run as reported by the GPU run thread; raw JSON stays in the run folders below (not copied into the repo).",
+ "commit": "933f5e8",
+ "code_diff_bytes": 0,
+ "date": "2026-12-20 KST",
+ "gpu": "RTX 4090 24 GB (Yonsei)",
+ "run_folders": [
+  "Yonsei /scratch2/woongchan/FAD/runs/w1_g1ab-20261220",
+  "RLLab /data2/woongchan/FAD/runs/w1_g1ab-20261220"
+ ],
+ "g1ab": [
+  {
+   "backend": "mujoco (convex, MJWarp contacts)",
+   "worlds_per_batch": 144,
+   "seated": [
+    575,
+    576
+   ],
+   "cases": 576,
+   "steps_per_s": [
+    53400,
+    53100
+   ],
+   "mempool_peak_gb": 1.19,
+   "source": "w1_g1ab_3356397 (g1_mujoco.json, g1ab.json)"
+  },
+  {
+   "backend": "newton (convex, Newton contacts)",
+   "worlds_per_batch": 144,
+   "seated": 576,
+   "cases": 576,
+   "steps_per_s": 36800,
+   "mempool_peak_gb": 0.47,
+   "source": "w1_g1ab_3356397"
+  },
+  {
+   "backend": "newton_sdf (SDF point contacts)",
+   "worlds_per_batch": 144,
+   "seated": 531,
+   "cases": 576,
+   "steps_per_s": 34300,
+   "mempool_peak_gb": 0.25,
+   "source": "w1_g1ab_3356397"
+  },
+  {
+   "backend": "newton_hydro kh 1e10",
+   "worlds_per_batch": 36,
+   "seated": 546,
+   "cases": 576,
+   "steps_per_s": 2600,
+   "mempool_peak_gb": 18.6,
+   "source": "hydro36_3356324"
+  },
+  {
+   "backend": "newton_hydro kh 1e11",
+   "worlds_per_batch": 36,
+   "seated": 546,
+   "cases": 576,
+   "steps_per_s": 2600,
+   "mempool_peak_gb": 18.6,
+   "source": "hydro36_3356397"
+  },
+  {
+   "backend": "newton_hydro kh 1e12",
+   "worlds_per_batch": 36,
+   "seated": 549,
+   "cases": 576,
+   "steps_per_s": 2500,
+   "mempool_peak_gb": 18.6,
+   "source": "hydro36_3356343"
+  }
+ ],
+ "mempool_note": "peak warp allocation; the three 144-world rows measured in a separate 0.5 s run per backend",
+ "convex_36_worlds": {
+  "steps_per_s": 21500,
+  "seated": 143,
+  "cases": 144,
+  "nan_worlds": 1,
+  "nan_case": {
+   "socket": 2,
+   "yaw_deg": 190.0,
+   "offset_deg": 0.0
+  },
+  "source": "hydro36_3356397/mujoco_o0.json"
+ },
+ "newton_hydro_144_worlds": "out of memory on 24 GB",
+ "njmax_1024_overflow_warnings_per_convex_mjwarp_run": 250,
+ "sdf_resolution_check": {
+  "source": "sdfdiag_3356397",
+  "cases": 576,
+  "seconds": 25,
+  "rows": [
+   {
+    "resolution": 256,
+    "female_voxel_mm": 0.207,
+    "seated_by_10s": 535,
+    "seated_10_to_25s": 38,
+    "jammed": 3
+   },
+   {
+    "resolution": 512,
+    "female_voxel_mm": 0.104,
+    "seated_by_10s": 528,
+    "seated_10_to_25s": 46,
+    "jammed": 2
+   }
+  ]
+ },
+ "g1_torque_drive": {
+  "seated": 142,
+  "cases": 144,
+  "source": "w1_g1ab_3356397/g1_torque.json"
+ }
+}

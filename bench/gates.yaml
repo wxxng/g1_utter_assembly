@@ -11,6 +11,7 @@
 #   op, threshold : pass if  <metric> <op> <threshold>
 #   threshold_tbd : true when the bound is measured first (G4) and filled in later
 #   runner        : command, or null until the owner writes it
+#   runner_newton : Newton-side command when backend is "both" (fad_sim/)
 #   reference     : the existing number this gate is copied from
 
 version: 1
@@ -23,19 +24,24 @@ gates:
     metric: steps_without_error
     op: ">="
     threshold: 1000
-    runner: null
+    runner: "python -m fad_sim.thread.gates g0 --device cuda:0 --nworld 1024"
     reference: "new"
 
   - id: G1
-    title: Convex thread, all start angles
+    title: Convex thread, all start angles, hand drive
     owner: W1
     device: gpu
     backend: both
-    metric: seated_start_angles
-    op: ">="
-    threshold: 144          # of 144 = 4 sockets x 36 start angles, one world each
-    runner: null
-    reference: "README: 144/144 seated (MuJoCo CPU)"
+    # Hand drive (fad_sim.thread.screw.HAND): leg axis held on the socket axis, 1 rev/s, push 2 N, 10 s.
+    # 4 sockets x 36 start yaws x 4 offsets (0, 2.5, 5, 7.5 deg) = 576 cases, so no single yaw grid decides.
+    # Redefined 2026-12-19 (user decision): the README torque drive spins a free leg to ~6 rev/s and 5/144 jam at
+    # the mouth on the reference too (w1/g1-failure-analysis). CPU reference 572/576, Newton model 574/576.
+    metrics:
+      - {metric: seated_fraction, op: ">=", threshold: 0.99}
+      - {metric: seated_min_offset, op: ">=", threshold: 142}   # of 144, worst offset
+    runner: "python tests/newton/sweep_start_angles.py --model ref --ctrl hand --offsets 0,2.5,5,7.5 --seconds 10 --early-stop"
+    runner_newton: "python -m fad_sim.thread.gates g1 --device cuda:0"
+    reference: "README torque drive: 144/144 seated (MuJoCo CPU); re-run 139/144 (bench/results/g1_cpu_sweep_2026-12-18.json)"
 
   - id: G2
     title: Batched seating
@@ -47,6 +53,7 @@ gates:
     op: ">="
     threshold: 0.98
     runner: "python tests/test_convex_thread.py --engine warp --device cuda:0 --nworld 1024"
+    runner_newton: "python -m fad_sim.thread.gates g2 --device cuda:0 --nworld 1024"
     reference: "README: 99.5% UTTER-only, 98% full G1 scene, no NaN (MJWarp, RTX PRO 6000)"
 
   - id: G3
@@ -57,7 +64,8 @@ gates:
     metrics:
       - {metric: max_depth_loss_mm, op: "<=", threshold: 1.0}
       - {metric: max_unscrew_deg, op: "<", threshold: 10.0}
-    runner: "python tests/test_flip.py   # CPU reference; Newton version by W1"
+    runner: "python tests/test_flip.py   # CPU reference"
+    runner_newton: "python -m fad_sim.thread.gates g3 --device cuda:0 --nworld 16"
     reference: "README: least-seated 21.43 mm (seat 21.5), max unscrew 1.5 deg"
 
   - id: G4

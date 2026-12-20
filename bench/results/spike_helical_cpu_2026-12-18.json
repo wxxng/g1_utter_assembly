@@ -1,0 +1,88 @@
+{
+ "device": "cpu",
+ "newton": "1.6.1",
+ "mujoco_warp": "3.12.0",
+ "neq_mujoco": 2,
+ "eq_types": [
+  1,
+  2
+ ],
+ "eq_data_shape": [
+  2,
+  2
+ ],
+ "eq_active_shape": [
+  2,
+  2
+ ],
+ "checks": {
+  "A1_weld_on_world0_only": {
+   "world0_rel": [
+    0.09999998658895493,
+    0.0,
+    0.0
+   ],
+   "world1_rel": [
+    0.30000001192092896,
+    0.0,
+    0.0
+   ],
+   "ok": true
+  },
+  "A2_relpose_per_world": {
+   "world0_rel": [
+    0.09999998658895493,
+    0.0,
+    0.0
+   ],
+   "world0_yaw": 0.0,
+   "world1_rel": [
+    0.05047421529889107,
+    0.0002323118969798088,
+    0.0
+   ],
+   "world1_yaw": 1.5707416201869127,
+   "ok": true
+  },
+  "A3_mimic_per_world": {
+   "world0_dslide_mm": 1.1426254641264677,
+   "world0_dhinge_rad": 1.6137080192565918,
+   "world1_dslide_mm": 0.0,
+   "world1_dhinge_rad": -5.569371700286865,
+   "ok": true
+  },
+  "B_direct_writes": {
+   "world0_rel": [
+    3.4421682357788086e-06,
+    0.0800512433052063,
+    -1.0788440704345703e-05
+   ],
+   "world1_rel_before": [
+    0.050000354647636414,
+    -4.124455153942108e-05,
+    0.0
+   ],
+   "world1_rel_after": [
+    0.17813485860824585,
+    -0.10773571580648422,
+    0.0
+   ],
+   "ok": true
+  },
+  "B_overwritten_by_notify": {
+   "world1_active_after_notify": true,
+   "note": "True means notify restores Newton's values"
+  }
+ },
+ "graph": false,
+ "pass": true,
+ "meta": {
+  "commit": "ed7d496",
+  "date": "2026-12-18",
+  "host": "W1 dev container (CPU)",
+  "newton": "1.6.1",
+  "warp": "1.17.0",
+  "mujoco": "3.12.0",
+  "mujoco_warp": "3.12.0"
+ }
+}

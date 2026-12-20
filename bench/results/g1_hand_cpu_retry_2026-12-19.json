@@ -1,0 +1,53 @@
+{
+ "note": "The 6 cases not seated within 10 s in g1_hand_cpu_sweep_2026-12-19.json, re-run for 25 s (same settings, --early-stop). Commit: working tree on b2e711c with the hand drive, 2026-12-19.",
+ "cases": [
+  {
+   "model": "ref",
+   "socket": 2,
+   "yaw_deg": 132.5,
+   "seated": true,
+   "t_seat_s": 11.8,
+   "final_depth_mm": 21.14
+  },
+  {
+   "model": "ref",
+   "socket": 2,
+   "yaw_deg": 142.5,
+   "seated": true,
+   "t_seat_s": 11.92,
+   "final_depth_mm": 21.49
+  },
+  {
+   "model": "ref",
+   "socket": 1,
+   "yaw_deg": 35.0,
+   "seated": false,
+   "t_seat_s": null,
+   "final_depth_mm": 17.54
+  },
+  {
+   "model": "ref",
+   "socket": 2,
+   "yaw_deg": 267.5,
+   "seated": false,
+   "t_seat_s": null,
+   "final_depth_mm": 5.72
+  },
+  {
+   "model": "newton",
+   "socket": 0,
+   "yaw_deg": 170.0,
+   "seated": false,
+   "t_seat_s": null,
+   "final_depth_mm": 8.02
+  },
+  {
+   "model": "newton",
+   "socket": 0,
+   "yaw_deg": 117.5,
+   "seated": true,
+   "t_seat_s": 12.41,
+   "final_depth_mm": 21.13
+  }
+ ]
+}
