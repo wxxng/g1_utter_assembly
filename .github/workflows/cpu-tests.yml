@@ -58,6 +58,8 @@ jobs:
             cmd: python tests/newton/test_couple_cpu.py --log bench/results/ci_couple.json
           - name: newton-mammut-stool
             cmd: python tests/newton/test_mammut_cpu.py --product mammut_stool --log bench/results/ci_mammut_stool.json
+          - name: newton-mammut-chair
+            cmd: python tests/newton/test_mammut_cpu.py --product mammut_chair --log bench/results/ci_mammut_chair.json
     name: ${{ matrix.test.name }}
     steps:
       - uses: actions/checkout@v4

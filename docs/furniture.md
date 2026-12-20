@@ -45,3 +45,19 @@ hulls). Package weights include packaging, so part masses are set somewhat lower
 | sockets | radius 8.5 cm, mouth 6 cm under the surface | PDF drawing |
 | press force | 60 N to click, key +-15 deg | reviews say it needs force |
 | masses | seat 0.55 kg, legs 0.12 kg | package 1.11 kg |
+
+## MAMMUT chair
+
+- Source: article 403.653.71, 39 x 36 x 67 cm, seat height 30 cm, package 45 x 39 x 13 cm 2.09 kg; PDF AA-2022673-2
+  (AA-18764-8 is an older near-identical version).
+- Joints: 4 press-on foot caps; 4 legs pushed in by hand, then hammered home (two-stage press + click, keyed to the
+  arrow); backrest slid into 3 seat slots until it clicks (one press coupling on the middle slat, keyed).
+
+| Quantity | Value | How |
+|---|---|---|
+| seat | 36 x 33 cm, plate 12 mm, skirt 40 mm | product size 39 x 36 incl. rounding |
+| legs | 23 cm body, r 19 -> 30 mm, 3.5 cm peg r 15 mm, at (+-13, +-11.5) cm | PDF drawing |
+| hammered legs | 30 N by hand to 15 mm, then 400 N (needs hammer blows) | PDF step 2 (push) and step 3 (hammer) |
+| backrest | 3 slats 32 x 20 mm at x = 0, +-8 cm, 3.5 cm into the seat, 30 N to click, key +-1 deg | PDF steps 4-5; the key is tight because the side slats must line up with their slots |
+| foot caps | cup r 22.5 mm, 14 mm high, on a 10 mm stub r 18 mm, 20 N to click | PDF step 1 |
+| masses | seat 0.75, backrest 0.5, legs 0.16, caps 0.01 kg | package 2.09 kg |
