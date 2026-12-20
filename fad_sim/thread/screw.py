@@ -12,6 +12,8 @@ Collision backends (for the A/B of the plan):
   newton        : Newton's collision pipeline on the same convex pieces (use_mujoco_contacts=False)
   newton_sdf    : Newton pipeline, continuous thread meshes with SDF collision (fad_sim.thread.sdf_mesh)
   newton_hydro  : as newton_sdf, hydroelastic contacts
+  helical       : no thread contact; entry lip + thread-phase gate + screw joint (fad_sim.thread.helical),
+                  MuJoCo / MJWarp contacts for the rest
 """
 from __future__ import annotations
 
@@ -32,7 +34,8 @@ PUSH_N = 2.0
 # leg to ~6 rev/s within 20 ms and lets it wander ~3 mm off axis at the mouth, where 5/144 start angles jam
 # (w1/g1-failure-analysis). k_tilt [N m/rad], c_tilt [N m s/rad], k_lat [N/m], c_lat [N s/m], k_spin [N m s/rad].
 HAND = dict(spin=2.0 * math.pi, k_spin=0.05, tau_max=0.3, k_tilt=2.0, c_tilt=0.02, k_lat=200.0, c_lat=2.0)
-SUB = 5                         # physics steps per controller update (and per CUDA graph launch)
+SUB = 5                         # physics steps per controller update (and per CUDA graph launch) at dt 1 ms
+CTRL_PERIOD = 0.005             # controller update period [s]; at other dt, SUB = CTRL_PERIOD / dt
 SEAT_TOL = 0.0015
 
 
@@ -88,6 +91,8 @@ class Batch:
     tip_local: wp.vec3
     params: dict
     nworld: int
+    coupling: object = None          # fad_sim.thread.helical.HelicalCoupling (backend "helical")
+    dt: float = DT
 
 
 def socket_local_xforms(p):
@@ -96,13 +101,19 @@ def socket_local_xforms(p):
             for sx, sy in [(1, 1), (-1, 1), (-1, -1), (1, -1)]]
 
 
+# helical mode: no thread pieces, so a few contacts per world (stub-bore, lip, collar) are enough
+HELICAL_SOLVER_KW = dict(nconmax=128, njmax=384)
+
+
 def build_batch(pairs, yaws, *, device=None, backend="mujoco", solver_kw=None, template_fn=None, cpu_solver=False,
-                used_only=False, kh=None, contacts_per_world=None):
+                used_only=False, kh=None, contacts_per_world=None, dt=DT, phase_gate=True, catch=None):
     """pairs[w] = (socket k, leg j); yaws[w] = leg start yaw about the socket axis [rad].
 
     used_only: thread only the pair that is screwed (all worlds must then share one pair), so the worlds carry
     one male and one female thread instead of four of each. kh: hydroelastic stiffness (newton_hydro).
-    contacts_per_world: Newton pipeline contact budget per world (default 2048)."""
+    contacts_per_world: Newton pipeline contact budget per world (default 2048).
+    dt: physics time step (the convex threads need 1 ms; the helical mode runs at larger steps).
+    phase_gate, catch: helical mode only (fad_sim.thread.helical.CATCH)."""
     n = len(pairs)
     sub = {}
     if used_only:
@@ -115,6 +126,9 @@ def build_batch(pairs, yaws, *, device=None, backend="mujoco", solver_kw=None, t
     if template_fn is None and backend in ("newton_sdf", "newton_hydro"):
         from .sdf_mesh import HYDRO_KH, build_utter_sdf
         h = build_utter_sdf(tb, hydroelastic=backend == "newton_hydro", kh=kh or HYDRO_KH, **sub)
+    elif template_fn is None and backend == "helical":
+        from .helical import build_utter_helical
+        h = build_utter_helical(tb, ground=False, **sub)
     elif template_fn is None:
         tb, h, _ = build_utter_convex(tb, ground=False, **sub)
     else:
@@ -152,7 +166,13 @@ def build_batch(pairs, yaws, *, device=None, backend="mujoco", solver_kw=None, t
 
     kw = dict(solver_kw or {})
     pipeline = contacts = None
-    if backend == "mujoco":
+    coupling = None
+    if backend == "helical":
+        from .helical import HelicalCoupling
+        solver = make_solver(model, cpu=cpu_solver, **{**HELICAL_SOLVER_KW, **kw})
+        coupling = HelicalCoupling(model, solver, h, nb_world, n, slots=[(w, k, [j]) for w, (k, j) in enumerate(pairs)],
+                                   catch=catch, phase_gate=phase_gate)
+    elif backend == "mujoco":
         solver = make_solver(model, cpu=cpu_solver, **kw)
     else:
         cpw = contacts_per_world or 2048
@@ -170,7 +190,7 @@ def build_batch(pairs, yaws, *, device=None, backend="mujoco", solver_kw=None, t
     return Batch(model, solver, pipeline, contacts, state_0, state_1, control,
                  wp.array(leg_idx, dtype=wp.int32, device=dev), wp.array(top_idx, dtype=wp.int32, device=dev),
                  wp.array(sock_tf, dtype=wp.transform, device=dev),
-                 wp.vec3(0.0, 0.0, p["leg_len"] + p["collar_t"] + p["stub_len"]), p, n)
+                 wp.vec3(0.0, 0.0, p["leg_len"] + p["collar_t"] + p["stub_len"]), p, n, coupling, dt)
 
 
 def run_screw(b: Batch, seconds: float, *, push=PUSH_N, on=None, log_every=0.1, use_graph=None, verbose=True, ctrl="torque"):
@@ -190,15 +210,19 @@ def run_screw(b: Batch, seconds: float, *, push=PUSH_N, on=None, log_every=0.1, 
     hk = wp.vec4(HAND["k_tilt"], HAND["c_tilt"], HAND["k_lat"], HAND["c_lat"])
     hs = wp.vec3(HAND["spin"], HAND["k_spin"], HAND["tau_max"])
 
+    SUB = max(1, int(round(CTRL_PERIOD / b.dt)))
+
     def substeps():
         for i in range(SUB):
+            if i == 0 and b.coupling is not None:
+                b.coupling.update(b.state_0)
             wp.launch(screw_ctrl_kernel, dim=n, device=dev,
                       inputs=[b.state_0.body_q, b.state_0.body_qd, b.model.body_com, b.leg_body, b.top_body, b.sock_local, b.tip_local,
-                              push, on_arr, 1 if i == 0 else 0, DT, hand, hk, hs],
+                              push, on_arr, 1 if i == 0 else 0, b.dt, hand, hk, hs],
                       outputs=[tau, ang, depth, spin, b.state_0.body_f])
             if b.pipeline is not None:
                 b.pipeline.collide(b.state_0, b.contacts)
-            b.solver.step(b.state_0, b.state_1, b.control, b.contacts, DT)
+            b.solver.step(b.state_0, b.state_1, b.control, b.contacts, b.dt)
             b.state_0, b.state_1 = b.state_1, b.state_0
 
     graph = None
@@ -207,6 +231,7 @@ def run_screw(b: Batch, seconds: float, *, push=PUSH_N, on=None, log_every=0.1, 
         with wp.ScopedCapture(device=dev) as cap:    # SUB is odd: capture two launches so states line up
             substeps(); substeps()
         graph = cap.graph
+    DT = b.dt
     steps = int(round(seconds / DT))
     every = max(1, int(round(log_every / DT)))
     T, D, A = [], [], []
@@ -242,6 +267,20 @@ def at_seat(depth, p):
     """Tip depth within SEAT_TOL of the seat, on both sides. The collar stops a threaded leg at stub_len; a leg that
     slipped out of the mouth and came to rest outside the socket reads 24.4 mm, so a lower bound alone counts it as seated."""
     return np.abs(depth - p["stub_len"]) < SEAT_TOL
+
+
+def leg_yaw_deg(b: Batch) -> np.ndarray:
+    """Yaw of each world's leg about its socket axis, relative to the socket frame [deg] (x axis of the leg
+    projected on the socket's xy plane). Seated legs of the convex and helical modes should agree on it."""
+    q = b.state_0.body_q.numpy()
+    sl = b.sock_local.numpy()
+    out = []
+    for w, (lb, tb) in enumerate(zip(b.leg_body.numpy(), b.top_body.numpy())):
+        X_s = wp.transform(*q[tb][:3], *q[tb][3:]) * wp.transform(*sl[w][:3], *sl[w][3:])
+        x_l = wp.quat_rotate(wp.quat(*q[lb][3:]), wp.vec3(1.0, 0.0, 0.0))
+        x_s = wp.quat_rotate_inv(X_s.q, x_l)
+        out.append(math.degrees(math.atan2(x_s[1], x_s[0])))
+    return np.array(out)
 
 
 def seated(res, p, by_time=None):
