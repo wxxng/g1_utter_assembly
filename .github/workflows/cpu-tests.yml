@@ -62,6 +62,8 @@ jobs:
             cmd: python tests/newton/test_mammut_cpu.py --product mammut_chair --log bench/results/ci_mammut_chair.json
           - name: newton-mammut-table
             cmd: python tests/newton/test_mammut_cpu.py --product mammut_table --log bench/results/ci_mammut_table.json
+          - name: newton-mammut-table-round
+            cmd: python tests/newton/test_mammut_cpu.py --product mammut_table_round --log bench/results/ci_mammut_table_round.json
     name: ${{ matrix.test.name }}
     steps:
       - uses: actions/checkout@v4

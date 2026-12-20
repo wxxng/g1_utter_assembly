@@ -80,3 +80,14 @@ hulls). Package weights include packaging, so part masses are set somewhat lower
 | top | plate 14 mm, skirt 45 mm, counterbore for the hex | package height 5 cm |
 | foot caps | as the chair | PDF step 3 |
 | masses | top 3.0 kg, legs 0.27 kg, screws 25 g, caps 10 g | packages |
+
+## MAMMUT round table
+
+- Source: article 105.819.94, dia 85 cm, H 48 cm; packages top dia 87 x 5 cm 4.12 kg, legs 82 x 10 x 10 cm 1.53 kg;
+  PDF AA-62561-6 (same screw #115908).
+- Joints: as the MAMMUT table, with 5 legs.
+
+| Quantity | Value | How |
+|---|---|---|
+| legs | 5 at radius 32 cm, otherwise as the table | PDF drawing |
+| masses | top 3.85 kg, legs 0.27 kg | packages |
