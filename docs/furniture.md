@@ -61,3 +61,22 @@ hulls). Package weights include packaging, so part masses are set somewhat lower
 | backrest | 3 slats 32 x 20 mm at x = 0, +-8 cm, 3.5 cm into the seat, 30 N to click, key +-1 deg | PDF steps 4-5; the key is tight because the side slats must line up with their slots |
 | foot caps | cup r 22.5 mm, 14 mm high, on a 10 mm stub r 18 mm, 20 N to click | PDF step 1 |
 | masses | seat 0.75, backrest 0.5, legs 0.16, caps 0.01 kg | package 2.09 kg |
+
+## MAMMUT table
+
+- Source: article 503.651.77, 77 x 55 x 48 cm; packages top 77 x 55 x 5 cm 3.22 kg, legs 75 x 10 x 10 cm 1.29 kg;
+  PDF AA-263648-5.
+- Joints: a double-ended metal screw #115908 per leg: stage 1 screws its short end into the leg top, stage 2 turns
+  the leg with its screw into the top (two screw couplings, the screw is a separate body with two tips); then 4
+  press-on foot caps. Once stage 1 is seated, turning the leg drives the screw through the stage-1 slide limit, as
+  the hex collar does on the real part.
+
+| Quantity | Value | How |
+|---|---|---|
+| screw #115908 | M8-like, pitch 3 mm, 27 mm into the top, 25 mm into the leg, hex 13 mm AF x 6 mm | measured on PDF page 2 assuming the hardware is drawn 1:1 (13 mm hex is the standard M8 size) |
+| thread friction | 0.01 N m | UTTER value scaled by thread radius |
+| screw inertia | floor 1e-5 kg m^2 (real axial ~2e-7) | numerical: a hand speed loop at dt 1 ms is unstable on 2e-7 |
+| legs | 42.5 cm, r 20 -> 31 mm, at (+-31, +-20) cm | PDF drawing, H 48 cm |
+| top | plate 14 mm, skirt 45 mm, counterbore for the hex | package height 5 cm |
+| foot caps | as the chair | PDF step 3 |
+| masses | top 3.0 kg, legs 0.27 kg, screws 25 g, caps 10 g | packages |

@@ -117,3 +117,4 @@ cpu_ci:
   - "python tests/newton/test_couple_cpu.py --log bench/results/ci_couple.json"
   - "python tests/newton/test_mammut_cpu.py --product mammut_stool --log bench/results/ci_mammut_stool.json"
   - "python tests/newton/test_mammut_cpu.py --product mammut_chair --log bench/results/ci_mammut_chair.json"
+  - "python tests/newton/test_mammut_cpu.py --product mammut_table --log bench/results/ci_mammut_table.json"
