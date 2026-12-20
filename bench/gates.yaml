@@ -113,3 +113,4 @@ gates:
 cpu_ci:
   - "python tests/test_convex_thread.py --engine cpu"
   - "python tests/test_flip.py"
+  - "python tests/newton/test_utter_stool_cpu.py --log bench/results/ci_utter_stool.json"
