@@ -126,12 +126,14 @@ def g2(a, backend=None):
     n = a.nworld
     b = build_batch([(w % 4, (w + 1) % 4) for w in range(n)], [0.7 * w for w in range(n)], device=a.device,
                     backend=backend or a.backend)
-    r = run_screw(b, a.seconds or 6.0)
-    ok2 = seated(r, b.params, by_time=2.0)
+    hand = a.ctrl == "hand"                                 # 1 rev/s: 4.4 turns take 5-7 s; the free spin takes 1-2 s
+    seconds, by = a.seconds or (10.0 if hand else 6.0), 8.0 if hand else 2.0
+    r = run_screw(b, seconds, ctrl=a.ctrl)
+    okby = seated(r, b.params, by_time=by)
     okend = seated(r, b.params)
     turns_ok = r["turns"][-1][okend]
-    return ({"G2": dict(seated_fraction=float(ok2.mean()))},
-            dict(nworld=n, seated_by_2s=int(ok2.sum()), seated_at_end=int(okend.sum()), seconds=a.seconds or 6.0,
+    return ({"G2": dict(seated_fraction=float(okby.mean()))},
+            dict(nworld=n, ctrl=a.ctrl, by_time_s=by, seated_by_time=int(okby.sum()), seated_at_end=int(okend.sum()), seconds=seconds,
                  nan=r["nan"], steps_per_s=r["steps_per_s"], wall_s=r["wall_s"],
                  median_turns_seated=float(np.median(turns_ok)) if len(turns_ok) else None))
 
@@ -162,7 +164,7 @@ if __name__ == "__main__":
     ap.add_argument("--seconds", type=float, default=0.0)
     ap.add_argument("--backend", default="mujoco", choices=["mujoco", "newton", "newton_sdf", "newton_hydro"])
     ap.add_argument("--backends", default="mujoco,newton,newton_sdf,newton_hydro")
-    ap.add_argument("--ctrl", default="hand", choices=["hand", "torque"], help="G1 drive (screw.HAND or the README torque)")
+    ap.add_argument("--ctrl", default="hand", choices=["hand", "torque"], help="G1 / G2 drive (screw.HAND or the README torque)")
     ap.add_argument("--offsets", default="0,2.5,5,7.5", help="G1 start-yaw offsets [deg]; 144 cases each")
     ap.add_argument("--used-only", default=True, action=argparse.BooleanOptionalAction,
                     help="G1: thread only the screwed pair in each world")
