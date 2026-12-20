@@ -36,6 +36,40 @@ def hull_mesh(points) -> newton.Mesh:
     return newton.Mesh(v.astype(np.float32), f.flatten(), compute_inertia=False)
 
 
+def prism_mesh(poly_xy, z0, z1) -> newton.Mesh:
+    """Convex prism over the convex hull of the 2D points poly_xy, from z0 to z1."""
+    return hull_mesh([(x, y, z) for x, y in poly_xy for z in (z0, z1)])
+
+
+def rect_minus_holes(hx, hy, holes) -> list:
+    """Boxes (x0, x1, y0, y1) tiling the rectangle [-hx, hx] x [-hy, hy] minus axis-aligned holes (x0, x1, y0, y1)."""
+    holes = [(max(a, -hx), min(b, hx), max(c, -hy), min(d, hy)) for a, b, c, d in holes]
+    xs = sorted({-hx, hx, *[v for h in holes for v in h[:2]]})
+    ys = sorted({-hy, hy, *[v for h in holes for v in h[2:]]})
+    free = lambda x, y: not any(a < x < b and c < y < d for a, b, c, d in holes)
+    rows = []                                           # per y interval: merged x runs
+    for j in range(len(ys) - 1):
+        yc = (ys[j] + ys[j + 1]) / 2
+        runs, start = [], None
+        for i in range(len(xs) - 1):
+            if free((xs[i] + xs[i + 1]) / 2, yc):
+                start = xs[i] if start is None else start
+            elif start is not None:
+                runs.append((start, xs[i]))
+                start = None
+        if start is not None:
+            runs.append((start, xs[-1]))
+        rows.append(runs)
+    out, open_ = [], {}                                 # merge equal runs of adjacent rows
+    for j, runs in enumerate(rows + [[]]):
+        for run in list(open_):
+            if run not in runs:
+                out.append((run[0], run[1], open_.pop(run), ys[j]))
+        for run in runs:
+            open_.setdefault(run, ys[j])
+    return out
+
+
 def add_bore_ring(builder, body, X_block_local: wp.transform, r_in, r_out, depth, *, nseg=16, axis_down=False, cfg=None,
                   attrs=None, label="bore"):
     """Ring of nseg boxes forming a round bore of radius r_in (wall out to r_out) and length depth.

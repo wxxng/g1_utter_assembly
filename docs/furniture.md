@@ -40,9 +40,9 @@ hulls). Package weights include packaging, so part masses are set somewhat lower
 
 | Quantity | Value | How |
 |---|---|---|
-| seat | plate 12 mm, skirt 35 mm | PDF drawing |
-| legs | 24 cm body + 3 cm peg (r 12.5 mm), bulb up to r 30 mm, splay 15 deg | splay from W 35 cm vs seat 30 cm |
-| sockets | radius 8.5 cm, mouth 6 cm under the surface | PDF drawing |
+| seat | solid slab 5 cm thick, flat underside with the 4 socket holes | PDF step 1 shows a solid disc; thickness estimated from the drawing |
+| legs | 25.7 cm body + 3 cm peg (r 12.5 mm), bulb up to r 30 mm, splay 15 deg | splay from W 35 cm vs seat 30 cm |
+| sockets | radius 8.5 cm, mouth centre 4.4 cm under the surface (recessed 6 mm so the tilted bore stays inside the slab) | PDF drawing |
 | press force | 60 N to click, key +-15 deg | reviews say it needs force |
 | masses | seat 0.55 kg, legs 0.12 kg | package 1.11 kg |
 
@@ -55,7 +55,7 @@ hulls). Package weights include packaging, so part masses are set somewhat lower
 
 | Quantity | Value | How |
 |---|---|---|
-| seat | 36 x 33 cm, plate 12 mm, skirt 40 mm | product size 39 x 36 incl. rounding |
+| seat | 36 x 33 cm solid slab 6.5 cm thick, leg holes in the flat underside, 3 backrest slots | product size 39 x 36 incl. rounding; PDF step 1 shows a solid seat |
 | legs | 23 cm body, r 19 -> 30 mm, 3.5 cm peg r 15 mm, at (+-13, +-11.5) cm | PDF drawing |
 | hammered legs | 30 N by hand to 15 mm, then 400 N (needs hammer blows) | PDF step 2 (push) and step 3 (hammer) |
 | backrest | 3 slats 32 x 20 mm at x = 0, +-8 cm, 3.5 cm into the seat, 30 N to click, key +-1 deg | PDF steps 4-5; the key is tight because the side slats must line up with their slots |
@@ -77,7 +77,7 @@ hulls). Package weights include packaging, so part masses are set somewhat lower
 | thread friction | 0.01 N m | UTTER value scaled by thread radius |
 | screw inertia | floor 1e-5 kg m^2 (real axial ~2e-7) | numerical: a hand speed loop at dt 1 ms is unstable on 2e-7 |
 | legs | 42.5 cm, r 20 -> 31 mm, at (+-31, +-20) cm | PDF drawing, H 48 cm |
-| top | plate 14 mm, skirt 45 mm, counterbore for the hex | package height 5 cm |
+| top | solid slab 5 cm thick, screw holes in the flat underside with a counterbore for the hex | package height 5 cm; PDF step 2 shows a solid top |
 | foot caps | as the chair | PDF step 3 |
 | masses | top 3.0 kg, legs 0.27 kg, screws 25 g, caps 10 g | packages |
 

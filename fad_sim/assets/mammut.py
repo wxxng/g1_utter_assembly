@@ -12,7 +12,8 @@ Products (params in assets/mammut/*.json; sizes, sources and estimates in docs/f
 Frames follow fad_sim/assets/utter.py: the seat/top origin is at the centre of the sitting/table surface, +z its
 normal; parts hang below. A leg's origin is on its axis at the foot end (where a foot cap's inside bottom sits),
 +z along the leg toward the seat. Every joint is a socket of fad_sim.couple.joint (frame at the mouth, +z into the
-socket). Collision geometry is convex: plate boxes/cylinders, skirt and bore rings of boxes, leg hulls, cylinders.
+socket). The seat/top is a solid slab with the sockets opening in its flat underside, as in the assembly
+instructions. Collision geometry is convex: slab boxes/prisms, bore rings of boxes, leg hulls, cylinders.
 Any leg fits any leg socket, any screw any leg / top socket, any cap any leg.
 
     builder = newton.ModelBuilder(); ensure_mujoco_attributes(builder)
@@ -34,7 +35,7 @@ import warp as wp
 import newton
 
 from ..couple.joint import LIP_BIT, CouplingBuilder, SocketSpec
-from .parts import add_bore_ring, box_inertia, cyl_inertia, hull_mesh, profile_points, tf, zrot
+from .parts import add_bore_ring, box_inertia, cyl_inertia, hull_mesh, prism_mesh, profile_points, rect_minus_holes, tf
 from .utter import ROOT, ensure_mujoco_attributes, mj_attrs, mj_quat_to_wp, shape_cfg
 
 PRODUCTS = {name: os.path.join(ROOT, "assets", "mammut", f"{name}_params.json")
@@ -135,16 +136,16 @@ def add_mammut(builder: newton.ModelBuilder, p: dict, *, top_xform: wp.transform
     # ------------------------------------------------------------------ seat / top
     if top_xform is None:
         top_xform = wp.transform(wp.vec3(0.0, 0.0, 0.0005), FLIP)
-    t, sk = p["plate_t"], p["skirt_h"]
+    T = p["slab_t"]                                     # the seat / top is a solid slab; sockets open in its underside
     round_top = p["top_shape"] == "round"
     if round_top:
         R = p["top_r"]
-        I = cyl_inertia(p["mass_top"], R, sk)
+        I = cyl_inertia(p["mass_top"], R, T)
         half = (R, R)
     else:
         half = (p["top_x"] / 2, p["top_y"] / 2)
-        I = box_inertia(p["mass_top"], p["top_x"], p["top_y"], sk)
-    h.top = builder.add_link(xform=top_xform, mass=p["mass_top"], com=wp.vec3(0.0, 0.0, -0.4 * sk),
+        I = box_inertia(p["mass_top"], p["top_x"], p["top_y"], T)
+    h.top = builder.add_link(xform=top_xform, mass=p["mass_top"], com=wp.vec3(0.0, 0.0, -0.5 * T),
                              inertia=wp.mat33(*I.flatten()), label=L("top"), lock_inertia=True)
     top_joints = [builder.add_joint_free(h.top, label=L("top_free"))]
     sites = leg_sites(p)
@@ -180,62 +181,74 @@ def add_mammut(builder: newton.ModelBuilder, p: dict, *, top_xform: wp.transform
                                                lip_r=0.4 * B["slat_t"]))
     builder.add_articulation(top_joints, label=L("top"))
 
-    # plate (with slots for a backrest), skirt
+    # Solid slab in two layers. Upper layer (surface down to the bore ends): solid but for the backrest slots. Lower
+    # layer (down to the underside): convex pieces around one octagonal hole per socket; the hole holds the bore ring
+    # (and the counterbore ring for a screw hex). A splayed socket has its mouth centre recessed so that the tilted
+    # ring stays inside the slab; the hole is then a little wider than the ring so that the leg shoulder can enter.
+    a = math.radians(p.get("splay_deg", 0.0))
+    if screw:
+        S = p["screw"]
+        bore_len = cb_depth + S["len_hi"] + 0.004
+        r_end = S["r_crest"]
+    else:
+        bore_len = p["peg_len"]
+        r_end = p["peg_r"]
+    t = -(sites[0][0][2] + bore_len * math.cos(a) + r_end * math.sin(a) + 0.001)      # upper layer thickness
+    assert 0.003 < t < T, "slab_t too thin for the sockets"
+    recess = T + sites[0][0][2]                         # mouth centre above the underside
+    rho = p["boss_r"] / math.cos(a) + recess * math.tan(a) + (0.0005 if a > 0 else 0.0)   # hole half-width
+    slots = []
+    if "backrest" in p:
+        B = p["backrest"]
+        slots = [(x - B["slot_l"] / 2, x + B["slot_l"] / 2, B["slot_y"] - B["slot_w"] / 2, B["slot_y"] + B["slot_w"] / 2)
+                 for x in B["slat_x"]]
+    zc, hz = -(t + T) / 2, (T - t) / 2
+    cham = rho * (math.sqrt(2.0) - 1.0)
+
+    def hole_corners(pos, ang):                         # square hole -> octagon: one triangle per corner
+        er, et = np.array([math.cos(ang), math.sin(ang)]), np.array([-math.sin(ang), math.cos(ang)])
+        c = pos[:2]
+        return [[c + sr * rho * er + st * rho * et, c + sr * rho * er + st * cham * et, c + sr * cham * er + st * rho * et]
+                for sr in (-1, 1) for st in (-1, 1)]
+
     if round_top:
         shape("cylinder", h.top, "plate", tf((0, 0, -t / 2)), cfg, mj_attrs(), radius=R, half_height=t / 2)
-    elif "backrest" not in p:
-        shape("box", h.top, "plate", tf((0, 0, -t / 2)), cfg, mj_attrs(), hx=half[0], hy=half[1], hz=t / 2)
+        n = len(sites)
+        rs = float(np.hypot(*sites[0][0][:2]))
+        assert rs + rho < R and math.atan2(rho, rs - rho) < math.pi / n, "sockets do not fit the round top"
+        da = math.asin(rho / R)                         # where the hole's side lines meet the rim
+        corner = lambda phi, sr, st: np.array([(rs + sr * rho) * math.cos(phi) - st * rho * math.sin(phi),
+                                               (rs + sr * rho) * math.sin(phi) + st * rho * math.cos(phi)])
+        arc = lambda a0, a1: [np.array([R * math.cos(x), R * math.sin(x)]) for x in np.linspace(a0, a1, 8)]
+        phis = [s[2] for s in sites]
+        shape("convex_hull", h.top, "fill_centre", tf((0, 0, 0)), cfg, mj_attrs(),
+              mesh=prism_mesh([corner(phi, -1, st) for phi in phis for st in (-1, 1)], -T, -t))
+        for k, phi in enumerate(phis):
+            nxt = phis[(k + 1) % n] + (2 * math.pi if k == n - 1 else 0.0)
+            shape("convex_hull", h.top, f"fill_mid{k}", tf((0, 0, 0)), cfg, mj_attrs(),
+                  mesh=prism_mesh([corner(phi, -1, 1), corner(nxt, -1, -1)] + arc(phi + da, nxt - da), -T, -t))
+            shape("convex_hull", h.top, f"fill_rim{k}", tf((0, 0, 0)), cfg, mj_attrs(),
+                  mesh=prism_mesh([corner(phi, 1, -1), corner(phi, 1, 1)] + arc(phi - da, phi + da), -T, -t))
     else:
-        B = p["backrest"]
-        y0, y1 = B["slot_y"] - B["slot_w"] / 2, B["slot_y"] + B["slot_w"] / 2      # slot band
-        hy = half[1]
-        shape("box", h.top, "plate_front", tf((0, (y1 + hy) / 2, -t / 2)), cfg, mj_attrs(), hx=half[0], hy=(hy - y1) / 2, hz=t / 2)
-        shape("box", h.top, "plate_back", tf((0, (y0 - hy) / 2, -t / 2)), cfg, mj_attrs(), hx=half[0], hy=(y0 + hy) / 2, hz=t / 2)
-        edges = [-half[0]]
-        for x in B["slat_x"]:
-            edges += [x - B["slot_l"] / 2, x + B["slot_l"] / 2]
-        edges.append(half[0])
-        for n in range(0, len(edges), 2):
-            a0, a1 = edges[n], edges[n + 1]
-            shape("box", h.top, f"plate_slot{n // 2}", tf(((a0 + a1) / 2, B["slot_y"], -t / 2)), cfg, mj_attrs(),
-                  hx=(a1 - a0) / 2, hy=B["slot_w"] / 2, hz=t / 2)
-    sh, st = sk - t, p["skirt_t"]
-    if round_top:
-        nsk = 32
-        seg_w = 2 * R * math.tan(math.pi / nsk)
-        for j in range(nsk):
-            th = 2 * math.pi * j / nsk
-            rc = R - st / 2
-            shape("box", h.top, f"skirt{j}", tf((rc * math.cos(th), rc * math.sin(th), -t - sh / 2), zrot(th)), cfg, mj_attrs(),
-                  hx=st / 2, hy=seg_w / 2, hz=sh / 2)
-    else:
-        for n, s in enumerate((-1, 1)):
-            shape("box", h.top, f"skirt_x{n}", tf((0, s * (half[1] - st / 2), -t - sh / 2)), cfg, mj_attrs(),
-                  hx=half[0], hy=st / 2, hz=sh / 2)
-            shape("box", h.top, f"skirt_y{n}", tf((s * (half[0] - st / 2), 0, -t - sh / 2)), cfg, mj_attrs(),
-                  hx=st / 2, hy=half[1] - st, hz=sh / 2)
-    # bosses: bore rings (and a counterbore for the screw hex), a level hull from the bore top up to the plate
-    a = math.radians(p.get("splay_deg", 0.0))
+        for n, (x0, x1, y0, y1) in enumerate(rect_minus_holes(half[0], half[1], slots)):
+            shape("box", h.top, f"plate{n}", tf(((x0 + x1) / 2, (y0 + y1) / 2, -t / 2)), cfg, mj_attrs(),
+                  hx=(x1 - x0) / 2, hy=(y1 - y0) / 2, hz=t / 2)
+        holes = slots + [(pos[0] - rho, pos[0] + rho, pos[1] - rho, pos[1] + rho) for pos, _, _ in sites]
+        for n, (x0, x1, y0, y1) in enumerate(rect_minus_holes(half[0], half[1], holes)):
+            shape("box", h.top, f"fill{n}", tf(((x0 + x1) / 2, (y0 + y1) / 2, zc)), cfg, mj_attrs(),
+                  hx=(x1 - x0) / 2, hy=(y1 - y0) / 2, hz=hz)
     for k, (pos, u, phi) in enumerate(sites):
+        for n, tri in enumerate(hole_corners(pos, phi if round_top else 0.0)):
+            shape("convex_hull", h.top, f"fill_hole{k}_{n}", tf((0, 0, 0)), cfg, mj_attrs(), mesh=prism_mesh(tri, -T, -t))
         X_face = frame_from_z(pos, u, phi)
         if screw:
-            S = p["screw"]
             add_bore_ring(builder, h.top, X_face, S["hex_r"] + 0.0008, p["boss_r"], cb_depth, nseg=12, cfg=cfg, attrs=mj_attrs(),
                           label=L(f"cbore{k}"))
             add_bore_ring(builder, h.top, h.sock_xforms[h.sockets[k]], S["r_crest"] + S["clear"], p["boss_r"], S["len_hi"] + 0.004,
                           nseg=12, cfg=cfg, attrs=mj_attrs(), label=L(f"bore{k}"))
-            bore_top = pos + u * (cb_depth + S["len_hi"] + 0.004)
-            r_end = S["r_crest"]
         else:
             add_bore_ring(builder, h.top, X_face, p["peg_r"] + p["bore_clear"], p["boss_r"], p["peg_len"], nseg=12, cfg=cfg,
                           attrs=mj_attrs(), label=L(f"bore{k}"))
-            bore_top = pos + u * p["peg_len"]
-            r_end = p["peg_r"]
-        z_lo = bore_top[2] + r_end * math.sin(a) + 0.001
-        if z_lo < -t - 0.002:
-            br = p["boss_r"]
-            pts = [np.array([bore_top[0] + dx, bore_top[1] + dy, z]) for dx in (-br, br) for dy in (-br, br) for z in (z_lo, -t)]
-            shape("convex_hull", h.top, f"boss{k}", tf((0, 0, 0)), cfg, mj_attrs(), mesh=hull_mesh(pts))
 
     # ------------------------------------------------------------------ loose parts in a row beside the top
     xr, yr = part_origin
