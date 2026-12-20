@@ -41,6 +41,8 @@ gates:
       - {metric: seated_min_offset, op: ">=", threshold: 142}   # of 144, worst offset
     runner: "python tests/newton/sweep_start_angles.py --model ref --ctrl hand --offsets 0,2.5,5,7.5 --seconds 10 --early-stop"
     runner_newton: "python -m fad_sim.thread.gates g1 --device cuda:0"
+    # helical primitive mode (docs/decisions/006), same 576 cases; not a replacement for the convex gate
+    runner_newton_helical: "python -m fad_sim.thread.gates g1 --device cuda:0 --backend helical"
     reference: "README torque drive: 144/144 seated (MuJoCo CPU); re-run 139/144 (bench/results/g1_cpu_sweep_2026-12-18.json)"
 
   - id: G2

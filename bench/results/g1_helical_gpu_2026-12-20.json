@@ -1,0 +1,36 @@
+{
+ "note": "Summary of the helical G1 GPU run as reported by the GPU run thread; raw JSON stays in the run folders below (not copied into the repo). One run per row.",
+ "commit": "22aa126",
+ "code_diff_bytes": 0,
+ "date": "2026-12-20 KST",
+ "gpu": "RTX 4090 24 GB (Yonsei node39, alone on the GPU)",
+ "slurm_job": "3424110 (holder), bench/slurm/w1_g1_helical.sbatch",
+ "run_folders": [
+  "Yonsei /scratch2/woongchan/FAD/runs/w1_g1hel-20261220/w1_g1hel_3424110",
+  "RLLab /data2/woongchan/FAD/runs/w1_g1hel-20261220/w1_g1hel_3424110"
+ ],
+ "cases": 576,
+ "worlds_per_batch": 144,
+ "rows": [
+  {"file": "g1_helical.json", "backend": "helical", "dt": 0.001, "phase_gate": true, "seated": 576, "seated_min_offset": 144,
+   "steps_per_s": 267315, "mempool_peak_gb": 0.163, "seated_yaw_deg": {"mean": 25.3, "p05": -8.1, "p95": 12.3, "max_abs": 17.4}},
+  {"file": "g1_helical_nophase.json", "backend": "helical", "dt": 0.001, "phase_gate": false, "seated": 576, "seated_min_offset": 144,
+   "steps_per_s": 334489, "mempool_peak_gb": 0.163, "seated_yaw_deg": {"mean": 179.0, "p05": -161.4, "p95": 161.1, "max_abs": 179.1}},
+  {"file": "g1_helical_dt2p5.json", "backend": "helical", "dt": 0.0025, "phase_gate": true, "seated": 400, "seated_min_offset": 95,
+   "seated_per_socket": [96, 102, 96, 106], "seated_per_offset": [95, 98, 104, 103],
+   "steps_per_s": 163122, "mempool_peak_gb": 0.163, "seated_yaw_deg": {"mean": 45.4, "p05": -19.5, "p95": 18.3, "max_abs": 145.2}},
+  {"file": "g1ab.json", "backend": "mujoco (convex)", "dt": 0.001, "seated": 576, "seated_min_offset": 144,
+   "steps_per_s": 53225, "mempool_peak_gb": 1.245, "seated_yaw_deg": {"mean": 24.0, "p05": -1.0, "p95": 1.9, "max_abs": 3.8}},
+  {"file": "g1ab.json", "backend": "newton_sdf", "dt": 0.001, "seated": 576, "seated_min_offset": 144,
+   "steps_per_s": 47975, "mempool_peak_gb": 1.245, "seated_yaw_deg": {"mean": 16.9, "p05": -0.6, "p95": 1.4, "max_abs": 2.1}}
+ ],
+ "throughput_288_worlds_3s": [
+  {"file": "g1_helical_288w.json", "steps_per_s": 487322, "mempool_peak_gb": 0.325},
+  {"file": "g1_mujoco_288w.json", "steps_per_s": 101948, "mempool_peak_gb": 2.489}
+ ],
+ "caveats": [
+  "288-world files: 3 s is too short for 4.4 turns (0/1152 seated); speed only.",
+  "UTTER-only scene, no G1 robot; speed ratios do not carry over to the full G1 scene.",
+  "dt 2.5 ms: 176 unseated cases not investigated."
+ ]
+}

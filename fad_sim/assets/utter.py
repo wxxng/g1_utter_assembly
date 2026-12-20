@@ -74,6 +74,7 @@ class UtterHandles:
     shapes: dict = field(default_factory=dict)        # label -> shape index
     sites: dict = field(default_factory=dict)         # label -> site (shape) index
     params: dict = field(default_factory=dict)
+    followers: list = field(default_factory=list)     # helical mode: (slide body, hinge body, slide joint, hinge joint)
 
 
 SOCKET_MASS, SOCKET_I = 0.02, 2e-5          # socket follower bodies of utter.xml, lumped into the top
@@ -120,6 +121,40 @@ def mj_attrs(condim=DEFAULT_CONDIM, solref=DEFAULT_SOLREF, contype=1, conaffinit
     }
 
 
+# Helical-mode follower joints (utter.xml sock{k}_slide / sock{k}_hinge): damping 0.5 / 0.002, hinge frictionloss 0.03.
+FOLLOWER_DAMPING = (0.5, 0.002)
+FOLLOWER_FRICTIONLOSS = 0.03
+# Slide armature [kg]. MuJoCo's soft equalities are as stiff as the effective mass they act on, and a 0.01 kg
+# slide link lets the park / thread equalities give way by about 1 mm under a 2 N push. Through the thread
+# coupling the armature adds only 1.0 * (pitch / 2pi)^2 = 5e-7 kg m^2 to the turning inertia (leg: 3e-5).
+FOLLOWER_SLIDE_ARMATURE = 1.0
+# Hinge armature [kg m^2]. With the leg (3e-5) and the 1e-5 hinge link alone, the G1 hand drive (speed loop, gain
+# 0.05 N m s/rad, updated every 5 ms) overshoots and the screwing leg flips between -12 and +14 rad/s. The convex
+# threads damp that through contact. 1e-4 makes the loop stable; with the hinge friction (0.03 N m) and damping
+# (0.002) of utter.xml the leg then turns at about 0.87 rev/s, as on the convex threads (about 0.9 rev/s, CPU, one run).
+FOLLOWER_HINGE_ARMATURE = 1.0e-4
+
+
+def _add_followers(builder, h, top_xform, sock_pos, L, slide_max):
+    """Slide + hinge link per socket, children of the top, axis = socket +z (into the socket)."""
+    joints = []
+    I = wp.mat33(*np.diag([SOCKET_I] * 3).flatten())
+    for k, c in enumerate(sock_pos):
+        X = wp.transform(wp.vec3(*map(float, c)), wp.quat_identity())
+        Xw = top_xform * X
+        sl = builder.add_link(xform=Xw, mass=SOCKET_MASS / 2, inertia=I, label=L(f"sock{k}_slider"), lock_inertia=True)
+        hi = builder.add_link(xform=Xw, mass=SOCKET_MASS / 2, inertia=I, label=L(f"sock{k}_follower"), lock_inertia=True)
+        js = builder.add_joint_prismatic(h.top, sl, parent_xform=X, axis=(0.0, 0.0, 1.0), limit_lower=0.0,
+                                         limit_upper=slide_max, damping=FOLLOWER_DAMPING[0], armature=FOLLOWER_SLIDE_ARMATURE, target_ke=0.0,
+                                         target_kd=0.0, label=L(f"sock{k}_slide"))
+        jh = builder.add_joint_revolute(sl, hi, axis=(0.0, 0.0, 1.0), damping=FOLLOWER_DAMPING[1], target_ke=0.0,
+                                        target_kd=0.0, friction=FOLLOWER_FRICTIONLOSS, armature=FOLLOWER_HINGE_ARMATURE,
+                                        label=L(f"sock{k}_hinge"))
+        h.followers.append((sl, hi, js, jh))
+        joints += [js, jh]
+    return joints
+
+
 def cone_points(r0, r1, h, n=32) -> np.ndarray:
     a = np.linspace(0, 2 * np.pi, n, endpoint=False)
     return np.concatenate([np.c_[r0 * np.cos(a), r0 * np.sin(a), np.zeros(n)],
@@ -134,7 +169,8 @@ def hull_mesh(points) -> newton.Mesh:
 def add_utter(builder: newton.ModelBuilder, params: dict | None = None, *, ground: bool = True,
               top_xform: wp.transform | None = None, leg_xforms: list | None = None,
               label_prefix: str = "", stub_radius: float | None = None, thread_bit: int = 0,
-              stub: bool = True, bore: bool = True) -> UtterHandles:
+              stub: bool = True, bore: bool = True, followers: bool = False,
+              follower_slide_max: float = 0.02) -> UtterHandles:
     """Add one UTTER table (top with 4 socket sites + 4 free legs) to `builder`.
 
     Default poses are those of utter.xml: the top upside down on the floor, the legs side by side
@@ -146,6 +182,10 @@ def add_utter(builder: newton.ModelBuilder, params: dict | None = None, *, groun
     (contype/conaffinity |= thread_bit), as g1_utter/thread_convex.py does.
     stub, bore: False leaves out the stub cylinder / the bore wall boxes (fad_sim.thread.sdf_mesh puts one
     continuous thread mesh in their place).
+    followers: True builds the helical-mode socket followers of utter.xml (fad_sim.thread.helical): per socket a
+    slide link and a hinge link on the top, both 0.01 kg, in the top's articulation, instead of lumping the
+    socket mass into the top, slide range [0, follower_slide_max] (utter.xml: 0.02).
+    Handles: h.followers[k] = (slide body, hinge body, slide joint, hinge joint).
     """
     ensure_mujoco_attributes(builder)
     p = dict(params or load_params())
@@ -173,11 +213,14 @@ def add_utter(builder: newton.ModelBuilder, params: dict | None = None, *, groun
     corners = [(1, 1), (-1, 1), (-1, -1), (1, -1)]
     bx, by = p["boss_xy"]
     sock_pos = [np.array([sx * bx, sy * by, -p["boss_h"]]) for sx, sy in corners]
-    mass, com, inertia = lump_inertia([(p["mass_top"], np.array([0.0, 0.0, -0.012]), np.diag(top_inertia))] +
-                                      [(SOCKET_MASS, c, np.diag([SOCKET_I] * 3)) for c in sock_pos])
+    lumped = [] if followers else [(SOCKET_MASS, c, np.diag([SOCKET_I] * 3)) for c in sock_pos]
+    mass, com, inertia = lump_inertia([(p["mass_top"], np.array([0.0, 0.0, -0.012]), np.diag(top_inertia))] + lumped)
     h.top = builder.add_link(xform=top_xform, mass=mass, com=wp.vec3(*com), inertia=wp.mat33(*inertia.flatten()),
                              label=L("top"), lock_inertia=True)
-    builder.add_articulation([builder.add_joint_free(h.top, label=L("top_free"))], label=L("top"))
+    joints = [builder.add_joint_free(h.top, label=L("top_free"))]
+    if followers:
+        joints += _add_followers(builder, h, top_xform, sock_pos, L, follower_slide_max)
+    builder.add_articulation(joints, label=L("top"))
     cfg = shape_cfg(builder)
     hx, hy = p["L"] / 2, p["W"] / 2
     tf = lambda pos, q=None: wp.transform(wp.vec3(*map(float, pos)), q if q is not None else wp.quat_identity())
