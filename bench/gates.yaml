@@ -65,7 +65,8 @@ gates:
     owner: W1
     device: gpu
     backend: both
-    # Newton: hand drive in the screw phase, so that every leg is seated before the flip; nconmax 2048.
+    # Newton: hand drive in the screw phase, so that every leg is seated before the flip; nconmax 3072.
+    # A run with overflow_worlds > 0 dropped contacts and does not count.
     metrics:
       - {metric: max_depth_loss_mm, op: "<=", threshold: 1.0}
       - {metric: max_unscrew_deg, op: "<", threshold: 10.0}
