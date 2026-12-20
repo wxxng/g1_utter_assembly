@@ -85,6 +85,7 @@ gates:
     threshold_tbd: true     # W3 measures the current MJWarp value first, then sets the bound
     also_log: [p99_penetration_mm, nconmax_overflow_count]
     runner: null
+    runner_newton: "python -m fad_sim.thread.gates g4 --device cuda:0 --nworld 1024"
     reference: "new"
 
   - id: G5

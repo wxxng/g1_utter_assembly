@@ -173,10 +173,11 @@ def build_batch(pairs, yaws, *, device=None, backend="mujoco", solver_kw=None, t
                  wp.vec3(0.0, 0.0, p["leg_len"] + p["collar_t"] + p["stub_len"]), p, n)
 
 
-def run_screw(b: Batch, seconds: float, *, push=PUSH_N, on=None, log_every=0.1, use_graph=None, verbose=True, ctrl="torque"):
+def run_screw(b: Batch, seconds: float, *, push=PUSH_N, on=None, log_every=0.1, use_graph=None, verbose=True, ctrl="torque", meter=None):
     """Step all worlds; returns dict of arrays: t, depth[T, N], turns[T, N] (logged every log_every s).
 
-    ctrl "torque" is the README drive on a free leg, "hand" the G1 drive (HAND)."""
+    ctrl "torque" is the README drive on a free leg, "hand" the G1 drive (HAND).
+    meter: penetration.PenetrationMeter; adds pen[T, N, 3], the deepest penetration [mm] in each log interval."""
     dev = b.model.device
     n = b.nworld
     tau = wp.zeros(n, dtype=float, device=dev)
@@ -199,6 +200,8 @@ def run_screw(b: Batch, seconds: float, *, push=PUSH_N, on=None, log_every=0.1, 
             if b.pipeline is not None:
                 b.pipeline.collide(b.state_0, b.contacts)
             b.solver.step(b.state_0, b.state_1, b.control, b.contacts, DT)
+            if meter is not None:
+                meter.accumulate()
             b.state_0, b.state_1 = b.state_1, b.state_0
 
     graph = None
@@ -209,7 +212,7 @@ def run_screw(b: Batch, seconds: float, *, push=PUSH_N, on=None, log_every=0.1, 
         graph = cap.graph
     steps = int(round(seconds / DT))
     every = max(1, int(round(log_every / DT)))
-    T, D, A = [], [], []
+    T, D, A, M = [], [], [], []
     t0 = time.time()
     done = SUB * (3 if graph is not None else 0)
     next_log = every
@@ -223,6 +226,8 @@ def run_screw(b: Batch, seconds: float, *, push=PUSH_N, on=None, log_every=0.1, 
             d = depth.numpy()
             nan_seen |= not np.all(np.isfinite(d))
             T.append(done * DT); D.append(d.copy()); A.append(ang.numpy() / (2 * math.pi))
+            if meter is not None:
+                M.append(meter.read_mm())
             if verbose and len(T) % max(1, int(round(1.0 / log_every))) == 0:
                 wall = time.time() - t0
                 print(f"t {done * DT:5.2f} depth_mm(w0..3) {np.round(1000 * d[:4], 2).tolist()} seated "
@@ -233,9 +238,11 @@ def run_screw(b: Batch, seconds: float, *, push=PUSH_N, on=None, log_every=0.1, 
         d = depth.numpy()
         nan_seen |= not np.all(np.isfinite(d))
         T.append(done * DT); D.append(d.copy()); A.append(ang.numpy() / (2 * math.pi))
+        if meter is not None:
+            M.append(meter.read_mm())
     wall = time.time() - t0
     return dict(t=np.array(T), depth=np.array(D), turns=np.array(A), wall_s=wall,
-                steps_per_s=steps * n / max(wall, 1e-9), nan=bool(nan_seen))
+                steps_per_s=steps * n / max(wall, 1e-9), nan=bool(nan_seen), **(dict(pen=np.array(M)) if M else {}))
 
 
 def at_seat(depth, p):
