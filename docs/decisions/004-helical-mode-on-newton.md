@@ -1,7 +1,7 @@
 # 004. The helical coupling can run on Newton; keep it as a second mode
 
 - Date: 2026-12-18
-- Status: proposed (W1, needs the user's OK with the PR)
+- Status: proposed (W1, needs the user's OK with the PR); the helical mode itself is in [006](006-helical-primitive-mode.md)
 - Evidence: `tests/newton/spike_helical_weld.py` (CPU, MJWarp kernels on the CPU device, newton 1.6.1, mujoco-warp 3.12.0)
 
 ## Question
