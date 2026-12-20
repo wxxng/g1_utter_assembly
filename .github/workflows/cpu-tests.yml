@@ -54,6 +54,8 @@ jobs:
             cmd: python tests/newton/test_helical_cpu.py --device cpu --log bench/results/ci_helical.json
           - name: newton-utter-stool
             cmd: python tests/newton/test_utter_stool_cpu.py --log bench/results/ci_utter_stool.json
+          - name: newton-couple
+            cmd: python tests/newton/test_couple_cpu.py --log bench/results/ci_couple.json
     name: ${{ matrix.test.name }}
     steps:
       - uses: actions/checkout@v4
