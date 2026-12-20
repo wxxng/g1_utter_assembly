@@ -159,20 +159,22 @@ def g2(a, backend=None):
 
 def g4(a, backend=None):
     """G4: deepest thread penetration after every physics step while a leg is screwed in, as G2 but with the push as a
-    parameter. A run that dropped contacts does not count (overflow_worlds)."""
+    parameter. A run that dropped contacts does not count (overflow_worlds, newton_buffers)."""
     from .penetration import PenetrationMeter, dropped_contacts, summary
     from .screw import build_batch, run_screw, seated
     n, be, hand = a.nworld, backend or a.backend, a.ctrl == "hand"
     b = build_batch([(w % 4, (w + 1) % 4) for w in range(n)], [0.7 * w for w in range(n)], device=a.device, backend=be)
     seconds = a.seconds or (10.0 if hand else 2.0)
-    r = run_screw(b, seconds, ctrl=a.ctrl, push=a.push, meter=PenetrationMeter(b.solver, n))
+    meter = PenetrationMeter(b.solver, n, b.pipeline, b.contacts)
+    r = run_screw(b, seconds, ctrl=a.ctrl, push=a.push, meter=meter)
     ok = np.isfinite(r["depth"]).all(0)
     s = summary(r["pen"], ok)
     if a.npz:
         np.savez_compressed(a.npz, t=r["t"], depth=r["depth"], turns=r["turns"], pen=r["pen"])
     return ({"G4": dict(max_penetration_mm=s["thread"]["max_mm"])},
             dict(nworld=n, ctrl=a.ctrl, push_N=a.push, seconds=seconds, penetration=s, nan_worlds=int((~ok).sum()),
-                 overflow_worlds=int(dropped_contacts(b.solver).sum()), seated_at_end=int(seated(r, b.params).sum()),
+                 overflow_worlds=int(dropped_contacts(b.solver).sum()), newton_buffers=meter.newton_buffers(),
+                 seated_at_end=int(seated(r, b.params).sum()),
                  max_depth_mm=float(1000 * r["depth"][:, ok].max()), wall_s=r["wall_s"]))
 
 

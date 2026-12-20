@@ -37,6 +37,9 @@ HAND = dict(spin=2.0 * math.pi, k_spin=0.05, tau_max=0.3, k_tilt=2.0, c_tilt=0.0
 SUB = 5                         # physics steps per controller update (and per CUDA graph launch) at dt 1 ms
 CTRL_PERIOD = 0.005             # controller update period [s]; at other dt, SUB = CTRL_PERIOD / dt
 SEAT_TOL = 0.0015
+# Newton's triangle pair buffer is shared by all worlds and defaults to 1e6. 1024 SDF worlds needed 1.16e6 (884add6);
+# the pairs over the limit were dropped, legs passed through the table and two worlds went NaN.
+TRI_PAIRS = 4096
 
 
 @wp.kernel
@@ -181,6 +184,7 @@ def build_batch(pairs, yaws, *, device=None, backend="mujoco", solver_kw=None, t
             from newton.geometry import HydroelasticSDF
             hydro_cfg = HydroelasticSDF.Config(mc_edge_clamp_min=0.0)
         pipeline = newton.CollisionPipeline(model, reduce_contacts=True, rigid_contact_max=cpw * n, broad_phase="sap",
+                                            max_triangle_pairs=max(1_000_000, TRI_PAIRS * n),
                                             sdf_hydroelastic_config=hydro_cfg)
         contacts = pipeline.contacts()
         kw.setdefault("nconmax", cpw)

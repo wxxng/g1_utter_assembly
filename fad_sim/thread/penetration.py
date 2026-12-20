@@ -32,25 +32,51 @@ def deepest_kernel(nacon: wp.array[int], dist: wp.array[float], worldid: wp.arra
         wp.atomic_min(out, w, 0, d)
 
 
+@wp.kernel
+def peak_kernel(tri: wp.array[int], con: wp.array[int], peak: wp.array[int]):
+    peak[0] = wp.max(peak[0], tri[0])
+    peak[1] = wp.max(peak[1], con[0])
+
+
 def geom_kinds(mj_model) -> np.ndarray:
-    """2 = ridge piece (thread bit only), 1 = other geom on the thread bit, 0 = the rest."""
+    """2 = ridge piece (thread bit only) or a whole SDF thread mesh, 1 = other geom on the thread bit, 0 = the rest."""
     ct = mj_model.geom_contype
-    return np.where(ct == THREAD_BIT, 2, np.where(ct & THREAD_BIT, 1, 0)).astype(np.int32)
+    kind = np.where(ct == THREAD_BIT, 2, np.where(ct & THREAD_BIT, 1, 0)).astype(np.int32)
+    for g in range(mj_model.ngeom):                    # sdf_mesh labels its meshes leg{j}_thread / sock{k}_thread
+        if "_thread" in (mj_model.geom(g).name or ""):
+            kind[g] = 2
+    return kind
 
 
 class PenetrationMeter:
     """accumulate() after each solver step (safe inside a captured graph), read_mm() to get and clear the maxima."""
 
-    def __init__(self, solver, nworld):
+    def __init__(self, solver, nworld, pipeline=None, contacts=None):
         self.d = solver.mjw_data
         self.device = self.d.contact.dist.device
         self.kind = wp.array(geom_kinds(solver.mj_model), dtype=int, device=self.device)
         self.out = wp.full((nworld, 3), 0.0, dtype=float, device=self.device)
+        # Newton's own collision buffers (SDF backends): highest use against the size
+        self.np = getattr(pipeline, "narrow_phase", None)
+        if self.np is not None and self.np.triangle_pairs_count is None:
+            self.np = None
+        self.contacts = contacts
+        self.peak = wp.zeros(2, dtype=int, device=self.device)
 
     def accumulate(self):
         c = self.d.contact
         wp.launch(deepest_kernel, dim=c.dist.shape[0], device=self.device,
                   inputs=[self.d.nacon, c.dist, c.worldid, c.geom, self.kind], outputs=[self.out])
+        if self.np is not None:
+            wp.launch(peak_kernel, dim=1, device=self.device,
+                      inputs=[self.np.triangle_pairs_count, self.contacts.rigid_contact_count], outputs=[self.peak])
+
+    def newton_buffers(self) -> dict | None:
+        """Peak use and size of the triangle pair and contact buffers; "dropped" if either ran over."""
+        if self.np is None:
+            return None
+        (tri, con), size = self.peak.numpy().tolist(), (self.np.triangle_pairs.shape[0], self.contacts.rigid_contact_max)
+        return dict(triangle_pairs=[tri, size[0]], contacts=[con, size[1]], dropped=tri > size[0] or con > size[1])
 
     def read_mm(self) -> np.ndarray:
         """[nworld, 3] deepest penetration since the last read, mm (0 = none), columns CLASSES."""
