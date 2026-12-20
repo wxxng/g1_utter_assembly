@@ -50,7 +50,8 @@ import warp as wp
 import newton
 from newton._src.solvers.mujoco.equality import _add_equality_constraint  # no public API in newton 1.6.1 (decision 004)
 
-from ..assets.utter import UtterHandles, add_utter, ensure_mujoco_attributes, load_params, mj_attrs, shape_cfg
+from ..assets.utter import (UtterHandles, add_utter, ensure_mujoco_attributes, load_params, mj_attrs, shape_cfg,
+                            socket_local_xforms)
 
 LIP_BIT = 16
 LIP_DEPTH = 0.001          # lip face below the socket mouth [m], follower frame at slide 0
@@ -94,11 +95,11 @@ def build_utter_helical(builder: newton.ModelBuilder | None = None, params: dict
     h = add_utter(builder, p, ground=ground, label_prefix=label_prefix, thread_bit=LIP_BIT if lip else 0,
                   followers=True, follower_slide_max=slide_max(p), **utter_kw)
     L = lambda s: label_prefix + s
-    legs = range(4) if legs is None else legs
-    sockets = range(4) if sockets is None else sockets
+    legs = range(len(h.legs)) if legs is None else legs
+    sockets = range(len(h.followers)) if sockets is None else sockets
     hel = dict(welds={}, thread={}, park={})
     cfg = shape_cfg(builder)
-    for k in range(4):            # every follower gets its park equality; welds only for the coupled pairs
+    for k in range(len(h.followers)):      # every follower gets its park equality; welds only for the coupled pairs
         sl, hi, js, jh = h.followers[k]
         if lip and k in sockets:      # disc face at LIP_DEPTH; collides only with the stubs (LIP_BIT), not with the bore or the top
             h.shapes[f"lip{k}"] = builder.add_shape_cylinder(
@@ -238,7 +239,6 @@ class HelicalCoupling:
         nl = max(len(js) for _, _, js in slots)
         bl = lambda b, w: w * nb_world + b
         top, sock, world, qidx, eqs, legs, welds, legid = [], [], [], [], [], [], [], []
-        from .screw import socket_local_xforms
         sl_tf = socket_local_xforms(p)
 
         def find(newton_eq):
@@ -262,7 +262,7 @@ class HelicalCoupling:
         self.slot_q, self.slot_eq = i32(qidx), i32(eqs)
         self.slot_legs, self.slot_weld, self.slot_leg_id = i32(legs), i32(welds), i32(legid)
         self.engaged = wp.full(self.n, -1, dtype=wp.int32, device=dev)
-        self.leg_busy = wp.zeros((nworld, 4), dtype=wp.int32, device=dev)
+        self.leg_busy = wp.zeros((nworld, len(h.legs)), dtype=wp.int32, device=dev)
         self.n_catch = wp.zeros(self.n, dtype=wp.int32, device=dev)
         self.catch_yaw = wp.zeros(self.n, dtype=float, device=dev)
         self.tip_local = wp.vec3(0.0, 0.0, p["leg_len"] + p["collar_t"] + p["stub_len"])

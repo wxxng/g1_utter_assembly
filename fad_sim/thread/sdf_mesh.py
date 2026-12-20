@@ -23,7 +23,8 @@ import warp as wp
 
 import newton
 
-from ..assets.utter import UtterHandles, add_utter, ensure_mujoco_attributes, load_params, mj_attrs, shape_cfg
+from ..assets.utter import (UtterHandles, add_utter, ensure_mujoco_attributes, load_params, mj_attrs, shape_cfg,
+                            socket_local_xforms)
 from .convex import THREAD_FRICTION, THREAD_SOLREF, helix_poses, profile
 
 SEG = math.radians(20.0)       # length of the lead wedge: one convex piece (add_convex_threads seg_deg)
@@ -175,11 +176,10 @@ def build_utter_sdf(builder: newton.ModelBuilder, *, hydroelastic=False, params=
             continue
         h.shapes[f"leg{j}_thread"] = builder.add_shape_mesh(leg, xform=wp.transform(wp.vec3(0.0, 0.0, z_stub), wp.quat_identity()),
                                                             mesh=male, cfg=cfg, label=f"leg{j}_thread", custom_attributes=attrs)
-    bx, by = p["boss_xy"]
-    for k, (sx, sy) in enumerate([(1, 1), (-1, 1), (-1, -1), (1, -1)]):
+    for k, X in enumerate(socket_local_xforms(p)):
         if sockets is not None and k not in sockets:
             continue
         h.shapes[f"sock{k}_thread"] = builder.add_shape_mesh(
-            h.top, xform=wp.transform(wp.vec3(sx * bx, sy * by, -p["boss_h"]), wp.quat_identity()), mesh=female, cfg=cfg,
+            h.top, xform=X, mesh=female, cfg=cfg,
             label=f"sock{k}_thread", custom_attributes=attrs)
     return h
