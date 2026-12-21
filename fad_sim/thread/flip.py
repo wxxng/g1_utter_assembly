@@ -102,8 +102,14 @@ def flip_kernel(t: float, body_q: wp.array[wp.transform], body_qd: wp.array[wp.s
             mocap_quat[w, 0] = wp.quat(q0[3], q0[0], q0[1], q0[2])
 
 
-def run_flip(nworld=16, device=None, verbose=True, max_steps=None, params=None):
-    """params: product parameters (default the UTTER table; fad_sim.assets.utter.load_params)."""
+@wp.kernel
+def load_kernel(top_body: wp.array[wp.int32], load: float, body_f: wp.array[wp.spatial_vector]):
+    body_f[top_body[wp.tid()]] = wp.spatial_vector(wp.vec3(0.0, 0.0, -load), wp.vec3(0.0))
+
+
+def run_flip(nworld=16, device=None, verbose=True, max_steps=None, params=None, load=0.0):
+    """params: product parameters (default the UTTER table; fad_sim.assets.utter.load_params).
+    load: weight [N] on the centre of the top during the last second of the standing phase."""
     tb = newton.ModelBuilder()
     ensure_mujoco_attributes(tb)
     tb, h, _ = build_utter_convex(tb, params=params, ground=False)
@@ -195,6 +201,9 @@ def run_flip(nworld=16, device=None, verbose=True, max_steps=None, params=None):
                           p["stub_len"], p["H"], grip0, phase],
                   outputs=[tau, unscrew, depth, mind, maxu, top_up, top_z, s0.body_f, solver.mjw_data.mocap_pos,
                            solver.mjw_data.mocap_quat])
+        if load:
+            down = load if phase == 3 and t >= T_STAND_END - 1.0 else 0.0
+            wp.launch(load_kernel, dim=nworld, device=dev, inputs=[tops_wp, down], outputs=[s0.body_f])
         solver.step(s0, s1, ctrl, None, DT)
         s0, s1 = s1, s0
         meter.accumulate()

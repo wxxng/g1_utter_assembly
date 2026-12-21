@@ -99,3 +99,14 @@ for each of the six products. The joining phases are simulated on the CPU with t
 as the CPU tests (push until click, hammer pulses, screwing at 1 rev/s; screwing is shown sped up). Carrying a part
 from the floor to its socket and turning the assembly over are scripted poses without physics: there is no robot or
 hand model in these videos.
+
+## GPU checks
+
+`python -m fad_sim.couple.gates --product mammut_stool --device cuda:0 --nworld 1024` checks a MAMMUT product in many
+worlds, each with its own parts, start pose and push; half of the worlds must not go together (push too weak, wrong yaw,
+screw turned backwards). `python -m fad_sim.thread.gates g2|g3 --product utter_stool [--load 343]` does the UTTER stool.
+Results: `bench/results/furniture_gpu_2026-12-21.json` (RTX 4090, one run each, no robot). Known limits:
+
+- A MAMMUT leg held at a wrong yaw and hammered with 3000 N blows diverges now and then (2 of 256 chair legs).
+- Friction creeps: a part pushed at 0.4-0.8 x its press force slides on by about 0.1-0.25 mm/s, so a long weak push seats it.
+- 4096 worlds of a MAMMUT table do not fit a 24 GB GPU with these settings (6144 constraint rows per world); 1024 do.

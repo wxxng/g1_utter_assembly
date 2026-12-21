@@ -22,6 +22,9 @@ tip, +z pointing into the socket when inserted. States of a socket:
              screw: thread equality slide = pitch / 2pi * hinge on, park off
              press: park off; the hinge stays parked at 0 (keyed parts do not turn in the socket) and the slide
                     resists with frictionloss press_force [N] (press_force2 past stage_depth, for a hammered joint)
+           While engaged the weld pose is drawn onto the socket axis (and onto the key, if keyed) by ALIGN per update,
+           as a chamfer would do. The catch window (1.5 mm, 3 deg) is wider than the bore clearance (0.5 mm), so a male
+           held at its catch error would jam against the bore.
   seat     the slide limit [0, depth] stops the male at the seat.
              press + click: at depth - CLICK_TOL the lock equality slide = depth switches on and stays on.
   release  screw: turned back out to the mouth -> free.  press without click: pulled back to the mouth -> free.
@@ -83,6 +86,7 @@ EQ_SOLREF = (0.002, 1.0)
 LIMIT_SOLREF = (0.002, 1.0)
 EQ_SOLIMP = (0.9999, 0.9999, 0.001, 0.5, 2.0)
 KIND = dict(screw=0, press=1)
+ALIGN = 0.03               # part of the catch error (offset, tilt, key yaw) taken out per update: 33 ms at 1 kHz
 NPAR = 11                  # slot_par columns, see Coupling.__init__
 
 vec11 = wp.types.vector(length=11, dtype=wp.float32)
@@ -195,7 +199,7 @@ def coupling_kernel(body_q: wp.array[wp.transform], body_qd: wp.array[wp.spatial
                     slot_par: wp.array2d[float],
                     slot_male: wp.array2d[wp.int32], slot_tip: wp.array2d[wp.transform], slot_weld: wp.array2d[wp.int32],
                     slot_tip_id: wp.array2d[wp.int32],
-                    gate: wp.vec4, gate2: wp.vec4,
+                    gate: wp.vec4, gate2: wp.vec4, body_mass: wp.array[float], press_inertia: float, align: float,
                     eq_active: wp.array2d[bool], eq_data: wp.array2d[vec11], frictionloss: wp.array2d[float],
                     fl_world: int,
                     engaged: wp.array[wp.int32], locked: wp.array[wp.int32], tip_busy: wp.array2d[wp.int32],
@@ -220,6 +224,27 @@ def coupling_kernel(body_q: wp.array[wp.transform], body_qd: wp.array[wp.spatial
     depth = slot_par[s, 0]
     e = engaged[s]
     if e >= 0:
+        # draw the weld pose toward the aligned one: tip on the hinge axis, no tilt, keyed parts at the key yaw
+        wa = slot_weld[s, e]
+        d = eq_data[w, wa]
+        q_tip = wp.quat(d[7], d[8], d[9], d[6]) * wp.transform_get_rotation(slot_tip[s, e])      # tip in the hinge frame
+        tw = wp.quat(0.0, 0.0, q_tip[2], q_tip[3])
+        if q_tip[2] * q_tip[2] + q_tip[3] * q_tip[3] > 1.0e-6:
+            tw = wp.normalize(tw)
+        if kind == 1 and slot_par[s, 2] >= 0.0:
+            ang = 2.0 * wp.atan2(tw[2], tw[3]) - slot_par[s, 4]
+            tw = wp.quat_from_axis_angle(wp.vec3(0.0, 0.0, 1.0),
+                                         slot_par[s, 4] + slot_par[s, 3] * wp.floor(ang / slot_par[s, 3] + 0.5))
+        goal = wp.transform(wp.vec3(0.0), tw) * wp.transform_inverse(slot_tip[s, e])
+        gp = wp.transform_get_translation(goal)
+        gq = wp.transform_get_rotation(goal)
+        q0 = wp.quat(d[7], d[8], d[9], d[6])
+        if wp.dot(q0, gq) < 0.0:
+            gq = -gq
+        # the error is at most a few degrees, so a normalised lerp is enough
+        nq = wp.normalize(q0 * (1.0 - align) + gq * align)
+        np_ = wp.vec3(d[3], d[4], d[5]) * (1.0 - align) + gp * align
+        eq_data[w, wa] = vec11(0.0, 0.0, 0.0, np_[0], np_[1], np_[2], nq[3], nq[0], nq[1], nq[2], 1.0)
         if kind == 1:
             dof = int(slot_par[s, 9])
             fw = w * fl_world
@@ -235,7 +260,8 @@ def coupling_kernel(body_q: wp.array[wp.transform], body_qd: wp.array[wp.spatial
                 return
             release = joint_q[qsl] < gate2[1] and joint_qd[dsl] < 0.0 and slot_par[s, 5] < 0.5
         else:
-            release = joint_q[qsl] < gate2[1] and joint_qd[dhi] < 0.5
+            # only while turning out: a screw that slows down right after the catch must stay caught
+            release = joint_q[qsl] < gate2[1] and joint_qd[dhi] < -0.1
         if release:
             eq_active[w, slot_weld[s, e]] = False
             if slot_eq[s, 0] >= 0:
@@ -304,7 +330,9 @@ def coupling_kernel(body_q: wp.array[wp.transform], body_qd: wp.array[wp.spatial
             joint_qd[dsl] = slot_par[s, 1] * spin
         else:
             joint_qd[dhi] = 0.0
-            joint_qd[dsl] = wp.max(v_rel, 0.0)
+            # the follower starts at rest: share the male's momentum, or a 10 g cap would throw the 70 g slide home
+            mm = body_mass[mb]
+            joint_qd[dsl] = wp.max(v_rel, 0.0) * mm / (mm + press_inertia)
         X_f = X_s * wp.transform(wp.vec3(0.0, 0.0, s0), wp.quat_from_axis_angle(wp.vec3(0.0, 0.0, 1.0), h0))
         rel = wp.transform_inverse(X_f) * body_q[mb]
         rp = wp.transform_get_translation(rel)
@@ -327,7 +355,9 @@ class Coupling:
     nb_world: bodies per world (template body count before replicate()). Slot order: world-major, sockets in
     meta.sockets order; self.index[(w, name)] is the slot of socket `name` in world w."""
 
-    def __init__(self, model: newton.Model, solver, meta: CouplingMeta, nb_world: int, nworld: int, catch: dict | None = None):
+    def __init__(self, model: newton.Model, solver, meta: CouplingMeta, nb_world: int, nworld: int, catch: dict | None = None,
+                 align: float = ALIGN):
+        self.align = align
         self.model, self.solver, self.meta = model, solver, meta
         c = dict(CATCH, **(catch or {}))
         self.catch = c
@@ -428,7 +458,8 @@ class Coupling:
         wp.launch(coupling_kernel, dim=self.n, device=self.model.device,
                   inputs=[state.body_q, state.body_qd, state.joint_q, state.joint_qd, self.slot_host, self.slot_sock,
                           self.slot_world, self.slot_kind, self.slot_q, self.slot_eq, self.slot_par, self.slot_male,
-                          self.slot_tip, self.slot_weld, self.slot_tip_id, self.gate, self.gate2, d.eq_active, m.eq_data,
+                          self.slot_tip, self.slot_weld, self.slot_tip_id, self.gate, self.gate2,
+                          self.model.body_mass, SLIDE_ARMATURE["press"] + 2 * FOLLOWER_MASS, self.align, d.eq_active, m.eq_data,
                           m.dof_frictionloss, self.fl_world, self.engaged, self.locked, self.tip_busy, self.n_catch,
                           self.armed])
 
