@@ -27,6 +27,7 @@ ap.add_argument("--mu", type=float, default=0.1)
 ap.add_argument("--secs", type=float, default=1.0)
 ap.add_argument("--tol", type=float, default=0.03)
 ap.add_argument("--seed", type=int, default=0)
+ap.add_argument("--banks", nargs="+", default=list(TWO_HAND_BANKS))
 ap.add_argument("--out")
 a = ap.parse_args()
 
@@ -43,7 +44,7 @@ arm_q = m.jnt_qposadr[sc.arm_joints[HOLD]]
 arm_act = np.array([np.flatnonzero(sc.act_joint == j)[0] for j in sc.arm_joints[HOLD]])
 rng = np.random.default_rng(a.seed)
 res = {}
-for bank in TWO_HAND_BANKS:
+for bank in a.banks:
     f = os.path.join(a.dir, f"{bank}.npz")
     if not os.path.exists(f):
         continue

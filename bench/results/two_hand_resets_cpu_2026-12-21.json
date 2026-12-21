@@ -283,6 +283,53 @@
      }
     }
    }
+  },
+  "phase_F": {
+   "force_4N": {
+    "two_hand_F": {
+     "hold": {
+      "passed": 0,
+      "n": 20,
+      "median_mm": 416.9
+     },
+     "no_hold": {
+      "passed": 0,
+      "n": 20,
+      "median_mm": 1321.2
+     }
+    }
+   },
+   "force_8N": {
+    "two_hand_F": {
+     "hold": {
+      "passed": 0,
+      "n": 20,
+      "median_mm": 2043.7
+     },
+     "no_hold": {
+      "passed": 0,
+      "n": 20,
+      "median_mm": 2811.7
+     }
+    }
+   },
+   "note": "F has no leg in the thread, so only the pressing palm holds the top"
+  }
+ },
+ "generation_F": {
+  "commit": "7d1e1cd",
+  "seed": 16,
+  "kept": 20,
+  "tries": 834,
+  "seconds": 42.5,
+  "reasons": {
+   "ik_hold": 369,
+   "ik_turn": 270,
+   "no_hold_point": 112,
+   "ok": 20,
+   "collision_at_grasp": 27,
+   "no_support_contact": 32,
+   "drift_leg": 4
   }
  }
 }

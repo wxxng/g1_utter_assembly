@@ -117,3 +117,9 @@ weak, and the turning hand already anchors the top through the leg.
 
 Gaps: right hand always turns (mirror for the other role); no pre-insertion state (leg held above the socket);
 the holding hand only presses (no rim grip); arm links do not collide, so an elbow may pass through the table.
+
+Phase F (leg held 3-30 mm above the mouth, lateral <= 5 mm, tilt <= 8 deg; commit 7d1e1cd, seed 16): 20 kept of
+834 tries. Push test: 0 / 20 pass at 4 N and at 8 N, with or without the holding hand (median top travel 417 mm
+with the palm vs 1,321 mm without, at 4 N). Without a leg in the thread only the palm holds the top, and a palm that
+presses with a few newtons on a mu = 0.1 table cannot resist 4 N (it would need ~30 N of press). A holding hand that
+grips the rim, or one chosen by a push test as on the Mac prototype, is the next step.
