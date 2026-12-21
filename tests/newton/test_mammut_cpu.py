@@ -55,7 +55,7 @@ def world(nworld, top_xform=None):
     model = main.finalize(device="cpu")
     st = [model.state(), model.state()]
     newton.eval_fk(model, model.joint_q, model.joint_qd, st[0])
-    solver = make_solver(model, nconmax=1024, njmax=3072)
+    solver = make_solver(model, nconmax=1024, njmax=6144)
     cp = Coupling(model, solver, h.coupling, nbw, nworld)
     return dict(model=model, solver=solver, s=st, ctrl=model.control(), cp=cp, h=h, nbw=nbw, t=0.0, drive=None, extra=None)
 

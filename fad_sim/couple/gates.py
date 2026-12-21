@@ -7,7 +7,7 @@ The single-world versions, which CI runs on the CPU, are in tests/newton/test_ma
 (seeded) which part goes into which socket, the start yaw, tilt (up to 2 deg), side offset (up to 1 mm), gap (2-5 mm)
 and push (1.2-2 x the press force). Half of the worlds are nominal; the others must NOT go together:
 
-  weak   push 0.3-0.8 x the press force: no click, slide < 3 mm
+  weak   push 0.3-0.8 x the press force: no click, slide < 5 mm of 10-35 mm
   yaw    keyed joints, start yaw at least 5 deg outside the key window: never caught
   back   screws, turned the wrong way: never caught, or backed out again
 
@@ -43,6 +43,8 @@ HAMMER = (3000.0, 0.003, 15)     # force [N], length [s], period in chunks (0.15
 SCREW_HAND = dict(c_tilt=0.005, k_spin=0.01, tau_max=0.1)       # a light part, as in test_mammut_cpu.py
 # a 10 g cap (inertia 1-3e-6 kg m^2): the default hand damps it so hard that a tilted cap goes unstable at dt 1 ms
 CAP_HAND = dict(k_tilt=0.1, c_tilt=5e-4, k_spin=5e-4, tau_max=0.1)
+NJMAX = 6144                     # a loaded chair with all four leg shoulders on the seat needs about 4100 rows
+WEAK_MM = 5.0                    # slide of a part pushed too weakly: up to 3 mm at the catch, plus the way it coasts
 NCCDMAX = 256                    # convex-pair scratch per world (MJWarp allocates it at every collision pass)
 Z = wp.vec3(0.0, 0.0, 1.0)
 
@@ -64,6 +66,12 @@ def rel_pos(a, b):
 
 
 @wp.kernel
+def peak_kernel(n: wp.array[int], peak: wp.array[int]):
+    i = wp.tid()
+    peak[i] = wp.max(peak[i], n[i])
+
+
+@wp.kernel
 def add_force_kernel(body: wp.array[wp.int32], f: wp.array[wp.spatial_vector], body_f: wp.array[wp.spatial_vector]):
     i = wp.tid()
     wp.atomic_add(body_f, body[i], f[i])
@@ -72,7 +80,7 @@ def add_force_kernel(body: wp.array[wp.int32], f: wp.array[wp.spatial_vector], b
 class Bench:
     """n worlds of one product with the coupling logic, an optional hand (Drive) and optional outside forces."""
 
-    def __init__(self, p, n, device, upright, seats=None, nconmax=1024, njmax=3072):
+    def __init__(self, p, n, device, upright, seats=None, nconmax=1024, njmax=NJMAX):
         self.p, self.n = p, n
         tb = newton.ModelBuilder()
         ensure_mujoco_attributes(tb)
@@ -94,6 +102,7 @@ class Bench:
         d.naccdmax = min(d.naconmax, NCCDMAX * n)
         self.cp = Coupling(m, self.solver, h.coupling, self.nbw, n)
         self.drive, self.force, self.graphs = None, None, {}
+        self.rows = wp.zeros(n, dtype=int, device=m.device)            # most constraint rows so far, per world
         self.nq = m.joint_coord_count // n
         ch, qs = m.joint_child.numpy(), m.joint_q_start.numpy()
         self.q0 = {int(ch[j]): int(qs[j]) for j in range(m.joint_count // n)}     # template body -> joint_q offset
@@ -127,6 +136,7 @@ class Bench:
         self.graphs = {}
 
     def _chunk(self, blow):
+        d = self.solver.mjw_data
         if self.drive is not None:
             self.drive._i = 0
             self.drive.pulse = wp.vec3(1.0, HAMMER[0], HAMMER[1]) if blow else wp.vec3(0.0, 0.0, 0.0)
@@ -139,6 +149,7 @@ class Bench:
             if self.force is not None:
                 wp.launch(add_force_kernel, dim=len(self.force[0]), device=self.model.device, inputs=[*self.force, s0.body_f])
             self.solver.step(s0, s1, self.ctrl, None, DT)
+            wp.launch(peak_kernel, dim=self.n, device=self.model.device, inputs=[d.nefc, self.rows])
             self.s = [s1, s0]
 
     def run(self, seconds, hammer=False):
@@ -166,7 +177,8 @@ class Bench:
         return st["engaged"][idx], st["locked"][idx], 1000.0 * self.cp.slide(self.s[0])[idx]
 
     def base(self):
-        return dict(nan_worlds=int((~self.finite()).sum()), overflow_worlds=int(dropped_contacts(self.solver).sum()))
+        return dict(nan_worlds=int((~self.finite()).sum()), overflow_worlds=int(dropped_contacts(self.solver).sum()),
+                    rows_peak=int(self.rows.numpy().max()))
 
 
 class Draw:
@@ -235,7 +247,7 @@ def check_legs(p, n, dev, rng):
     b.run(1.5)
     en, lk, sl = b.slots(names)
     info = dict(leg=j, socket=k, yaw_deg=np.degrees(d.yaw), tilt_deg=np.degrees(d.tilt), push_n=c * p["press_force"], slide_mm=sl, engaged=en)
-    weak, yaw = (lk == 0) & (sl < 3.0), (lk == 0) & (en < 0)
+    weak, yaw = (lk == 0) & (sl < WEAK_MM), (lk == 0) & (en < 0)
     M = mode[:, None]
     if p.get("press_force2") is None:
         return dict(legs=report(b, mode, np.where(M == "nominal", (lk == 1) & (en == j[:, None]), np.where(M == "weak", weak, yaw)), info, t0))
@@ -271,7 +283,7 @@ def check_caps(p, n, dev, rng):
     b.drive.set(push=np.repeat(F, nl))
     b.run(1.0)
     en, lk, sl = b.slots([h.cap_sockets] * n)
-    ok = np.where(mode[:, None] == "nominal", (lk == 1) & (en == perm), (lk == 0) & (sl < 3.0))
+    ok = np.where(mode[:, None] == "nominal", (lk == 1) & (en == perm), (lk == 0) & (sl < WEAK_MM))
     return dict(caps=report(b, mode, ok, dict(push_n=F, tilt_deg=np.degrees(np.stack([d.tilt for d in ds], 1)), slide_mm=sl, engaged=en), t0))
 
 
@@ -291,7 +303,7 @@ def check_backrest(p, n, dev, rng):
     b.run(1.5)
     en, lk, sl = b.slots([["back"]] * n)
     M = mode[:, None]
-    ok = np.where(M == "nominal", lk == 1, np.where(M == "weak", (lk == 0) & (sl < 3.0), (lk == 0) & (en < 0)))
+    ok = np.where(M == "nominal", lk == 1, np.where(M == "weak", (lk == 0) & (sl < WEAK_MM), (lk == 0) & (en < 0)))
     return dict(backrest=report(b, mode, ok, dict(yaw_deg=yaw, tilt_deg=np.degrees(d.tilt), push_n=F, slide_mm=sl, engaged=en), t0))
 
 
@@ -405,7 +417,7 @@ def check_speed(p, n, dev, rng):
     mem = wp.get_mempool_used_mem_high(d) / 2**30 if d.is_cuda and wp.is_mempool_enabled(d) else None
     r = dict(nworld=n, steps_per_s=round(n * 1.0 / DT / dt), warp_peak_gb=mem and round(mem, 2),
              contacts_per_world=round(float(b.solver.mjw_data.nacon.numpy()[0]) / n, 1),
-             rows_per_world_max=int(b.solver.mjw_data.nefc.numpy().max()), bodies=b.nbw, shapes=b.model.shape_count // n, **b.base())
+             bodies=b.nbw, shapes=b.model.shape_count // n, **b.base())
     return dict(speed=dict(r, ok=r["nan_worlds"] == 0 and r["overflow_worlds"] == 0))
 
 
