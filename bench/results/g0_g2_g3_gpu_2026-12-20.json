@@ -1,0 +1,90 @@
+{
+ "date": "2026-12-20",
+ "device": "NVIDIA GeForce RTX 4090",
+ "note": "One run each. Runs marked shared ran next to others on the GPU, so their speed is left out.",
+ "g0": {
+  "commit": "bc0493e",
+  "run": "w1_g023-20261220/3356397",
+  "steps_without_error": 1000,
+  "nworld": 1024,
+  "passed": true
+ },
+ "before_fix": {
+  "commit": "bc0493e",
+  "run": "w1_g023-20261220",
+  "g2_torque_drive_newton": {
+   "run": "diag_3356397/g2.npz",
+   "worlds": 1024,
+   "by_s": 2,
+   "seated_two_sided": 976,
+   "seated_old_check": 981,
+   "outside_socket_at_end": 6
+  },
+  "g2_torque_drive_reference": {
+   "run": "diag_3356397/ref.npz",
+   "solref": 0.0015,
+   "worlds": 1024,
+   "by_s": 2,
+   "seated_two_sided": 965,
+   "seated_old_check": 970,
+   "outside_socket_at_end": 7
+  },
+  "g2_torque_drive_reference_soft": {
+   "run": "diagc_3356397/ref_soft.npz",
+   "solref": 0.004,
+   "worlds": 1024,
+   "by_s": 2,
+   "seated_two_sided": 996,
+   "seated_old_check": 1006,
+   "outside_socket_at_end": 10
+  },
+  "g3_nconmax_1024": {
+   "run": "3356397/g3.json",
+   "nworld": 16,
+   "finite": false,
+   "worlds_diverged": 7,
+   "passed": false
+  }
+ },
+ "after_fix": {
+  "run": "w1_gatefix-20261220",
+  "g2_hand_drive": {
+   "run": "3356397/g2.json (shared)",
+   "commit": "8e912d9",
+   "nworld": 1024,
+   "by_time_s": 8.0,
+   "seated_by_time": 1023,
+   "seated_at_end": 1023,
+   "nan": false,
+   "passed": true
+  },
+  "g3": [
+   {
+    "run": "g3_3356397/g3_w16.json (shared)",
+    "commit": "bed667a",
+    "nworld": 16,
+    "legs": 64,
+    "passed": true,
+    "max_depth_loss_mm": 0.8149566650390625,
+    "max_unscrew_deg": 0.9372590780258179,
+    "stand_ok_fraction": 1.0,
+    "seated_after_screw_fraction": 1.0,
+    "finite": true,
+    "overflow_worlds": 0
+   },
+   {
+    "run": "g3_3356397/g3_w64.json (shared)",
+    "commit": "bed667a",
+    "nworld": 64,
+    "legs": 256,
+    "passed": true,
+    "max_depth_loss_mm": 0.8176651000976562,
+    "max_unscrew_deg": 1.236427664756775,
+    "stand_ok_fraction": 1.0,
+    "seated_after_screw_fraction": 1.0,
+    "finite": true,
+    "overflow_worlds": 0
+   }
+  ]
+ }
+}
