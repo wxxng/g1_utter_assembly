@@ -1,6 +1,10 @@
 """Damped least-squares IK for the fixed-pelvis G1: place hand base bodies (C_MC) at target poses.
 
 Joints used: waist (3) and the arms (7 each). Joint limits are enforced by clamping after each step.
+
+Posture: the waist costs WAIST_COST times more than an arm joint (weighted DLS), and the null space of the hand
+task pulls toward a nominal posture (home by default), so among the many solutions of a 6D target for a 10-DoF
+chain the one closest to standing naturally is taken. `natural()` rejects solutions that still look wrong.
 """
 from __future__ import annotations
 
@@ -20,8 +24,30 @@ def _rot_err(R, Rt):
     return v
 
 
-def solve(sc: Scene, qpos, targets, iters=80, damping=1e-3, tol_pos=0.004, tol_rot=0.05, rng=None, restarts=3,
-          use_waist=True, rot_weight=0.3):
+WAIST_COST = 4.0
+POSTURE_GAIN = 0.15
+# natural-posture box (rad): waist, and margins to the joint limits
+WAIST_MAX = {"waist_yaw_joint": 0.6, "waist_roll_joint": 0.25, "waist_pitch_joint": 0.45}
+LIMIT_MARGIN = 0.08          # fraction of the range kept clear of each arm joint limit
+
+
+def natural(sc: Scene, q, sides=("left", "right")):
+    """True if waist stays in WAIST_MAX and no arm joint sits near a limit (contorted IK solutions do)."""
+    m = sc.m
+    for j in sc.waist_joints:
+        if abs(q[m.jnt_qposadr[j]]) > WAIST_MAX[m.joint(j).name]:
+            return False
+    for s in sides:
+        for j in sc.arm_joints[s]:
+            lo, hi = m.jnt_range[j]
+            v = q[m.jnt_qposadr[j]]
+            if v < lo + LIMIT_MARGIN * (hi - lo) or v > hi - LIMIT_MARGIN * (hi - lo):
+                return False
+    return True
+
+
+def solve(sc: Scene, qpos, targets, iters=100, damping=1e-3, tol_pos=0.004, tol_rot=0.05, rng=None, restarts=3,
+          use_waist=True, rot_weight=0.3, q_nom=None):
     """targets: {side: (pos, quat)} for the hand base bodies. Returns (qpos, ok, pos_err, rot_err).
 
     qpos is the seed; only waist and arm joints of the listed sides change.
@@ -34,12 +60,14 @@ def solve(sc: Scene, qpos, targets, iters=80, damping=1e-3, tol_pos=0.004, tol_r
     qadr = m.jnt_qposadr[joints]
     dadr = m.jnt_dofadr[joints]
     lo, hi = m.jnt_range[joints, 0], m.jnt_range[joints, 1]
+    w = np.array([1.0 / np.sqrt(WAIST_COST) if j in sc.waist_joints else 1.0 for j in joints])   # column scale
+    qn = (sc.q_home if q_nom is None else q_nom)[qadr]
     best = None
     rng = rng or np.random.default_rng()
     for r in range(restarts):
         q = qpos.copy()
         if r > 0:
-            q[qadr] = np.clip(q[qadr] + rng.normal(0, 0.4, len(qadr)), lo, hi)
+            q[qadr] = np.clip(qn + rng.normal(0, 0.25, len(qadr)), lo, hi)
         for it in range(iters):
             d.qpos[:] = q
             mujoco.mj_kinematics(m, d)
@@ -58,9 +86,12 @@ def solve(sc: Scene, qpos, targets, iters=80, damping=1e-3, tol_pos=0.004, tol_r
                 e += [ep, rot_weight * er]
             if perr < tol_pos * 0.25 and rerr < tol_rot * 0.25:
                 break
-            J = np.vstack(J)
+            J = np.vstack(J) * w
             e = np.concatenate(e)
-            dq = J.T @ np.linalg.solve(J @ J.T + damping * np.eye(len(e)), e)
+            Jp = J.T @ np.linalg.inv(J @ J.T + damping * np.eye(len(e)))
+            dz = Jp @ e
+            dz += (np.eye(len(w)) - Jp @ J) @ (POSTURE_GAIN * (qn - q[qadr]) / w)   # null-space pull to q_nom
+            dq = w * dz
             n = np.linalg.norm(dq)
             if n > 0.3:
                 dq *= 0.3 / n

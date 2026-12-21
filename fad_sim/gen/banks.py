@@ -184,7 +184,8 @@ class Generator:
 
     def solve_ik(self, q, targets):
         q2, ok, pe, re = ik.solve(self.sc, q, targets, rng=self.rng)
-        return q2, ok
+        # reject contorted solutions (waist far over, arm joints on their limits) even if the hand target is met
+        return q2, ok and ik.natural(self.sc, q2, tuple(targets))
 
     # ---- validation -------------------------------------------------------------------------------
     def collision_ok(self, q):
@@ -267,11 +268,27 @@ class Generator:
     def _side(self, p_right=0.75):
         return "right" if (self.rng.random() < p_right or "left" not in self.grasps) else "left"
 
+    # hand base frame (C_MC): +z along the fingers, +x palm normal. Nominal reach pose: fingers forward, palm down.
+    R_REACH = np.array([[0.0, 0.0, 1.0], [0.0, 1.0, 0.0], [-1.0, 0.0, 0.0]])
+
+    def reach_target(self, side):
+        """A hand pose in front of the robot: position in a workspace box over the table, orientation the
+        nominal reach pose turned by up to ~50 deg about a random axis (OmniReset samples end-effector poses
+        and solves IK; it does not sample joints)."""
+        r = self.rng
+        y = (-0.45, 0.05) if side == "right" else (-0.05, 0.45)
+        pos = np.array([r.uniform(0.15, 0.50), r.uniform(*y), r.uniform(TABLE_H + 0.10, TABLE_H + 0.45)])
+        ang = np.deg2rad(50.0) * r.random() ** 0.5
+        quat = quat_mul(axis_angle_quat(r.normal(size=3), ang), quat_from_mat(self.R_REACH))
+        return pos, quat
+
     def s_reaching(self):
         sc, q = self.sc, self.sc.q_home.copy()
         if not self.layout(q, LEGS):
             return None, "layout"
-        self.random_arms(q)
+        q, ok = self.solve_ik(q, {s: self.reach_target(s) for s in ("left", "right")})
+        if not ok:
+            return None, "ik"
         for s in ("left", "right"):
             self.random_fingers(q, s)
         ctrl = sc.hold_ctrl(q)
