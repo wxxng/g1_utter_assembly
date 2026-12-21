@@ -1,5 +1,7 @@
 # G1 UTTER Assembly
 
+> **This is a fork.** It adds a Newton port, five more pieces of furniture and GPU checks in `fad_sim/`: see [docs/status.md](docs/status.md). The text below describes the original `g1_utter/` code.
+
 A MuJoCo model of the IKEA UTTER children's table whose four legs **screw into the tabletop**, plus a helical (screw) coupling that makes the thread catch, advance and seat in simulation. It is the starting point for humanoid furniture assembly in simulation (a Unitree G1 with a dexterous hand), in the setting of the IROS 2026 Humanoid IKEA Assembly Challenge.
 
 ![convex threads film](media/convex_threads.gif)
