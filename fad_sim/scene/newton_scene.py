@@ -228,6 +228,9 @@ def build_scene(robot_mjcf: str, worlds: int, utter: str = "auto", spacing=(3.0,
     b.replicate(wb, worlds, spacing=spacing)
     # replicate() renumbers mask domains per source builder; put every colliding shape back into one
     unify_mask_domain(b, mask_domain())
+    # The scene uses MuJoCo contacts, so Newton's own candidate pair list is never read. Building it took between
+    # seconds and 14 minutes at 1024 worlds on a node short of memory (23f0d38). newton 1.6.1 has no switch for it.
+    b._find_shape_contact_pairs = lambda model, **kw: None
     return b.finalize(), info
 
 
