@@ -91,3 +91,11 @@ hulls). Package weights include packaging, so part masses are set somewhat lower
 |---|---|---|
 | legs | 5 at radius 32 cm, otherwise as the table | PDF drawing |
 | masses | top 3.85 kg, legs 0.27 kg | packages |
+
+## Assembly videos
+
+`MUJOCO_GL=osmesa python scripts/render_assembly.py --product <name>` writes `media/furniture/assembly/<name>_assembly.mp4`
+for each of the six products. The joining phases are simulated on the CPU with the same couplings and scripted hand
+as the CPU tests (push until click, hammer pulses, screwing at 1 rev/s; screwing is shown sped up). Carrying a part
+from the floor to its socket and turning the assembly over are scripted poses without physics: there is no robot or
+hand model in these videos.
