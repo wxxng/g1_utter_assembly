@@ -21,6 +21,8 @@ single-arm banks in banks.py have only one hand, so this module adds:
                           C  end of wrist range  s in [0.85, 1.00], fingers closed (next: release)
                           D  released, unwinding s anywhere, hand open and backed 1-4 cm off the grasp
                           E  nearly seated       depth within 3 mm of seated, s anywhere, fingers closed
+                          F  before insertion    leg held with its tip 3-30 mm above the mouth, lateral <= 5 mm,
+                                                 tilt <= 8 deg, any yaw (no stroke measured)
                         A-D sample the tip depth U(0, seated - 3 mm).
 
 Validation is the same as the other banks (collision check, 200-step settle) plus: the top must not drift, and the
@@ -39,7 +41,7 @@ from . import ik
 from .banks import LEGS, PALM, Q_FLIP, SEATED, TABLE_X_NEAR, Generator
 from .scene import P, PITCH, TABLE_H, axis_angle_quat, mat_from_quat, quat_from_mat, quat_mul
 
-PHASES = ("A", "B", "C", "D", "E")
+PHASES = ("A", "B", "C", "D", "E", "F")
 PHASE_S = {"A": (0.0, 0.15), "B": (0.30, 0.70), "C": (0.85, 1.0), "D": (0.0, 1.0), "E": (0.0, 1.0)}
 STEP = math.radians(5.0)
 MAX_SWEEP = math.radians(270.0)
@@ -48,6 +50,7 @@ HOLD_TRIES, GRASP_TRIES, RELEASE_TRIES = 6, 8, 8
 HOLD_TOL = 0.004              # IK position tolerance for the holding palm [m]; the press targets close the gap
 PRESS_DEPTH = 0.008          # holding-arm targets: palm this far below the surface (> HOLD_TOL)
 NEAR_SEAT = 0.003
+F_HEIGHT, F_LATERAL, F_TILT_DEG = (0.003, 0.03), 0.005, 8.0   # phase F: tip above the mouth [m], offsets
 TURN, HOLD = "right", "left"
 HOLD_X_MAX = 0.54            # holding-palm point x in the pelvis frame [m]: farther fails IK at table height
 # stance (world, the work table's near edge is at x = 0.22; feet reach ~0.12 m ahead of the pelvis)
@@ -183,9 +186,17 @@ class TwoHandGenerator(Generator):
         stance.update(sock)
         if not self.layout(q, LEGS[1:], top=(tp, tq)):
             return None, "layout"
-        depth = r.uniform(SEATED - NEAR_SEAT, SEATED) if phase == "E" else r.uniform(0.0, SEATED - NEAR_SEAT)
-        yaw = sc.thread_yaw(depth) + math.radians(r.uniform(-3, 3))
-        lp, lq = sc.leg_in_socket(tp, tq, k, depth, yaw)
+        lat, tilt = (0.0, 0.0), (0.0, 0.0)
+        if phase == "F":            # held above the mouth: not engaged, any yaw, small misalignment
+            depth = -r.uniform(*F_HEIGHT)
+            yaw = r.uniform(0, 2 * math.pi)
+            a, b = r.uniform(0, 2 * math.pi, 2)
+            lat = tuple(r.uniform(0, F_LATERAL) * np.array([math.cos(a), math.sin(a)]))
+            tilt = tuple(math.radians(r.uniform(0, F_TILT_DEG)) * np.array([math.cos(b), math.sin(b)]))
+        else:
+            depth = r.uniform(SEATED - NEAR_SEAT, SEATED) if phase == "E" else r.uniform(0.0, SEATED - NEAR_SEAT)
+            yaw = sc.thread_yaw(depth) + math.radians(r.uniform(-3, 3))
+        lp, lq = sc.leg_in_socket(tp, tq, k, depth, yaw, lat, tilt)
         sc.set_free(q, leg, lp, lq)
         if self._object_overlap(q, leg) < -0.0015:
             return None, "leg_overlap"
@@ -226,6 +237,10 @@ class TwoHandGenerator(Generator):
             return None, why
         if gi is None:
             return None, why
+        if phase == "F":
+            return self._finish(q, phase, k, gi, hold, hinfo, stance, depth, yaw, lp, lq,
+                                dict(lateral_mm=round(1000 * float(np.hypot(*lat)), 2),
+                                     tilt_deg=round(math.degrees(float(np.hypot(*tilt))), 2)))
         # stroke and the position in it
         cfg = self.sweep(q, lp, lq, gi, depth)
         phis = np.array(sorted(cfg))
@@ -262,6 +277,14 @@ class TwoHandGenerator(Generator):
                     break
             else:
                 return None, "release_blocked"
+        stroke_info = dict(stroke_deg=round(math.degrees(stroke), 1), stroke_back_deg=round(math.degrees(back + phi), 1),
+                           stroke_fwd_deg=round(math.degrees(fwd - phi), 1), stroke_s=round(s, 3))
+        return self._finish(q, phase, k, gi, hold, hinfo, stance, depth2, yaw + phi, lp2, lq2, stroke_info, hand_ctrl)
+
+    def _finish(self, q, phase, k, gi, hold, hinfo, stance, depth, yaw, lp, lq, info, hand_ctrl=None):
+        """Actuator targets (holding arm pressing), roles and meta for a sampled two-hand state."""
+        sc, r, leg = self.sc, self.rng, LEGS[0]
+        hand_ctrl = self.grasps[TURN]["q_squeeze"][gi] if hand_ctrl is None else hand_ctrl
         ctrl = sc.hold_ctrl(q, {TURN: hand_ctrl, HOLD: q[sc.hand_qadr[HOLD]].copy()})
         # press: the holding arm's targets come from the palm PRESS_DEPTH below the contact point, so the PD drive
         # pushes the palm onto the top (a target at the surface only holds the arm against gravity)
@@ -274,12 +297,8 @@ class TwoHandGenerator(Generator):
         roles[leg] = ("socket", k, "free") if phase == "D" else ("held", TURN)
         roles["hold"] = ("touch", HOLD, "top")
         meta = dict(leg=0, socket=k, phase=phase, turn_side=TURN, hold_side=HOLD, grasp=int(gi),
-                    depth=float(depth2), yaw=float((yaw + phi) % (2 * math.pi)),
-                    stroke_deg=round(math.degrees(stroke), 1), stroke_back_deg=round(math.degrees(back + phi), 1),
-                    stroke_fwd_deg=round(math.degrees(fwd - phi), 1), stroke_s=round(s, 3),
-                    hold=hinfo, stance=stance)
+                    depth=float(depth), yaw=float(yaw % (2 * math.pi)), hold=hinfo, stance=stance, **info)
         return (q, ctrl, roles, meta), ""
-
 
 for _ph in PHASES:
     setattr(TwoHandGenerator, f"s_two_hand_{_ph}", (lambda ph: lambda self: self.s_two_hand(ph))(_ph))

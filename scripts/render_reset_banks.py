@@ -60,7 +60,9 @@ for bank in BANKS + TWO_HAND_BANKS:
         txt = bank
         if "depth" in meta:
             txt += f"  d={1000 * meta['depth']:.1f}mm {meta.get('mode', '')}"
-        if "phase" in meta:
+        if "phase" in meta and meta.get("stroke_deg") is None:
+            txt = f"{bank}  d={1000 * meta['depth']:.1f}mm  lat {meta['lateral_mm']:.1f}mm tilt {meta['tilt_deg']:.1f} deg"
+        elif "phase" in meta:
             txt = f"{bank}  d={1000 * meta['depth']:.1f}mm  stroke {meta['stroke_deg']:.0f} deg s={meta['stroke_s']:.2f}"
         if "n_seated" in meta:
             txt += f"  seated={meta['n_seated']} {meta['kind']}"

@@ -14,8 +14,8 @@ Banks (OmniReset names in brackets; see papers/omnireset-notes.md and plan secti
   support_hand      (new) a near_goal state for the right hand + the left palm pressing down on the top's rim
   assembly_progress (new) 0-3 other legs seated, the rest lying on the table, top yaw random, and the next leg in
                     one of near_object / grasped / near_goal / regrasp
-  two_hand_A..E     (new) one hand holds the top, the other turns a leg on the helix; phase A-E = position in the
-                    turning hand's stroke (fad_sim/gen/two_hand.py)
+  two_hand_A..F     (new) one hand holds the top, the other turns a leg on the helix; phase A-E = position in the
+                    turning hand's stroke, F = leg held above the socket (fad_sim/gen/two_hand.py)
 
 Every candidate goes through the same validation:
   1. IK (fad_sim.gen.ik) for the hand targets; reject if the hand base misses by > 4 mm / 0.05 rad.
@@ -46,7 +46,7 @@ from .scene import (DT, P, PITCH, ROOT, SEAT_DEPTH, TABLE_H, Scene, axis_angle_q
                     quat_mul, random_quat)
 
 BANKS = ("reaching", "near_object", "grasped", "near_goal", "regrasp", "support_hand", "assembly_progress")
-TWO_HAND_BANKS = tuple(f"two_hand_{p}" for p in "ABCDE")   # fad_sim/gen/two_hand.py
+TWO_HAND_BANKS = tuple(f"two_hand_{p}" for p in "ABCDEF")   # fad_sim/gen/two_hand.py
 GRASP_DIR = os.environ.get("FAD_GRASP_DIR", os.path.join(ROOT, "runs", "reset"))
 Q_FLIP = np.array([0.0, 1.0, 0.0, 0.0])          # 180 deg about x: top upside down
 LEGS = ("leg0", "leg1", "leg2", "leg3")
