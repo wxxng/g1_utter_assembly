@@ -23,8 +23,9 @@ from fad_sim.assets.utter import (add_utter, ensure_mujoco_attributes, load_prod
 from fad_sim.couple.joint import Coupling, seat_parts                       # noqa: E402
 from fad_sim.thread.convex import make_solver                               # noqa: E402
 
-COLORS = {"utter_table": (0.93, 0.93, 0.9), "utter_stool": (0.93, 0.93, 0.9), "mammut_stool": (0.85, 0.15, 0.15),
-          "mammut_chair": (0.95, 0.95, 0.95), "mammut_table": (0.95, 0.95, 0.95), "mammut_table_round": (0.55, 0.75, 0.9)}
+# colours sampled from the IKEA product photos (2026-12-21): white, light green, lilac, white, light blue
+COLORS = {"utter_table": (0.93, 0.93, 0.90), "utter_stool": (0.92, 0.92, 0.90), "mammut_stool": (0.60, 0.87, 0.66),
+          "mammut_chair": (0.79, 0.76, 0.98), "mammut_table": (0.94, 0.94, 0.92), "mammut_table_round": (0.63, 0.86, 0.92)}
 TITLES = {"utter_table": "UTTER table", "utter_stool": "UTTER stool", "mammut_stool": "MAMMUT stool",
           "mammut_chair": "MAMMUT chair", "mammut_table": "MAMMUT table", "mammut_table_round": "MAMMUT round table"}
 
@@ -78,8 +79,8 @@ def render(product, assembled, W=640, H=480):
             m.geom_rgba[g] = (0.35, 0.35, 0.35, 1)
         else:
             m.geom_rgba[g] = (*col, 1)
-    m.vis.headlight.ambient[:] = 0.45
-    m.vis.headlight.diffuse[:] = 0.6
+    m.vis.headlight.ambient[:] = 0.7
+    m.vis.headlight.diffuse[:] = 0.4
     m.vis.quality.shadowsize = 0
     r = mujoco.Renderer(m, H, W)
     opt = mujoco.MjvOption()
