@@ -39,6 +39,9 @@ from . import g1_sharpa as gs
 # Contact space per world. Four seated legs need up to 2069 broadphase pairs (G3, bench/results/g0_g2_g3_gpu_2026-12-20.json);
 # MJWarp drops contacts over the limit with only a warning.
 NCONMAX, NJMAX = 3072, 6144
+# Convex-convex pairs per world, on average over the worlds. MJWarp allocates several kB of scratch per pair (the leg
+# shaft is a 32-gon), so taking nconmax here, its default, needs more than 24 GB at 1024 worlds.
+NCCDMAX = 1024
 EFFORT_UNLIMITED = 1.0e6   # robot.build: forcelimited=False; Newton always writes a forcerange
 G6_REFERENCE = 105000.0    # physics steps/s, MJWarp, full G1 scene, 1024 worlds (bench/gates.yaml)
 
@@ -226,7 +229,7 @@ def build_scene(robot_mjcf: str, worlds: int, utter: str = "auto", spacing=(3.0,
     return b.finalize(), info
 
 
-def make_solver(model, dt=0.001, use_mujoco_cpu=False, nconmax=None, njmax=None, save_to_mjcf=None, utter=""):
+def make_solver(model, dt=0.001, use_mujoco_cpu=False, nconmax=None, njmax=None, save_to_mjcf=None, utter="", nccdmax=None):
     """Solver settings.
 
     With W1's convex-thread table: W1's make_solver (SOLVER_KW: implicitfast, elliptic, impratio 10,
@@ -236,14 +239,18 @@ def make_solver(model, dt=0.001, use_mujoco_cpu=False, nconmax=None, njmax=None,
     if utter == "fad_sim.convex":
         from fad_sim.thread.convex import make_solver as w1_make_solver
         kw = dict(nconmax=nconmax or NCONMAX, njmax=njmax or NJMAX, **(dict(save_to_mjcf=save_to_mjcf) if save_to_mjcf else {}))
-        return w1_make_solver(model, cpu=use_mujoco_cpu, **kw)
+        solver = w1_make_solver(model, cpu=use_mujoco_cpu, **kw)
+        if solver.mjw_data is not None:       # no SolverMuJoCo argument for it; read at every collision pass
+            d = solver.mjw_data
+            d.naccdmax = min(d.naconmax, (nccdmax or NCCDMAX) * d.nworld)
+        return solver
     return newton.solvers.SolverMuJoCo(
         model, use_mujoco_cpu=use_mujoco_cpu, integrator="implicitfast", cone="pyramidal", solver="newton",
         nconmax=nconmax, njmax=njmax, use_mujoco_contacts=True, save_to_mjcf=save_to_mjcf)
 
 
 def run(robot_mjcf, worlds, steps, dt=0.001, device=None, utter="auto", use_mujoco_cpu=None, graph=True,
-        nconmax=None, njmax=None, warmup=10, wiggle=0.0, seed=0):
+        nconmax=None, njmax=None, warmup=10, wiggle=0.0, seed=0, nccdmax=None):
     """Step the scene with zero action (targets at home) and time it. Returns a result dict.
 
     wiggle: every 0.5 s send each actuated joint to home + uniform(+-wiggle) * its range, clipped to the range
@@ -254,7 +261,7 @@ def run(robot_mjcf, worlds, steps, dt=0.001, device=None, utter="auto", use_mujo
     with wp.ScopedDevice(device):
         t0 = time.time()
         model, info = build_scene(robot_mjcf, worlds, utter)
-        solver = make_solver(model, dt, use_mujoco_cpu=cpu, nconmax=nconmax, njmax=njmax, utter=info["utter"])
+        solver = make_solver(model, dt, use_mujoco_cpu=cpu, nconmax=nconmax, njmax=njmax, utter=info["utter"], nccdmax=nccdmax)
         s0, s1, ctrl = model.state(), model.state(), model.control()
         newton.eval_fk(model, model.joint_q, model.joint_qd, s0)
         init_s = time.time() - t0
@@ -264,6 +271,7 @@ def run(robot_mjcf, worlds, steps, dt=0.001, device=None, utter="auto", use_mujo
             solver.step(s0, s1, ctrl, None, dt)
             s0, s1 = s1, s0
 
+        t1 = time.time()
         for _ in range(warmup):
             one()
         g = None
@@ -274,6 +282,7 @@ def run(robot_mjcf, worlds, steps, dt=0.001, device=None, utter="auto", use_mujo
                 one()
             g = cap.graph
         wp.synchronize()
+        info["warmup_s"] = round(time.time() - t1, 2)      # first steps: kernel compilation
         t = time.time()
         if g is not None:
             targets, every = _wiggle_targets(model, ctrl, worlds, wiggle, seed), max(1, int(0.25 / dt))
@@ -300,6 +309,7 @@ def run(robot_mjcf, worlds, steps, dt=0.001, device=None, utter="auto", use_mujo
         if wp.get_device().is_cuda:
             import subprocess
             try:
+                res["gpu_memory_peak_gb"] = round(wp.get_mempool_used_mem_high(wp.get_device()) / 1e9, 2)
                 res["gpu_memory_gb"] = round(wp.get_device().total_memory / 1e9 - wp.get_device().free_memory / 1e9, 2)
                 res["gpu_name"] = wp.get_device().name
                 res["nvidia_smi"] = subprocess.run(
@@ -359,13 +369,14 @@ def main(argv=None):
     ap.add_argument("--out-dir", default="assets/scene_newton", help="where the robot MJCF is written (git-ignored)")
     ap.add_argument("--nconmax", type=int, default=None)
     ap.add_argument("--njmax", type=int, default=None)
+    ap.add_argument("--nccdmax", type=int, default=None, help="convex-convex pairs per world (average)")
     ap.add_argument("--wiggle", type=float, default=0.0, help="random joint targets, fraction of the joint range (stability check)")
     ap.add_argument("--json", default="")
     a = ap.parse_args(argv)
     gs.set_robot_dir(a.robot_dir)
     xml = gs.export_robot_mjcf(a.out_dir, a.robot_dir)
     res, *_ = run(xml, a.worlds, a.steps, a.dt, a.device, a.utter, nconmax=a.nconmax, njmax=a.njmax,
-                  wiggle=a.wiggle)
+                  wiggle=a.wiggle, nccdmax=a.nccdmax)
     res["G6"] = {
         "physics_steps_per_s_ratio": round(res["physics_steps_per_s"] / G6_REFERENCE, 4),
         "comparable": res["utter"] == "fad_sim.convex" and not a.wiggle and a.worlds == 1024 and a.dt == 0.001,
