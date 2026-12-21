@@ -9,7 +9,7 @@ on:
 jobs:
   cpu:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
@@ -20,6 +20,19 @@ jobs:
             cmd: python tests/test_flip.py --log bench/results/ci_flip.json
           - name: gates-yaml
             cmd: python -m fad_sim.bench.gates --check
+          # W2 scene checks on a stub robot (G1 + Sharpa meshes are licensed, not in the repo)
+          - name: w2-scene-newton
+            pip: '"newton[sim]==1.6.1" warp-lang==1.17.0 mujoco==3.12.0 mujoco-warp==3.12.0 trimesh scipy pyyaml'
+            cmd: python -m fad_sim.scene.test_scene_cpu --log bench/results/ci_w2_scene.json
+          # robot.build (the MuJoCo reference) only runs on mujoco < 3.7; checks reference_pd_table against it
+          - name: w2-ref-mujoco36
+            pip: 'mujoco==3.6.0 numpy pyyaml'
+            cmd: python -m fad_sim.scene.test_scene_cpu --log bench/results/ci_w2_ref_mujoco36.json
+          # Isaac Lab task kit-less on CPU: env + 50 steps + save_to_mjcf dump checked
+          - name: w2-isaaclab
+            pip_pre: 'torch==2.11.0 torchvision==0.26.0 --index-url https://download.pytorch.org/whl/cpu'
+            pip: 'isaaclab==3.0.0 mujoco==3.12.0 mujoco-warp==3.12.0 trimesh scipy mujoco-usd-converter==0.6.0 tinyobjloader==2.0.0rc13'
+            cmd: python -m fad_sim.scene.test_scene_cpu --isaaclab --log bench/results/ci_w2_isaaclab.json
     name: ${{ matrix.test.name }}
     steps:
       - uses: actions/checkout@v4
@@ -27,7 +40,12 @@ jobs:
         with:
           python-version: "3.12"
           cache: pip
-      - run: pip install -r requirements.txt -c constraints-cpu.txt pyyaml
+      - if: ${{ matrix.test.pip_pre }}
+        run: pip install ${{ matrix.test.pip_pre }}
+      - if: ${{ !matrix.test.pip }}
+        run: pip install -r requirements.txt -c constraints-cpu.txt pyyaml
+      - if: ${{ matrix.test.pip }}
+        run: pip install ${{ matrix.test.pip }}
       - run: ${{ matrix.test.cmd }}
       - if: always()
         uses: actions/upload-artifact@v4
