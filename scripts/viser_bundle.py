@@ -17,7 +17,8 @@ import numpy as np
 def export(a):
     import mujoco
     sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    from fad_sim.gen.banks import BANKS
+    from fad_sim.gen.banks import BANKS, TWO_HAND_BANKS
+    from fad_sim.gen.two_hand import apply_stance
     from fad_sim.gen.scene import Scene
     from viser_reset_banks import label, mesh_of
     sc = Scene()
@@ -36,7 +37,9 @@ def export(a):
                           rgb=[float(c) for c in rgba[:3]]))
     rng = np.random.default_rng(0)
     banks = {}
-    for b in BANKS:
+    pel = m.body("pelvis").id
+    pelvis0 = (m.body_pos[pel].copy(), m.body_quat[pel].copy())
+    for b in BANKS + TWO_HAND_BANKS:
         f = os.path.join(a.dir, f"{b}.npz")
         if not os.path.exists(f):
             continue
@@ -44,6 +47,7 @@ def export(a):
         idx = np.sort(rng.choice(len(z["qpos"]), min(a.per, len(z["qpos"])), replace=False))
         poses, labels = [], []
         for i in idx:
+            apply_stance(m, json.loads(str(z["meta"][i])), pelvis0)
             d.qpos[:] = z["qpos"][i]
             mujoco.mj_kinematics(m, d)
             poses.append(np.c_[d.xpos, d.xquat].astype(np.float32))

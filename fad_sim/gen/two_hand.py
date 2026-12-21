@@ -44,7 +44,7 @@ PHASE_S = {"A": (0.0, 0.15), "B": (0.30, 0.70), "C": (0.85, 1.0), "D": (0.0, 1.0
 STEP = math.radians(5.0)
 MAX_SWEEP = math.radians(270.0)
 MIN_STROKE = math.radians(45.0)
-HOLD_TRIES, GRASP_TRIES = 6, 8
+HOLD_TRIES, GRASP_TRIES, RELEASE_TRIES = 6, 8, 8
 HOLD_TOL = 0.004              # IK position tolerance for the holding palm [m]; the press targets close the gap
 PRESS_DEPTH = 0.008          # holding-arm targets: palm this far below the surface (> HOLD_TOL)
 NEAR_SEAT = 0.003
@@ -53,6 +53,18 @@ HOLD_X_MAX = 0.54            # holding-palm point x in the pelvis frame [m]: far
 # stance (world, the work table's near edge is at x = 0.22; feet reach ~0.12 m ahead of the pelvis)
 STANCE_X, STANCE_Y, STANCE_YAW = (-0.12, 0.04), (-0.10, 0.10), (-0.35, 0.35)
 SOCKET_X, SOCKET_Y = (0.30, 0.48), (-0.22, 0.06)   # socket in the pelvis frame [m]
+
+
+def apply_stance(m, meta, pelvis0=None):
+    """Put the fixed pelvis of model m where a two-hand state was generated (meta["stance"]); without a stance
+    in meta, back to pelvis0 = (pos, quat) if given. Call before mj_forward when viewing or loading a state."""
+    b = m.body("pelvis").id
+    st = meta.get("stance") if isinstance(meta, dict) else None
+    if st and "pelvis_pos" in st:
+        m.body_pos[b] = st["pelvis_pos"]
+        m.body_quat[b] = axis_angle_quat([0, 0, 1], st["pelvis_yaw"])
+    elif pelvis0 is not None:
+        m.body_pos[b], m.body_quat[b] = pelvis0
 
 
 class TwoHandGenerator(Generator):
@@ -231,15 +243,25 @@ class TwoHandGenerator(Generator):
         lp2, lq2 = sc.leg_in_socket(tp, tq, k, depth2, yaw + phi)
         sc.set_free(q, leg, lp2, lq2)
         hand_ctrl = self.grasps[TURN]["q_squeeze"][gi]
-        if phase == "D":                                  # released: open hand backed off the leg
-            hp2, hq2 = self._hand_pose_now(q, TURN)
-            Rh = mat_from_quat(hq2)
-            hp2 = hp2 - Rh[:, 0] * r.uniform(0.01, 0.04) + r.normal(0, 0.004, 3)
-            hq2 = quat_mul(hq2, axis_angle_quat(r.normal(size=3), r.normal(0, 0.1)))
-            hand_ctrl = self.set_grasp_fingers(q, TURN, gi, r.uniform(0.0, 0.4))
-            q, ok, _, _ = ik.solve(sc, q, {TURN: (hp2, hq2)}, use_waist=False, rng=r, q_nom=q)
-            if not ok:
-                return None, "ik_release"
+        if phase == "D":
+            # released: fingers open toward the pre-shape and the hand moved 1.5-5 cm away from the leg axis
+            # (radially, +-60 deg); a wrap grasp's thumb is behind the leg, so the first collision-free try is kept
+            hp0, hq0 = self._hand_pose_now(q, TURN)
+            ax = mat_from_quat(lq2)[:, 2]
+            rad = (hp0 - lp2) - ((hp0 - lp2) @ ax) * ax
+            rad /= np.linalg.norm(rad)
+            for _ in range(RELEASE_TRIES):
+                dirn = mat_from_quat(axis_angle_quat(ax, r.uniform(-1.05, 1.05))) @ rad
+                hp2 = hp0 + dirn * r.uniform(0.015, 0.05) + r.normal(0, 0.003, 3)
+                hq2 = quat_mul(hq0, axis_angle_quat(r.normal(size=3), r.normal(0, 0.1)))
+                q1 = q.copy()
+                hand_ctrl = self.set_grasp_fingers(q1, TURN, gi, r.uniform(0.0, 0.3))
+                q1, ok, _, _ = ik.solve(sc, q1, {TURN: (hp2, hq2)}, use_waist=False, rng=r, q_nom=q1)
+                if ok and self.collision_ok(q1)[0]:
+                    q = q1
+                    break
+            else:
+                return None, "release_blocked"
         ctrl = sc.hold_ctrl(q, {TURN: hand_ctrl, HOLD: q[sc.hand_qadr[HOLD]].copy()})
         # press: the holding arm's targets come from the palm PRESS_DEPTH below the contact point, so the PD drive
         # pushes the palm onto the top (a target at the surface only holds the arm against gravity)

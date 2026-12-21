@@ -93,6 +93,9 @@ def label(bank, meta):
         t += f" | seated {meta['n_seated']} | next leg: {meta['kind']}"
     if meta.get("side"):
         t += f" | {meta['side']} hand"
+    if "phase" in meta:
+        t += (f" | phase {meta['phase']} | stroke {meta['stroke_deg']:.0f} deg, turned {meta['stroke_back_deg']:.0f},"
+              f" left {meta['stroke_fwd_deg']:.0f} | hold {meta['hold']['mode']}")
     return t
 
 

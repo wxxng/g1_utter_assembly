@@ -13,7 +13,8 @@ import numpy as np
 from PIL import Image, ImageDraw
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-from fad_sim.gen.banks import BANKS
+from fad_sim.gen.banks import BANKS, TWO_HAND_BANKS
+from fad_sim.gen.two_hand import apply_stance
 from fad_sim.gen.scene import Scene
 
 ap = argparse.ArgumentParser()
@@ -32,7 +33,9 @@ r = mujoco.Renderer(m, H, W)
 opt = mujoco.MjvOption()
 rng = np.random.default_rng(a.seed)
 rows = []
-for bank in BANKS:
+pel = m.body("pelvis").id
+pelvis0 = (m.body_pos[pel].copy(), m.body_quat[pel].copy())
+for bank in BANKS + TWO_HAND_BANKS:
     f = os.path.join(a.dir, f"{a.prefix}{bank}.npz")
     if not os.path.exists(f):
         continue
@@ -41,9 +44,10 @@ for bank in BANKS:
     idx = rng.choice(n, size=min(a.per, n), replace=False) if n else []
     row = []
     for i in idx:
+        meta = json.loads(str(z["meta"][i]))
+        apply_stance(m, meta, pelvis0)
         d.qpos[:] = z["qpos"][i]
         mujoco.mj_forward(m, d)
-        meta = json.loads(str(z["meta"][i]))
         cam = mujoco.MjvCamera()
         # look at the working leg (or the table centre)
         leg = meta.get("leg", -1)
@@ -56,6 +60,8 @@ for bank in BANKS:
         txt = bank
         if "depth" in meta:
             txt += f"  d={1000 * meta['depth']:.1f}mm {meta.get('mode', '')}"
+        if "phase" in meta:
+            txt = f"{bank}  d={1000 * meta['depth']:.1f}mm  stroke {meta['stroke_deg']:.0f} deg s={meta['stroke_s']:.2f}"
         if "n_seated" in meta:
             txt += f"  seated={meta['n_seated']} {meta['kind']}"
         dr.text((6, 6), txt, fill=(0, 0, 0))
