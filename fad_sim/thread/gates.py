@@ -1,4 +1,4 @@
-"""W1 gate runners on Newton (G0-G3 of bench/gates.yaml) and the collision-backend A/B.
+"""W1 gate runners on Newton (G0-G4 of bench/gates.yaml) and the collision-backend A/B.
 
   python -m fad_sim.thread.gates g0 --device cuda:0 --nworld 1024
   python -m fad_sim.thread.gates g1 --device cuda:0                 # 4 sockets x 36 yaws x 4 offsets, hand drive
@@ -6,6 +6,7 @@
   python -m fad_sim.thread.gates g1 --device cuda:0 --backend helical      # lip + phase gate + screw joint
   python -m fad_sim.thread.gates g2 --device cuda:0 --nworld 1024
   python -m fad_sim.thread.gates g3 --device cuda:0 --nworld 16
+  python -m fad_sim.thread.gates g4 --device cuda:0 --nworld 1024   # penetration; --push N for a harder push
   python -m fad_sim.thread.gates ab --device cuda:0 --nworld 256    # G2 on every collision backend
 Each writes bench/results/<gate>_newton_<date>.json (or --out) with the metrics named in gates.yaml under
 "results" (the format of `python -m fad_sim.bench.gates --judge`), plus versions, device and git commit.
@@ -144,14 +145,37 @@ def g2(a, backend=None):
     n = a.nworld
     b = build_batch([(w % 4, (w + 1) % 4) for w in range(n)], [0.7 * w for w in range(n)], device=a.device,
                     backend=backend or a.backend)
-    r = run_screw(b, a.seconds or 6.0)
-    ok2 = seated(r, b.params, by_time=2.0)
+    hand = a.ctrl == "hand"                                 # 1 rev/s: 4.4 turns take 5-7 s; the free spin takes 1-2 s
+    seconds, by = a.seconds or (10.0 if hand else 6.0), 8.0 if hand else 2.0
+    r = run_screw(b, seconds, ctrl=a.ctrl)
+    okby = seated(r, b.params, by_time=by)
     okend = seated(r, b.params)
     turns_ok = r["turns"][-1][okend]
-    return ({"G2": dict(seated_fraction=float(ok2.mean()))},
-            dict(nworld=n, seated_by_2s=int(ok2.sum()), seated_at_end=int(okend.sum()), seconds=a.seconds or 6.0,
+    return ({"G2": dict(seated_fraction=float(okby.mean()))},
+            dict(nworld=n, ctrl=a.ctrl, by_time_s=by, seated_by_time=int(okby.sum()), seated_at_end=int(okend.sum()), seconds=seconds,
                  nan=r["nan"], steps_per_s=r["steps_per_s"], wall_s=r["wall_s"],
                  median_turns_seated=float(np.median(turns_ok)) if len(turns_ok) else None))
+
+
+def g4(a, backend=None):
+    """G4: deepest thread penetration after every physics step while a leg is screwed in, as G2 but with the push as a
+    parameter. A run that dropped contacts does not count (overflow_worlds, newton_buffers)."""
+    from .penetration import PenetrationMeter, dropped_contacts, summary
+    from .screw import build_batch, run_screw, seated
+    n, be, hand = a.nworld, backend or a.backend, a.ctrl == "hand"
+    b = build_batch([(w % 4, (w + 1) % 4) for w in range(n)], [0.7 * w for w in range(n)], device=a.device, backend=be)
+    seconds = a.seconds or (10.0 if hand else 2.0)
+    meter = PenetrationMeter(b.solver, n, b.pipeline, b.contacts)
+    r = run_screw(b, seconds, ctrl=a.ctrl, push=a.push, meter=meter)
+    ok = np.isfinite(r["depth"]).all(0)
+    s = summary(r["pen"], ok)
+    if a.npz:
+        np.savez_compressed(a.npz, t=r["t"], depth=r["depth"], turns=r["turns"], pen=r["pen"])
+    return ({"G4": dict(max_penetration_mm=s["thread"]["max_mm"])},
+            dict(nworld=n, ctrl=a.ctrl, push_N=a.push, seconds=seconds, penetration=s, nan_worlds=int((~ok).sum()),
+                 overflow_worlds=int(dropped_contacts(b.solver).sum()), newton_buffers=meter.newton_buffers(),
+                 seated_at_end=int(seated(r, b.params).sum()),
+                 max_depth_mm=float(1000 * r["depth"][:, ok].max()), wall_s=r["wall_s"]))
 
 
 def g3(a):
@@ -174,18 +198,20 @@ def ab(a):
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
-    ap.add_argument("gate", choices=["g0", "g1", "g2", "g3", "ab", "g1ab"])
+    ap.add_argument("gate", choices=["g0", "g1", "g2", "g3", "g4", "ab", "g1ab"])
     ap.add_argument("--device", default=None)
     ap.add_argument("--nworld", type=int, default=1024)
     ap.add_argument("--seconds", type=float, default=0.0)
     ap.add_argument("--backend", default="mujoco", choices=["mujoco", "newton", "newton_sdf", "newton_hydro", "helical"])
     ap.add_argument("--backends", default="mujoco,newton,newton_sdf,newton_hydro")
-    ap.add_argument("--ctrl", default="hand", choices=["hand", "torque"], help="G1 drive (screw.HAND or the README torque)")
+    ap.add_argument("--ctrl", default="hand", choices=["hand", "torque"], help="G1 / G2 drive (screw.HAND or the README torque)")
     ap.add_argument("--offsets", default="0,2.5,5,7.5", help="G1 start-yaw offsets [deg]; 144 cases each")
     ap.add_argument("--used-only", default=True, action=argparse.BooleanOptionalAction,
                     help="G1: thread only the screwed pair in each world")
     ap.add_argument("--max-worlds", type=int, default=0, help="G1: worlds per batch (default 36 x offsets)")
     ap.add_argument("--kh", type=float, default=0.0, help="hydroelastic stiffness (default sdf_mesh.HYDRO_KH)")
+    ap.add_argument("--push", type=float, default=2.0, help="G4: axial push on the leg [N]")
+    ap.add_argument("--npz", default="", help="G4: save depth, turns and penetration over time")
     ap.add_argument("--dt", type=float, default=0.001, help="physics time step [s] (convex threads need 1 ms)")
     ap.add_argument("--phase-gate", default=True, action=argparse.BooleanOptionalAction,
                     help="helical: catch only within the thread-phase window (fad_sim.thread.helical.CATCH)")
@@ -193,7 +219,7 @@ if __name__ == "__main__":
     a = ap.parse_args()
     sys.path.insert(0, ROOT)
     multi = a.gate in ("ab", "g1ab")
-    results, extra = dict(g0=g0, g1=g1, g2=g2, g3=g3, ab=ab, g1ab=g1ab)[a.gate](a)
+    results, extra = dict(g0=g0, g1=g1, g2=g2, g3=g3, g4=g4, ab=ab, g1ab=g1ab)[a.gate](a)
     doc = dict(gate=a.gate.upper(), backend=a.backend if not multi else a.backends, results=results, extra=extra,
                meta=meta(a.device), argv=sys.argv[1:])
     if not multi:

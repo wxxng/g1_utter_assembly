@@ -1,0 +1,266 @@
+{
+ "date": "2026-12-20",
+ "device": "NVIDIA GeForce RTX 4090",
+ "note": "One run each, GPU shared, so no speed. ridge = thread piece against thread piece; thread = any contact with a thread part. Deepest contact after every physics step.",
+ "reference_mjwarp": {
+  "run": "w1_g4-20261220/b_3424299/ref_pr3",
+  "commit": "0ec644f",
+  "ctrl": "torque",
+  "push_N": 2,
+  "seconds": 2,
+  "thread_max_mm": 0.6533,
+  "thread_p99_mm": 0.1784,
+  "p99_note": "per 5 steps; the Newton runs take it per 0.1 s, so p99 does not compare"
+ },
+ "runs": [
+  {
+   "run": "w1_g4-20261220/b_3424299/convex_torque_2N",
+   "commit": "884add6",
+   "backend": "mujoco",
+   "ctrl": "torque",
+   "push_N": 2.0,
+   "seconds": 2.0,
+   "seated_at_end": 973,
+   "nworld": 1024,
+   "ridge_mm": {
+    "max_mm": 0.574,
+    "p99_mm": 0.378,
+    "median_world_max_mm": 0.229
+   },
+   "thread_mm": {
+    "max_mm": 0.676,
+    "p99_mm": 0.384,
+    "median_world_max_mm": 0.288
+   },
+   "worlds_ridge_over_0p5_mm": 16,
+   "worlds_ridge_over_1_mm": 0,
+   "nan_worlds": 0,
+   "overflow_worlds": 0,
+   "newton_buffers": null
+  },
+  {
+   "run": "w1_g4-20261220/a_3424270/convex_hand_2N",
+   "commit": "884add6",
+   "backend": "mujoco",
+   "ctrl": "hand",
+   "push_N": 2.0,
+   "seconds": 10.0,
+   "seated_at_end": 1024,
+   "nworld": 1024,
+   "ridge_mm": {
+    "max_mm": 0.517,
+    "p99_mm": 0.148,
+    "median_world_max_mm": 0.214
+   },
+   "thread_mm": {
+    "max_mm": 0.517,
+    "p99_mm": 0.223,
+    "median_world_max_mm": 0.263
+   },
+   "worlds_ridge_over_0p5_mm": 10,
+   "worlds_ridge_over_1_mm": 0,
+   "nan_worlds": 0,
+   "overflow_worlds": 0,
+   "newton_buffers": null
+  },
+  {
+   "run": "w1_g4-20261220/a_3424270/convex_hand_10N",
+   "commit": "884add6",
+   "backend": "mujoco",
+   "ctrl": "hand",
+   "push_N": 10.0,
+   "seconds": 10.0,
+   "seated_at_end": 1024,
+   "nworld": 1024,
+   "ridge_mm": {
+    "max_mm": 1.018,
+    "p99_mm": 0.214,
+    "median_world_max_mm": 0.415
+   },
+   "thread_mm": {
+    "max_mm": 1.018,
+    "p99_mm": 0.257,
+    "median_world_max_mm": 0.418
+   },
+   "worlds_ridge_over_0p5_mm": 442,
+   "worlds_ridge_over_1_mm": 3,
+   "nan_worlds": 0,
+   "overflow_worlds": 0,
+   "newton_buffers": null
+  },
+  {
+   "run": "w1_g4-20261220/a_3424270/convex_hand_30N",
+   "commit": "884add6",
+   "backend": "mujoco",
+   "ctrl": "hand",
+   "push_N": 30.0,
+   "seconds": 10.0,
+   "seated_at_end": 606,
+   "nworld": 1024,
+   "ridge_mm": {
+    "max_mm": 1.55,
+    "p99_mm": 0.303,
+    "median_world_max_mm": 0.681
+   },
+   "thread_mm": {
+    "max_mm": 1.55,
+    "p99_mm": 0.311,
+    "median_world_max_mm": 0.681
+   },
+   "worlds_ridge_over_0p5_mm": 693,
+   "worlds_ridge_over_1_mm": 281,
+   "nan_worlds": 0,
+   "overflow_worlds": 0,
+   "newton_buffers": null
+  },
+  {
+   "run": "w1_g4b-20261220/a_3424270/sdf_hand_2N",
+   "commit": "636897f",
+   "backend": "newton_sdf",
+   "ctrl": "hand",
+   "push_N": 2.0,
+   "seconds": 10.0,
+   "seated_at_end": 1024,
+   "nworld": 1024,
+   "ridge_mm": {
+    "max_mm": 0.529,
+    "p99_mm": 0.221,
+    "median_world_max_mm": 0.26
+   },
+   "thread_mm": {
+    "max_mm": 0.529,
+    "p99_mm": 0.221,
+    "median_world_max_mm": 0.26
+   },
+   "worlds_ridge_over_0p5_mm": 12,
+   "worlds_ridge_over_1_mm": 0,
+   "nan_worlds": 0,
+   "overflow_worlds": 0,
+   "newton_buffers": {
+    "triangle_pairs": [
+     617786,
+     4194304
+    ],
+    "contacts": [
+     219618,
+     2097152
+    ],
+    "dropped": false
+   }
+  },
+  {
+   "run": "w1_g4b-20261220/c_3424270/sdf_hand_10N",
+   "commit": "636897f",
+   "backend": "newton_sdf",
+   "ctrl": "hand",
+   "push_N": 10.0,
+   "seconds": 10.0,
+   "seated_at_end": 1024,
+   "nworld": 1024,
+   "ridge_mm": {
+    "max_mm": 1.011,
+    "p99_mm": 0.209,
+    "median_world_max_mm": 0.412
+   },
+   "thread_mm": {
+    "max_mm": 1.011,
+    "p99_mm": 0.213,
+    "median_world_max_mm": 0.412
+   },
+   "worlds_ridge_over_0p5_mm": 414,
+   "worlds_ridge_over_1_mm": 2,
+   "nan_worlds": 0,
+   "overflow_worlds": 0,
+   "newton_buffers": {
+    "triangle_pairs": [
+     619006,
+     4194304
+    ],
+    "contacts": [
+     218438,
+     2097152
+    ],
+    "dropped": false
+   }
+  },
+  {
+   "run": "w1_g4b-20261220/c_3424270/sdf_hand_30N",
+   "commit": "636897f",
+   "backend": "newton_sdf",
+   "ctrl": "hand",
+   "push_N": 30.0,
+   "seconds": 10.0,
+   "seated_at_end": 991,
+   "nworld": 1024,
+   "ridge_mm": {
+    "max_mm": 1.666,
+    "p99_mm": 0.923,
+    "median_world_max_mm": 0.672
+   },
+   "thread_mm": {
+    "max_mm": 1.666,
+    "p99_mm": 0.923,
+    "median_world_max_mm": 0.672
+   },
+   "worlds_ridge_over_0p5_mm": 673,
+   "worlds_ridge_over_1_mm": 265,
+   "nan_worlds": 0,
+   "overflow_worlds": 0,
+   "newton_buffers": {
+    "triangle_pairs": [
+     597743,
+     4194304
+    ],
+    "contacts": [
+     225569,
+     2097152
+    ],
+    "dropped": false
+   }
+  }
+ ],
+ "flip": [
+  {
+   "run": "w1_g4-20261220/a_3424270/flip_w64",
+   "commit": "884add6",
+   "passed": true,
+   "max_depth_loss_mm": 0.80926513671875,
+   "max_unscrew_deg": 1.1294046640396118,
+   "overflow_worlds": 0,
+   "ridge_max_mm": {
+    "screw": 0.534,
+    "flip_and_stand": 0.068,
+    "lift": 0.033
+   }
+  },
+  {
+   "run": "w1_g4b-20261220/a_3424270/g3_w64",
+   "commit": "636897f",
+   "passed": true,
+   "max_depth_loss_mm": 0.8126945495605469,
+   "max_unscrew_deg": 1.2573449611663818,
+   "overflow_worlds": 0,
+   "ridge_max_mm": {
+    "screw": 0.534,
+    "flip_and_stand": 0.07,
+    "lift": 0.033
+   }
+  }
+ ],
+ "g2_after_merge": {
+  "run": "w1_g4b-20261220/a_3424270/g2",
+  "commit": "636897f",
+  "seated_by_8s": 1024,
+  "nworld": 1024,
+  "passed": true
+ },
+ "invalid": {
+  "runs": [
+   "w1_g4-20261220/b_3424299/sdf_hand_2N",
+   "w1_g4-20261220/b_3424299/sdf_hand_10N",
+   "w1_g4-20261220/b_3424299/sdf_hand_30N"
+  ],
+  "commit": "884add6",
+  "reason": "SDF meshes not classed as threads in all three; triangle pair buffer (1e6) overflowed in the 2 N and 10 N runs"
+ }
+}
