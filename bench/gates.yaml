@@ -83,8 +83,7 @@ gates:
     backend: both
     metric: max_penetration_mm
     op: "<="
-    threshold: null
-    threshold_tbd: true     # W3 measures the current MJWarp value first, then sets the bound
+    threshold: 0.6     # hand drive, 2 N push: convex 0.52, SDF 0.53 mm (2026-12-20, w1_g4-20261220, w1_g4b-20261220)
     also_log: [p99_penetration_mm, nconmax_overflow_count]
     runner: null
     runner_newton: "python -m fad_sim.thread.gates g4 --device cuda:0 --nworld 1024"
