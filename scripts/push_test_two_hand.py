@@ -1,6 +1,6 @@
 """Push test for two-hand reset states: does the holding hand keep the top in place?
 
-For each state, the top's friction against the table is lowered (mu = --mu) and a horizontal force of --force N
+For each state, the friction between the top and the table is lowered (mu = --mu) and a horizontal force of --force N
 in a random direction pushes the top for --secs s, robot held at the stored actuator targets. Run twice: as stored
 ("hold") and with the holding arm moved back to its home pose ("no_hold"). A state passes if the top moves less
 than --tol m. Prints counts per phase and condition.
@@ -33,8 +33,9 @@ a = ap.parse_args()
 sc = Scene()
 m, d = sc.m, sc.d
 top = m.body("top").id
-for g in range(m.ngeom):
-    if m.geom_bodyid[g] == top:
+table = m.body("work_table").id
+for g in range(m.ngeom):        # MuJoCo takes the max of the two geoms' friction: lower both sides
+    if m.geom_bodyid[g] in (top, table):
         m.geom_friction[g, 0] = a.mu
 pel = m.body("pelvis").id
 pelvis0 = (m.body_pos[pel].copy(), m.body_quat[pel].copy())

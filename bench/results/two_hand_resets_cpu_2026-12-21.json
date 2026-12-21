@@ -1,0 +1,288 @@
+{
+ "date": "2026-12-21",
+ "commit": "25ccc16bb99394fcc8e84795cf7c12a6d2b5ce5a",
+ "label": "run-verified, one run (one seed per phase)",
+ "machine": "cloud container CPU, 4 cores, MuJoCo 3.12.0",
+ "command": "python -m fad_sim.gen.banks --bank two_hand_<P> --n 20 --workers 4 --seed 11..15",
+ "generation": {
+  "two_hand_A": {
+   "kept": 20,
+   "tries": 792,
+   "seconds": 31.0,
+   "reasons": {
+    "ik_turn": 253,
+    "ik_hold": 337,
+    "ok": 20,
+    "no_support_contact": 29,
+    "collision_at_grasp": 29,
+    "no_hold_point": 115,
+    "penetration": 2,
+    "short_stroke": 4,
+    "stance": 2,
+    "drift_leg": 1
+   }
+  },
+  "two_hand_B": {
+   "kept": 20,
+   "tries": 654,
+   "seconds": 42.3,
+   "reasons": {
+    "ik_hold": 278,
+    "no_hold_point": 94,
+    "ik_turn": 196,
+    "drift_leg": 2,
+    "no_support_contact": 25,
+    "ok": 20,
+    "collision_at_grasp": 35,
+    "short_stroke": 4
+   }
+  },
+  "two_hand_C": {
+   "kept": 20,
+   "tries": 792,
+   "seconds": 45.1,
+   "reasons": {
+    "collision_at_grasp": 25,
+    "no_support_contact": 43,
+    "ik_hold": 339,
+    "ik_turn": 272,
+    "no_hold_point": 87,
+    "short_stroke": 4,
+    "ok": 20,
+    "drift_leg": 2
+   }
+  },
+  "two_hand_D": {
+   "kept": 20,
+   "tries": 1573,
+   "seconds": 69.8,
+   "reasons": {
+    "ik_hold": 687,
+    "no_hold_point": 235,
+    "ik_turn": 490,
+    "collision_at_grasp": 68,
+    "short_stroke": 9,
+    "no_support_contact": 52,
+    "ok": 20,
+    "release_blocked": 6,
+    "tip_over": 2,
+    "drift_leg": 2,
+    "stance": 2
+   }
+  },
+  "two_hand_E": {
+   "kept": 20,
+   "tries": 913,
+   "seconds": 54.2,
+   "reasons": {
+    "ik_hold": 410,
+    "ik_turn": 299,
+    "collision_at_grasp": 35,
+    "no_hold_point": 116,
+    "ok": 20,
+    "no_support_contact": 28,
+    "penetration": 1,
+    "drift_leg": 3,
+    "stance": 1
+   }
+  }
+ },
+ "stroke_deg": {
+  "A": {
+   "median": 85.0,
+   "min": 55.0,
+   "max": 120.0,
+   "hold_modes": {
+    "rim_press": 20,
+    "plate_press": 0
+   }
+  },
+  "B": {
+   "median": 90.0,
+   "min": 60.0,
+   "max": 120.0,
+   "hold_modes": {
+    "rim_press": 20,
+    "plate_press": 0
+   }
+  },
+  "C": {
+   "median": 85.0,
+   "min": 60.0,
+   "max": 115.0,
+   "hold_modes": {
+    "rim_press": 20,
+    "plate_press": 0
+   }
+  },
+  "D": {
+   "median": 95.0,
+   "min": 60.0,
+   "max": 125.0,
+   "hold_modes": {
+    "rim_press": 20,
+    "plate_press": 0
+   }
+  },
+  "E": {
+   "median": 72.5,
+   "min": 35.0,
+   "max": 110.0,
+   "hold_modes": {
+    "rim_press": 20,
+    "plate_press": 0
+   }
+  }
+ },
+ "push_test": {
+  "note": "scripts/push_test_two_hand.py: top-table friction 0.1, horizontal push on the top for 1 s in a random direction; pass = top moves < 3 cm. no_hold = holding arm moved to its home pose.",
+  "force_4N": {
+   "total": {
+    "hold": [
+     37,
+     100
+    ],
+    "no_hold": [
+     13,
+     100
+    ]
+   },
+   "per_phase": {
+    "two_hand_A": {
+     "hold": {
+      "passed": 5,
+      "n": 20,
+      "median_mm": 65.2
+     },
+     "no_hold": {
+      "passed": 0,
+      "n": 20,
+      "median_mm": 302.0
+     }
+    },
+    "two_hand_B": {
+     "hold": {
+      "passed": 7,
+      "n": 20,
+      "median_mm": 55.2
+     },
+     "no_hold": {
+      "passed": 2,
+      "n": 20,
+      "median_mm": 383.2
+     }
+    },
+    "two_hand_C": {
+     "hold": {
+      "passed": 12,
+      "n": 20,
+      "median_mm": 12.1
+     },
+     "no_hold": {
+      "passed": 5,
+      "n": 20,
+      "median_mm": 228.2
+     }
+    },
+    "two_hand_D": {
+     "hold": {
+      "passed": 5,
+      "n": 20,
+      "median_mm": 102.8
+     },
+     "no_hold": {
+      "passed": 2,
+      "n": 20,
+      "median_mm": 945.4
+     }
+    },
+    "two_hand_E": {
+     "hold": {
+      "passed": 8,
+      "n": 20,
+      "median_mm": 130.9
+     },
+     "no_hold": {
+      "passed": 4,
+      "n": 20,
+      "median_mm": 233.3
+     }
+    }
+   }
+  },
+  "force_8N": {
+   "total": {
+    "hold": [
+     13,
+     100
+    ],
+    "no_hold": [
+     7,
+     100
+    ]
+   },
+   "per_phase": {
+    "two_hand_A": {
+     "hold": {
+      "passed": 1,
+      "n": 20,
+      "median_mm": 227.7
+     },
+     "no_hold": {
+      "passed": 0,
+      "n": 20,
+      "median_mm": 573.1
+     }
+    },
+    "two_hand_B": {
+     "hold": {
+      "passed": 1,
+      "n": 20,
+      "median_mm": 404.1
+     },
+     "no_hold": {
+      "passed": 1,
+      "n": 20,
+      "median_mm": 591.5
+     }
+    },
+    "two_hand_C": {
+     "hold": {
+      "passed": 5,
+      "n": 20,
+      "median_mm": 72.9
+     },
+     "no_hold": {
+      "passed": 3,
+      "n": 20,
+      "median_mm": 417.3
+     }
+    },
+    "two_hand_D": {
+     "hold": {
+      "passed": 1,
+      "n": 20,
+      "median_mm": 316.9
+     },
+     "no_hold": {
+      "passed": 1,
+      "n": 20,
+      "median_mm": 2338.1
+     }
+    },
+    "two_hand_E": {
+     "hold": {
+      "passed": 5,
+      "n": 20,
+      "median_mm": 269.9
+     },
+     "no_hold": {
+      "passed": 2,
+      "n": 20,
+      "median_mm": 495.7
+     }
+    }
+   }
+  }
+ }
+}

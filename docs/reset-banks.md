@@ -85,3 +85,35 @@ states seat (one sample of 200 states).
   / 29 % mouth instead of 60 / 40. A per-kind quota in the generator fixes this.
 - States are generated in MuJoCo; a Newton or Isaac env loads them through `pose_*` and `joint_q` and should
   re-run its own settle check.
+
+## Two-hand banks (`two_hand_A`..`E`, 2026-12-21)
+
+Screwing a leg in takes two hands: one keeps the upside-down top from turning or sliding, the other turns the leg.
+`fad_sim/gen/two_hand.py` builds these states; the driver is the same (`--bank two_hand_B`).
+
+1. Stance: the pelvis x/y/yaw is sampled per state (x in [-0.12, 0.04], y in +-0.10, yaw in +-0.35 rad). The
+   pelvis is a fixed body, so its model pose is set per sample and stored in `meta["stance"]`; viewers and envs
+   must apply it (`two_hand.apply_stance`). Without this, almost no state passes IK at table height.
+2. Furniture: the top upside down with the working socket 0.30-0.48 m in front of the pelvis; leg 0 on the helix
+   (tip depth U(0, seated - 3 mm), or within 3 mm of seated for phase E); the other legs lie on the table.
+3. Holding hand (left): palm down on the rim edge (`rim_press`) or the plate's inside face (`plate_press`),
+   8-25 cm from the socket. IK for this hand first, then the turning grasp with both targets (shared waist).
+   The holding arm's targets put the palm 8 mm below the surface so it actually presses.
+4. Turning hand (right): a grasp-bank grasp on the leg. Its stroke is measured by turning the hand target about the
+   leg axis in 5 deg steps (advancing with the thread), IK on the turning arm only, collision-checked; grasps with
+   a stroke under 45 deg are rejected.
+5. Phase = position s in the stroke: A s < 0.15 (just grasped), B 0.3-0.7, C > 0.85 (end of the wrist range),
+   D released (fingers open, hand 1.5-5 cm off the leg), E nearly seated.
+6. Validation as for the other banks, plus: the holding palm must touch the top after the settle.
+
+First run, 20 states per phase (`bench/results/two_hand_resets_cpu_2026-12-21.json`, commit in that file, one
+seed per phase): 100 kept of 4,724 tries. Most rejections are IK (holding hand 2,051, turning hand 1,510) and
+no reachable hold point (647). Stroke about the leg axis: median 87.5 deg over A-D (25-75 %: 75-105 deg).
+All 100 states hold with `rim_press`; `plate_press` never passed (the palm cannot reach into the tray).
+
+Push test (`scripts/push_test_two_hand.py`, top-table friction 0.1, 1 s push, pass = top moves < 3 cm):
+4 N 37 / 100 with the holding hand vs 13 / 100 without; 8 N 13 / 100 vs 7 / 100. The pressing palm helps but is
+weak, and the turning hand already anchors the top through the leg.
+
+Gaps: right hand always turns (mirror for the other role); no pre-insertion state (leg held above the socket);
+the holding hand only presses (no rim grip); arm links do not collide, so an elbow may pass through the table.
