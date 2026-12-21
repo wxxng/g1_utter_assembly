@@ -75,8 +75,6 @@ def render(product, assembled, W=640, H=480):
             m.geom_rgba[g] = (0.82, 0.8, 0.76, 1)
         elif "screw" in bname:
             m.geom_rgba[g] = (0.45, 0.45, 0.48, 1)
-        elif "cap" in bname:
-            m.geom_rgba[g] = (0.35, 0.35, 0.35, 1)
         else:
             m.geom_rgba[g] = (*col, 1)
     m.vis.headlight.ambient[:] = 0.7
