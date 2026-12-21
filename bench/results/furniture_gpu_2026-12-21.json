@@ -1,0 +1,1018 @@
+{
+ "date": "2026-12-21",
+ "device": "NVIDIA GeForce RTX 4090",
+ "slurm_job": "3457518",
+ "run": "/data2/woongchan/FAD/runs/w1_furniture-20261221 (RLLab)",
+ "note": "One run per check, one seed. No robot: scripted forces on the parts. Rates are per part; half of the worlds in an insertion check are cases that must not go together.",
+ "before_fix": {
+  "commit": "c1a54c62acf61c0eef6c06e88a2f8335050ceafd",
+  "run": "a_3457518 (stopped before table_round finished)",
+  "products": {
+   "stool": {
+    "legs": {
+     "modes": {
+      "nominal": "224/512",
+      "weak": "184/256",
+      "yaw": "256/256"
+     },
+     "nan_worlds": 0,
+     "overflow_worlds": 0,
+     "wall_s": 135.8,
+     "ok": false,
+     "failed": [
+      {
+       "world": 1,
+       "part": 0,
+       "mode": "nominal",
+       "leg": 2.0,
+       "socket": 3.0,
+       "yaw_deg": 6.882,
+       "tilt_deg": 0.532,
+       "push_n": 32.752,
+       "slide_mm": 1.702,
+       "engaged": 2.0
+      },
+      {
+       "world": 2,
+       "part": 0,
+       "mode": "nominal",
+       "leg": 2.0,
+       "socket": 0.0,
+       "yaw_deg": -7.952,
+       "tilt_deg": 0.968,
+       "push_n": 34.243,
+       "slide_mm": 17.403,
+       "engaged": 2.0
+      },
+      {
+       "world": 4,
+       "part": 0,
+       "mode": "nominal",
+       "leg": 1.0,
+       "socket": 0.0,
+       "yaw_deg": 6.498,
+       "tilt_deg": 1.548,
+       "push_n": 32.19,
+       "slide_mm": 16.018,
+       "engaged": 1.0
+      },
+      {
+       "world": 5,
+       "part": 0,
+       "mode": "nominal",
+       "leg": 0.0,
+       "socket": 0.0,
+       "yaw_deg": 7.575,
+       "tilt_deg": 1.536,
+       "push_n": 32.892,
+       "slide_mm": 2.46,
+       "engaged": 0.0
+      },
+      {
+       "world": 8,
+       "part": 0,
+       "mode": "nominal",
+       "leg": 0.0,
+       "socket": 2.0,
+       "yaw_deg": -8.358,
+       "tilt_deg": 1.542,
+       "push_n": 35.411,
+       "slide_mm": 27.606,
+       "engaged": 0.0
+      }
+     ]
+    },
+    "stand": {
+     "modes": {
+      "nominal": "1024/1024"
+     },
+     "nan_worlds": 0,
+     "overflow_worlds": 0,
+     "wall_s": 6.2,
+     "ok": true
+    },
+    "load": {
+     "modes": {
+      "nominal": "1024/1024"
+     },
+     "nan_worlds": 0,
+     "overflow_worlds": 0,
+     "wall_s": 6.6,
+     "ok": true,
+     "max_sag_mm": 0.64,
+     "max_part_offset_mm": 0.23
+    },
+    "pull": {
+     "modes": {
+      "nominal": "1024/1024"
+     },
+     "nan_worlds": 0,
+     "overflow_worlds": 0,
+     "wall_s": 2.5,
+     "ok": true,
+     "max_sag_mm": -0.06,
+     "max_part_offset_mm": 0.17
+    }
+   },
+   "chair": {
+    "legs_hand": {
+     "modes": {
+      "nominal": "341/512",
+      "weak": "256/256",
+      "yaw": "256/256"
+     },
+     "nan_worlds": 0,
+     "overflow_worlds": 0,
+     "wall_s": 21.6,
+     "ok": false,
+     "failed": [
+      {
+       "world": 0,
+       "part": 0,
+       "mode": "nominal",
+       "leg": 3.0,
+       "socket": 3.0,
+       "yaw_deg": -3.995,
+       "tilt_deg": 1.178,
+       "push_n": 58.357,
+       "slide_mm": 18.829,
+       "engaged": 3.0
+      },
+      {
+       "world": 1,
+       "part": 0,
+       "mode": "nominal",
+       "leg": 2.0,
+       "socket": 3.0,
+       "yaw_deg": 6.882,
+       "tilt_deg": 0.532,
+       "push_n": 49.128,
+       "slide_mm": 2.781,
+       "engaged": 2.0
+      },
+      {
+       "world": 5,
+       "part": 0,
+       "mode": "nominal",
+       "leg": 0.0,
+       "socket": 0.0,
+       "yaw_deg": 7.575,
+       "tilt_deg": 1.536,
+       "push_n": 49.337,
+       "slide_mm": 5.174,
+       "engaged": 0.0
+      },
+      {
+       "world": 10,
+       "part": 0,
+       "mode": "nominal",
+       "leg": 2.0,
+       "socket": 0.0,
+       "yaw_deg": 2.698,
+       "tilt_deg": 1.693,
+       "push_n": 37.772,
+       "slide_mm": 1.544,
+       "engaged": 2.0
+      },
+      {
+       "world": 12,
+       "part": 0,
+       "mode": "nominal",
+       "leg": 2.0,
+       "socket": 2.0,
+       "yaw_deg": -6.089,
+       "tilt_deg": 1.258,
+       "push_n": 51.85,
+       "slide_mm": 1.715,
+       "engaged": 2.0
+      }
+     ]
+    },
+    "legs_hammer": {
+     "modes": {
+      "nominal": "512/512",
+      "weak_then_hammer": "256/256",
+      "yaw": "255/256"
+     },
+     "nan_worlds": 1,
+     "overflow_worlds": 0,
+     "wall_s": 15.2,
+     "ok": false,
+     "failed": [
+      {
+       "world": 1019,
+       "part": 0,
+       "mode": "yaw",
+       "leg": 3.0,
+       "socket": 2.0,
+       "yaw_deg": 203.713,
+       "tilt_deg": 0.085,
+       "push_n": 56.15,
+       "slide_mm": NaN,
+       "engaged": -1.0
+      }
+     ]
+    },
+    "caps": {
+     "modes": {
+      "nominal": "2043/2048",
+      "weak": "246/2048"
+     },
+     "nan_worlds": 0,
+     "overflow_worlds": 0,
+     "wall_s": 11.4,
+     "ok": false,
+     "failed": [
+      {
+       "world": 88,
+       "part": 0,
+       "mode": "nominal",
+       "push_n": 24.228,
+       "tilt_deg": 1.63,
+       "slide_mm": 5.143,
+       "engaged": 3.0
+      },
+      {
+       "world": 426,
+       "part": 2,
+       "mode": "nominal",
+       "push_n": 25.662,
+       "tilt_deg": 0.882,
+       "slide_mm": 8.42,
+       "engaged": 1.0
+      },
+      {
+       "world": 473,
+       "part": 3,
+       "mode": "nominal",
+       "push_n": 25.472,
+       "tilt_deg": 1.976,
+       "slide_mm": 4.675,
+       "engaged": 2.0
+      },
+      {
+       "world": 498,
+       "part": 0,
+       "mode": "nominal",
+       "push_n": 24.031,
+       "tilt_deg": 1.41,
+       "slide_mm": 7.654,
+       "engaged": 1.0
+      },
+      {
+       "world": 509,
+       "part": 1,
+       "mode": "nominal",
+       "push_n": 24.313,
+       "tilt_deg": 1.763,
+       "slide_mm": 6.724,
+       "engaged": 0.0
+      }
+     ]
+    },
+    "backrest": {
+     "modes": {
+      "nominal": "352/512",
+      "weak": "122/256",
+      "yaw": "256/256"
+     },
+     "nan_worlds": 0,
+     "overflow_worlds": 0,
+     "wall_s": 29.0,
+     "ok": false,
+     "failed": [
+      {
+       "world": 4,
+       "part": 0,
+       "mode": "nominal",
+       "yaw_deg": -0.347,
+       "tilt_deg": 1.831,
+       "push_n": 51.072,
+       "slide_mm": 3.464,
+       "engaged": 0.0
+      },
+      {
+       "world": 5,
+       "part": 0,
+       "mode": "nominal",
+       "yaw_deg": 0.227,
+       "tilt_deg": 0.158,
+       "push_n": 53.26,
+       "slide_mm": 2.166,
+       "engaged": 0.0
+      },
+      {
+       "world": 7,
+       "part": 0,
+       "mode": "nominal",
+       "yaw_deg": -0.381,
+       "tilt_deg": 1.196,
+       "push_n": 38.217,
+       "slide_mm": 33.32,
+       "engaged": 0.0
+      },
+      {
+       "world": 8,
+       "part": 0,
+       "mode": "nominal",
+       "yaw_deg": -0.501,
+       "tilt_deg": 0.331,
+       "push_n": 59.691,
+       "slide_mm": -0.009,
+       "engaged": 0.0
+      },
+      {
+       "world": 16,
+       "part": 0,
+       "mode": "nominal",
+       "yaw_deg": 0.57,
+       "tilt_deg": 1.293,
+       "push_n": 54.914,
+       "slide_mm": 25.18,
+       "engaged": 0.0
+      }
+     ]
+    },
+    "stand": {
+     "modes": {
+      "nominal": "1024/1024"
+     },
+     "nan_worlds": 0,
+     "overflow_worlds": 0,
+     "wall_s": 9.9,
+     "ok": true
+    },
+    "load": {
+     "modes": {
+      "nominal": "1024/1024"
+     },
+     "nan_worlds": 0,
+     "overflow_worlds": 0,
+     "wall_s": 17.6,
+     "ok": true,
+     "max_sag_mm": 2.47,
+     "max_part_offset_mm": 0.42
+    },
+    "pull": {
+     "modes": {
+      "nominal": "1024/1024"
+     },
+     "nan_worlds": 0,
+     "overflow_worlds": 0,
+     "wall_s": 11.5,
+     "ok": true,
+     "max_sag_mm": -0.04,
+     "max_part_offset_mm": 0.17
+    }
+   },
+   "table": {
+    "screw_leg": {
+     "modes": {
+      "nominal": "249/512",
+      "back": "512/512"
+     },
+     "nan_worlds": 0,
+     "overflow_worlds": 0,
+     "wall_s": 172.5,
+     "ok": false,
+     "failed": [
+      {
+       "world": 3,
+       "part": 0,
+       "mode": "nominal",
+       "push_n": 2.583,
+       "yaw_deg": 12.194,
+       "tilt_deg": 1.62,
+       "slide_mm": 10.953,
+       "engaged": 3.0,
+       "turns": 3.335
+      },
+      {
+       "world": 4,
+       "part": 0,
+       "mode": "nominal",
+       "push_n": 1.261,
+       "yaw_deg": 332.94,
+       "tilt_deg": 0.399,
+       "slide_mm": 23.392,
+       "engaged": 2.0,
+       "turns": 7.694
+      },
+      {
+       "world": 6,
+       "part": 0,
+       "mode": "nominal",
+       "push_n": 3.77,
+       "yaw_deg": 52.236,
+       "tilt_deg": 0.711,
+       "slide_mm": 5.554,
+       "engaged": 2.0,
+       "turns": 1.513
+      },
+      {
+       "world": 7,
+       "part": 0,
+       "mode": "nominal",
+       "push_n": 3.236,
+       "yaw_deg": 235.307,
+       "tilt_deg": 1.942,
+       "slide_mm": 14.087,
+       "engaged": 1.0,
+       "turns": 4.504
+      },
+      {
+       "world": 8,
+       "part": 0,
+       "mode": "nominal",
+       "push_n": 3.213,
+       "yaw_deg": 17.619,
+       "tilt_deg": 0.202,
+       "slide_mm": 0.013,
+       "engaged": -1.0,
+       "turns": 5.371
+      }
+     ]
+    },
+    "screw_top": {
+     "modes": {
+      "nominal": "227/512",
+      "back": "512/512"
+     },
+     "nan_worlds": 0,
+     "overflow_worlds": 0,
+     "wall_s": 61.9,
+     "ok": false,
+     "failed": [
+      {
+       "world": 0,
+       "part": 0,
+       "mode": "nominal",
+       "socket": 1.0,
+       "push_n": 3.783,
+       "tilt_deg": 1.137,
+       "slide_top_mm": 26.445,
+       "slide_leg_mm": 24.833,
+       "engaged": 0.0,
+       "turns": 8.98
+      },
+      {
+       "world": 2,
+       "part": 0,
+       "mode": "nominal",
+       "socket": 1.0,
+       "push_n": 2.431,
+       "tilt_deg": 1.376,
+       "slide_top_mm": 26.212,
+       "slide_leg_mm": 24.928,
+       "engaged": 0.0,
+       "turns": 9.15
+      },
+      {
+       "world": 3,
+       "part": 0,
+       "mode": "nominal",
+       "socket": 0.0,
+       "push_n": 1.071,
+       "tilt_deg": 1.223,
+       "slide_top_mm": 26.457,
+       "slide_leg_mm": 24.804,
+       "engaged": 0.0,
+       "turns": 8.795
+      },
+      {
+       "world": 5,
+       "part": 0,
+       "mode": "nominal",
+       "socket": 1.0,
+       "push_n": 3.954,
+       "tilt_deg": 1.996,
+       "slide_top_mm": 26.011,
+       "slide_leg_mm": 24.814,
+       "engaged": 0.0,
+       "turns": 8.767
+      },
+      {
+       "world": 8,
+       "part": 0,
+       "mode": "nominal",
+       "socket": 0.0,
+       "push_n": 3.446,
+       "tilt_deg": 1.497,
+       "slide_top_mm": 26.267,
+       "slide_leg_mm": 24.821,
+       "engaged": 0.0,
+       "turns": 8.801
+      }
+     ]
+    },
+    "caps": {
+     "modes": {
+      "nominal": "2043/2048",
+      "weak": "249/2048"
+     },
+     "nan_worlds": 0,
+     "overflow_worlds": 0,
+     "wall_s": 14.3,
+     "ok": false,
+     "failed": [
+      {
+       "world": 88,
+       "part": 0,
+       "mode": "nominal",
+       "push_n": 24.228,
+       "tilt_deg": 1.63,
+       "slide_mm": 4.957,
+       "engaged": 3.0
+      },
+      {
+       "world": 426,
+       "part": 2,
+       "mode": "nominal",
+       "push_n": 25.662,
+       "tilt_deg": 0.882,
+       "slide_mm": 7.926,
+       "engaged": 1.0
+      },
+      {
+       "world": 473,
+       "part": 3,
+       "mode": "nominal",
+       "push_n": 25.472,
+       "tilt_deg": 1.976,
+       "slide_mm": 4.552,
+       "engaged": 2.0
+      },
+      {
+       "world": 498,
+       "part": 0,
+       "mode": "nominal",
+       "push_n": 24.031,
+       "tilt_deg": 1.41,
+       "slide_mm": 7.427,
+       "engaged": 1.0
+      },
+      {
+       "world": 509,
+       "part": 1,
+       "mode": "nominal",
+       "push_n": 24.313,
+       "tilt_deg": 1.763,
+       "slide_mm": 6.637,
+       "engaged": 0.0
+      }
+     ]
+    },
+    "stand": {
+     "modes": {
+      "nominal": "1024/1024"
+     },
+     "nan_worlds": 0,
+     "overflow_worlds": 0,
+     "wall_s": 22.3,
+     "ok": true
+    },
+    "load": {
+     "modes": {
+      "nominal": "1024/1024"
+     },
+     "nan_worlds": 0,
+     "overflow_worlds": 0,
+     "wall_s": 6.4,
+     "ok": true,
+     "max_sag_mm": 2.33,
+     "max_part_offset_mm": 0.29
+    },
+    "pull": {
+     "modes": {
+      "nominal": "1024/1024"
+     },
+     "nan_worlds": 0,
+     "overflow_worlds": 0,
+     "wall_s": 6.0,
+     "ok": true,
+     "max_sag_mm": -0.05,
+     "max_part_offset_mm": 0.32
+    }
+   }
+  }
+ },
+ "final": {
+  "commit": "551d352c2eece782689e9b328e0d70a17ab99e07",
+  "run": "d_3457518",
+  "products": {
+   "stool": {
+    "legs": {
+     "modes": {
+      "nominal": "512/512",
+      "weak": "256/256",
+      "yaw": "256/256"
+     },
+     "nan_worlds": 0,
+     "overflow_worlds": 0,
+     "rows_peak": 361,
+     "wall_s": 17.1,
+     "ok": true
+    },
+    "stand": {
+     "modes": {
+      "nominal": "1024/1024"
+     },
+     "nan_worlds": 0,
+     "overflow_worlds": 0,
+     "rows_peak": 88,
+     "wall_s": 6.8,
+     "ok": true
+    },
+    "load": {
+     "modes": {
+      "nominal": "1024/1024"
+     },
+     "nan_worlds": 0,
+     "overflow_worlds": 0,
+     "rows_peak": 664,
+     "wall_s": 7.1,
+     "ok": true,
+     "max_sag_mm": 0.64,
+     "max_part_offset_mm": 0.23
+    },
+    "pull": {
+     "modes": {
+      "nominal": "1024/1024"
+     },
+     "nan_worlds": 0,
+     "overflow_worlds": 0,
+     "rows_peak": 664,
+     "wall_s": 2.9,
+     "ok": true,
+     "max_sag_mm": -0.06,
+     "max_part_offset_mm": 0.17
+    }
+   },
+   "chair": {
+    "legs_hand": {
+     "modes": {
+      "nominal": "512/512",
+      "weak": "256/256",
+      "yaw": "256/256"
+     },
+     "nan_worlds": 0,
+     "overflow_worlds": 0,
+     "rows_peak": 284,
+     "wall_s": 12.7,
+     "ok": true
+    },
+    "legs_hammer": {
+     "modes": {
+      "nominal": "512/512",
+      "weak_then_hammer": "256/256",
+      "yaw": "254/256"
+     },
+     "nan_worlds": 2,
+     "overflow_worlds": 0,
+     "rows_peak": 786,
+     "wall_s": 17.2,
+     "ok": false,
+     "failed": [
+      {
+       "world": 595,
+       "part": 0,
+       "mode": "yaw",
+       "leg": 3.0,
+       "socket": 2.0,
+       "yaw_deg": 170.453,
+       "tilt_deg": 0.343,
+       "push_n": 48.537,
+       "slide_mm": NaN,
+       "engaged": -1.0
+      },
+      {
+       "world": 921,
+       "part": 0,
+       "mode": "yaw",
+       "leg": 3.0,
+       "socket": 2.0,
+       "yaw_deg": 22.773,
+       "tilt_deg": 0.045,
+       "push_n": 47.009,
+       "slide_mm": NaN,
+       "engaged": -1.0
+      }
+     ]
+    },
+    "caps": {
+     "modes": {
+      "nominal": "2048/2048",
+      "weak": "2048/2048"
+     },
+     "nan_worlds": 0,
+     "overflow_worlds": 0,
+     "rows_peak": 1372,
+     "wall_s": 9.3,
+     "ok": true
+    },
+    "backrest": {
+     "modes": {
+      "nominal": "512/512",
+      "weak": "256/256",
+      "yaw": "256/256"
+     },
+     "nan_worlds": 0,
+     "overflow_worlds": 0,
+     "rows_peak": 1411,
+     "wall_s": 31.3,
+     "ok": true
+    },
+    "stand": {
+     "modes": {
+      "nominal": "1024/1024"
+     },
+     "nan_worlds": 0,
+     "overflow_worlds": 0,
+     "rows_peak": 1320,
+     "wall_s": 14.9,
+     "ok": true
+    },
+    "load": {
+     "modes": {
+      "nominal": "1024/1024"
+     },
+     "nan_worlds": 0,
+     "overflow_worlds": 0,
+     "rows_peak": 2874,
+     "wall_s": 24.0,
+     "ok": true,
+     "max_sag_mm": 2.47,
+     "max_part_offset_mm": 0.42
+    },
+    "pull": {
+     "modes": {
+      "nominal": "1024/1024"
+     },
+     "nan_worlds": 0,
+     "overflow_worlds": 0,
+     "rows_peak": 2874,
+     "wall_s": 12.4,
+     "ok": true,
+     "max_sag_mm": -0.04,
+     "max_part_offset_mm": 0.17
+    }
+   },
+   "table": {
+    "screw_leg": {
+     "modes": {
+      "nominal": "512/512",
+      "back": "512/512"
+     },
+     "nan_worlds": 0,
+     "overflow_worlds": 0,
+     "rows_peak": 300,
+     "wall_s": 69.6,
+     "ok": true
+    },
+    "screw_top": {
+     "modes": {
+      "nominal": "512/512",
+      "back": "512/512"
+     },
+     "nan_worlds": 0,
+     "overflow_worlds": 0,
+     "rows_peak": 2431,
+     "wall_s": 91.7,
+     "ok": true
+    },
+    "caps": {
+     "modes": {
+      "nominal": "2048/2048",
+      "weak": "2048/2048"
+     },
+     "nan_worlds": 0,
+     "overflow_worlds": 0,
+     "rows_peak": 1304,
+     "wall_s": 9.4,
+     "ok": true
+    },
+    "stand": {
+     "modes": {
+      "nominal": "1024/1024"
+     },
+     "nan_worlds": 0,
+     "overflow_worlds": 0,
+     "rows_peak": 1372,
+     "wall_s": 13.6,
+     "ok": true
+    },
+    "load": {
+     "modes": {
+      "nominal": "1024/1024"
+     },
+     "nan_worlds": 0,
+     "overflow_worlds": 0,
+     "rows_peak": 1372,
+     "wall_s": 6.9,
+     "ok": true,
+     "max_sag_mm": 2.33,
+     "max_part_offset_mm": 0.29
+    },
+    "pull": {
+     "modes": {
+      "nominal": "1024/1024"
+     },
+     "nan_worlds": 0,
+     "overflow_worlds": 0,
+     "rows_peak": 1372,
+     "wall_s": 6.5,
+     "ok": true,
+     "max_sag_mm": -0.05,
+     "max_part_offset_mm": 0.32
+    }
+   },
+   "table_round": {
+    "screw_leg": {
+     "modes": {
+      "nominal": "512/512",
+      "back": "512/512"
+     },
+     "nan_worlds": 0,
+     "overflow_worlds": 0,
+     "rows_peak": 369,
+     "wall_s": 52.0,
+     "ok": true
+    },
+    "screw_top": {
+     "modes": {
+      "nominal": "512/512",
+      "back": "512/512"
+     },
+     "nan_worlds": 0,
+     "overflow_worlds": 0,
+     "rows_peak": 2499,
+     "wall_s": 77.2,
+     "ok": true
+    },
+    "caps": {
+     "modes": {
+      "nominal": "2560/2560",
+      "weak": "2560/2560"
+     },
+     "nan_worlds": 0,
+     "overflow_worlds": 0,
+     "rows_peak": 1622,
+     "wall_s": 12.4,
+     "ok": true
+    },
+    "stand": {
+     "modes": {
+      "nominal": "1024/1024"
+     },
+     "nan_worlds": 0,
+     "overflow_worlds": 0,
+     "rows_peak": 1712,
+     "wall_s": 18.8,
+     "ok": true
+    },
+    "load": {
+     "modes": {
+      "nominal": "1024/1024"
+     },
+     "nan_worlds": 0,
+     "overflow_worlds": 0,
+     "rows_peak": 1712,
+     "wall_s": 9.2,
+     "ok": true,
+     "max_sag_mm": 1.84,
+     "max_part_offset_mm": 0.23
+    },
+    "pull": {
+     "modes": {
+      "nominal": "1024/1024"
+     },
+     "nan_worlds": 0,
+     "overflow_worlds": 0,
+     "rows_peak": 1712,
+     "wall_s": 8.9,
+     "ok": true,
+     "max_sag_mm": -0.03,
+     "max_part_offset_mm": 0.3
+    }
+   }
+  }
+ },
+ "utter_stool": {
+  "commit": "adf126a388df66de99baae6c8d51fff1cec7fbc1",
+  "run": "c_3457518",
+  "load_N": 343,
+  "G2": {
+   "seated_fraction": 0.9990234375,
+   "nworld": 1024,
+   "ctrl": "hand",
+   "by_time_s": 8.0,
+   "seated_by_time": 1023,
+   "seated_at_end": 1024,
+   "seconds": 10.0,
+   "nan": false,
+   "steps_per_s": 95567.79314235273,
+   "wall_s": 107.1490683555603,
+   "median_turns_seated": 4.436246395111084
+  },
+  "G3": {
+   "nworld": 256,
+   "seat_mm": 22.0,
+   "max_depth_loss_mm": 0.8350505828857422,
+   "max_unscrew_deg": 0.9165633320808411,
+   "stand_ok_fraction": 1.0,
+   "seated_after_screw_fraction": 1.0,
+   "worst_world": 144,
+   "finite": true,
+   "overflow_worlds": 0,
+   "wall_s": 2620.1
+  }
+ },
+ "speed": {
+  "commit": "adf126a388df66de99baae6c8d51fff1cec7fbc1",
+  "run": "c_3457518",
+  "runs": [
+   {
+    "product": "mammut_chair",
+    "nworld": 1024,
+    "steps_per_s": 207113,
+    "warp_peak_gb": 3.36,
+    "contacts_per_world": 204.0,
+    "bodies": 28,
+    "shapes": 162,
+    "nan_worlds": 0,
+    "overflow_worlds": 0,
+    "rows_peak": 1320,
+    "ok": true
+   },
+   {
+    "product": "mammut_chair",
+    "nworld": 4096,
+    "steps_per_s": 211111,
+    "warp_peak_gb": 13.45,
+    "contacts_per_world": 204.0,
+    "bodies": 28,
+    "shapes": 162,
+    "nan_worlds": 0,
+    "overflow_worlds": 0,
+    "rows_peak": 1320,
+    "ok": true
+   },
+   {
+    "product": "mammut_stool",
+    "nworld": 1024,
+    "steps_per_s": 968379,
+    "warp_peak_gb": 2.45,
+    "contacts_per_world": 8.0,
+    "bodies": 13,
+    "shapes": 86,
+    "nan_worlds": 0,
+    "overflow_worlds": 0,
+    "rows_peak": 88,
+    "ok": true
+   },
+   {
+    "product": "mammut_stool",
+    "nworld": 4096,
+    "steps_per_s": 1255662,
+    "warp_peak_gb": 9.81,
+    "contacts_per_world": 8.0,
+    "bodies": 13,
+    "shapes": 86,
+    "nan_worlds": 0,
+    "overflow_worlds": 0,
+    "rows_peak": 88,
+    "ok": true
+   },
+   {
+    "product": "mammut_table",
+    "nworld": 1024,
+    "steps_per_s": 115838,
+    "warp_peak_gb": 4.24,
+    "contacts_per_world": 208.0,
+    "bodies": 37,
+    "shapes": 258,
+    "nan_worlds": 0,
+    "overflow_worlds": 0,
+    "rows_peak": 1372,
+    "ok": true
+   },
+   {
+    "product": "mammut_table_round",
+    "nworld": 1024,
+    "steps_per_s": 83651,
+    "warp_peak_gb": 4.71,
+    "contacts_per_world": 260.0,
+    "bodies": 46,
+    "shapes": 317,
+    "nan_worlds": 0,
+    "overflow_worlds": 0,
+    "rows_peak": 1712,
+    "ok": true
+   }
+  ],
+  "out_of_memory": [
+   "mammut_table 4096",
+   "mammut_table_round 4096"
+  ]
+ }
+}

@@ -72,6 +72,18 @@ jobs:
             cmd: python tests/newton/spike_helical_weld.py --device cpu --log bench/results/ci_spike_helical.json
           - name: newton-helical-primitive
             cmd: python tests/newton/test_helical_cpu.py --device cpu --log bench/results/ci_helical.json
+          - name: newton-utter-stool
+            cmd: python tests/newton/test_utter_stool_cpu.py --log bench/results/ci_utter_stool.json
+          - name: newton-couple
+            cmd: python tests/newton/test_couple_cpu.py --log bench/results/ci_couple.json
+          - name: newton-mammut-stool
+            cmd: python tests/newton/test_mammut_cpu.py --product mammut_stool --log bench/results/ci_mammut_stool.json
+          - name: newton-mammut-chair
+            cmd: python tests/newton/test_mammut_cpu.py --product mammut_chair --log bench/results/ci_mammut_chair.json
+          - name: newton-mammut-table
+            cmd: python tests/newton/test_mammut_cpu.py --product mammut_table --log bench/results/ci_mammut_table.json
+          - name: newton-mammut-table-round
+            cmd: python tests/newton/test_mammut_cpu.py --product mammut_table_round --log bench/results/ci_mammut_table_round.json
     name: ${{ matrix.test.name }}
     steps:
       - uses: actions/checkout@v4

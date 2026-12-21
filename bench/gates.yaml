@@ -120,4 +120,10 @@ gates:
 cpu_ci:
   - "python tests/test_convex_thread.py --engine cpu"
   - "python tests/test_flip.py"
+  - "python tests/newton/test_utter_stool_cpu.py --log bench/results/ci_utter_stool.json"
+  - "python tests/newton/test_couple_cpu.py --log bench/results/ci_couple.json"
+  - "python tests/newton/test_mammut_cpu.py --product mammut_stool --log bench/results/ci_mammut_stool.json"
+  - "python tests/newton/test_mammut_cpu.py --product mammut_chair --log bench/results/ci_mammut_chair.json"
+  - "python tests/newton/test_mammut_cpu.py --product mammut_table --log bench/results/ci_mammut_table.json"
+  - "python tests/newton/test_mammut_cpu.py --product mammut_table_round --log bench/results/ci_mammut_table_round.json"
   - "python -m fad_sim.scene.test_scene_cpu   # W2, stub robot; --isaaclab adds the Isaac Lab task"

@@ -25,7 +25,8 @@ import warp as wp
 
 import newton
 
-from ..assets.utter import MASK_DOMAIN, UtterHandles, add_utter, ensure_mujoco_attributes, load_params, mj_attrs, shape_cfg
+from ..assets.utter import (MASK_DOMAIN, UtterHandles, add_utter, ensure_mujoco_attributes, load_params, mj_attrs,
+                            shape_cfg, socket_xy)
 from ..assets.hull import convex_hull
 
 THREAD_BIT = 8
@@ -158,19 +159,17 @@ def add_convex_threads(builder: newton.ModelBuilder, h: UtterHandles, *, seg_deg
                 leg, xform=wp.transform(wp.vec3(0.0, 0.0, z_stub + z), zq(th)), mesh=mesh, cfg=cfg,
                 label=L(lbl), custom_attributes=attrs)
         counts[f"leg{j}"] = len(poses)
-    bx, by = p["boss_xy"]
-    corners = [(1, 1), (-1, 1), (-1, -1), (1, -1)]
-    for k, (sx, sy) in enumerate(corners):
+    for k, (sx, sy) in enumerate(socket_xy(p)):
         if sockets is not None and k not in sockets:
             continue
-        # socket k sits at (sx*bx, sy*by, -boss_h) in the top frame; its +z (into the socket) is the top's +z.
+        # socket k sits at (sx, sy, -boss_h) in the top frame; its +z (into the socket) is the top's +z.
         # Female helix half a pitch from the male one so the ridges interleave at zero relative yaw.
         poses = helix_poses(pitch, seg, pr["a"], 0.0, p["sock_depth"], pitch / 2)
         for i, (z, th) in enumerate(poses):
             mesh = meshes["female_end"] if lead and i == 0 else meshes["female"]
             lbl = f"sock{k}_thr{i}"
             h.shapes[lbl] = builder.add_shape_convex_hull(
-                h.top, xform=wp.transform(wp.vec3(sx * bx, sy * by, -p["boss_h"] + z), zq(th)), mesh=mesh,
+                h.top, xform=wp.transform(wp.vec3(sx, sy, -p["boss_h"] + z), zq(th)), mesh=mesh,
                 cfg=cfg, label=L(lbl), custom_attributes=attrs)
         counts[f"socket{k}"] = len(poses)
     return dict(profile=pr, pieces=counts)

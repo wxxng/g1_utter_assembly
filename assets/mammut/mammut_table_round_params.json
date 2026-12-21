@@ -1,0 +1,65 @@
+{
+ "_source": "IKEA product page (dia 85 cm, H 48 cm; packages: top dia 87 x 5 cm 4.12 kg, legs 82 x 10 x 10 cm 1.53 kg), fetched 2026-12-20. Screw #115908 as mammut_table (same part number in AA-62561-6). Everything else is estimated (no CAD). docs/furniture.md",
+ "product": "mammut_table_round",
+ "joint": "screw",
+ "top_shape": "round",
+ "H": 0.48,
+ "slab_t": 0.05,
+ "mass_top": 3.85,
+ "n_legs": 5,
+ "sock_z": -0.05,
+ "splay_deg": 0.0,
+ "leg_profile": [
+  [
+   0.02,
+   0.0
+  ],
+  [
+   0.023,
+   0.006
+  ],
+  [
+   0.025,
+   0.08
+  ],
+  [
+   0.028,
+   0.25
+  ],
+  [
+   0.031,
+   0.425
+  ]
+ ],
+ "leg_body_len": 0.425,
+ "peg_len": 0.0,
+ "boss_r": 0.032,
+ "mass_leg": 0.27,
+ "seat_gap": 0.0002,
+ "screw": {
+  "pitch": 0.003,
+  "r_core": 0.003,
+  "r_crest": 0.004,
+  "clear": 0.0005,
+  "len_hi": 0.027,
+  "len_lo": 0.025,
+  "hex_t": 0.006,
+  "hex_r": 0.0075,
+  "mass": 0.025,
+  "thread_friction": 0.01,
+  "inertia_floor": 1e-05
+ },
+ "cap": {
+  "stub_r": 0.018,
+  "stub_len": 0.01,
+  "r_out": 0.0225,
+  "h": 0.014,
+  "bottom_t": 0.004,
+  "clear": 0.0005,
+  "mass": 0.01,
+  "press_force": 20.0
+ },
+ "top_r": 0.425,
+ "leg_r": 0.32,
+ "leg_phase_deg": 90.0
+}

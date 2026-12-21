@@ -48,6 +48,11 @@ def meta(device):
                 mujoco=mujoco.__version__, mujoco_warp=mjw, slurm_job=os.environ.get("SLURM_JOB_ID"))
 
 
+def product(a):
+    from ..assets.utter import load_product
+    return load_product(a.product) if a.product != "utter" else None
+
+
 def g0(a):
     from .screw import build_batch, run_screw
     n = a.nworld
@@ -144,7 +149,7 @@ def g2(a, backend=None):
     from .screw import build_batch, run_screw, seated
     n = a.nworld
     b = build_batch([(w % 4, (w + 1) % 4) for w in range(n)], [0.7 * w for w in range(n)], device=a.device,
-                    backend=backend or a.backend)
+                    backend=backend or a.backend, params=product(a))
     hand = a.ctrl == "hand"                                 # 1 rev/s: 4.4 turns take 5-7 s; the free spin takes 1-2 s
     seconds, by = a.seconds or (10.0 if hand else 6.0), 8.0 if hand else 2.0
     r = run_screw(b, seconds, ctrl=a.ctrl)
@@ -180,7 +185,7 @@ def g4(a, backend=None):
 
 def g3(a):
     from .flip import run_flip
-    r = run_flip(nworld=a.nworld, device=a.device)
+    r = run_flip(nworld=a.nworld, device=a.device, params=product(a), load=a.load)
     return {"G3": dict(max_depth_loss_mm=r["max_depth_loss_mm"], max_unscrew_deg=r["max_unscrew_deg"])}, r
 
 
@@ -211,6 +216,8 @@ if __name__ == "__main__":
     ap.add_argument("--max-worlds", type=int, default=0, help="G1: worlds per batch (default 36 x offsets)")
     ap.add_argument("--kh", type=float, default=0.0, help="hydroelastic stiffness (default sdf_mesh.HYDRO_KH)")
     ap.add_argument("--push", type=float, default=2.0, help="G4: axial push on the leg [N]")
+    ap.add_argument("--product", default="utter", choices=["utter", "utter_stool"], help="G2 / G3: which UTTER product")
+    ap.add_argument("--load", type=float, default=0.0, help="G3: weight on the standing piece for its last second [N]")
     ap.add_argument("--npz", default="", help="G4: save depth, turns and penetration over time")
     ap.add_argument("--dt", type=float, default=0.001, help="physics time step [s] (convex threads need 1 ms)")
     ap.add_argument("--phase-gate", default=True, action=argparse.BooleanOptionalAction,

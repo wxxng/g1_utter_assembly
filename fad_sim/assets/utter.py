@@ -34,6 +34,11 @@ from .hull import convex_hull
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PARAMS_JSON = os.path.join(ROOT, "assets", "utter", "utter_params.json")
+# Products built by add_utter (threaded legs screwed into corner bosses). Sizes: docs/furniture.md.
+PRODUCTS = {
+    "utter_table": PARAMS_JSON,
+    "utter_stool": os.path.join(ROOT, "assets", "utter_stool", "utter_stool_params.json"),
+}
 NSEG = 16                     # boxes in the bore wall ring of each boss (g1_utter/asset.py)
 
 # MuJoCo defaults of utter.xml (<default><geom friction="0.6 0.01 0.001" solref="0.004 1" condim="4"/>)
@@ -48,12 +53,37 @@ MJ_DEFAULT_SOLIMP = (0.9, 0.95, 0.001, 0.5, 2.0)
 MASK_DOMAIN = 7001
 
 
+CORNERS = ((1, 1), (-1, 1), (-1, -1), (1, -1))     # socket k sits at (sx * boss_xy[0], sy * boss_xy[1])
+
+
 def load_params(path: str = PARAMS_JSON, **overrides) -> dict:
     with open(path) as f:
         p = json.load(f)
     p.update(overrides)
     p["leg_len"] = p["H"] - p["boss_h"]
     return p
+
+
+def load_product(name: str, **overrides) -> dict:
+    """Params of a product in PRODUCTS, e.g. load_product("utter_stool")."""
+    p = load_params(PRODUCTS[name], **overrides)
+    p["product"] = name
+    return p
+
+
+def socket_xy(p: dict) -> list[tuple[float, float]]:
+    """(x, y) of each socket in the top frame, in socket order k = 0, 1, ... (one leg per socket)."""
+    bx, by = p["boss_xy"]
+    return [(sx * bx, sy * by) for sx, sy in CORNERS]
+
+
+def n_legs(p: dict) -> int:
+    return len(socket_xy(p))
+
+
+def socket_local_xforms(p: dict) -> list[wp.transform]:
+    """Socket frames in the top frame: at the mouth, +z into the socket (= +z of the top)."""
+    return [wp.transform(wp.vec3(x, y, -p["boss_h"]), wp.quat_identity()) for x, y in socket_xy(p)]
 
 
 def quat_axis_angle(axis, angle) -> wp.quat:
@@ -210,11 +240,11 @@ def add_utter(builder: newton.ModelBuilder, params: dict | None = None, *, groun
     top_inertia = np.round(top_inertia, 5)            # utter.xml writes them with %.5f
     if top_xform is None:
         top_xform = wp.transform(wp.vec3(0.0, 0.0, 0.0005), mj_quat_to_wp((0, 1, 0, 0)))
-    corners = [(1, 1), (-1, 1), (-1, -1), (1, -1)]
     bx, by = p["boss_xy"]
-    sock_pos = [np.array([sx * bx, sy * by, -p["boss_h"]]) for sx, sy in corners]
+    sock_pos = [np.array([x, y, -p["boss_h"]]) for x, y in socket_xy(p)]
     lumped = [] if followers else [(SOCKET_MASS, c, np.diag([SOCKET_I] * 3)) for c in sock_pos]
-    mass, com, inertia = lump_inertia([(p["mass_top"], np.array([0.0, 0.0, -0.012]), np.diag(top_inertia))] + lumped)
+    top_com = np.array([0.0, 0.0, p.get("top_com_z", -0.012)])
+    mass, com, inertia = lump_inertia([(p["mass_top"], top_com, np.diag(top_inertia))] + lumped)
     h.top = builder.add_link(xform=top_xform, mass=mass, com=wp.vec3(*com), inertia=wp.mat33(*inertia.flatten()),
                              label=L("top"), lock_inertia=True)
     joints = [builder.add_joint_free(h.top, label=L("top_free"))]
@@ -240,8 +270,7 @@ def add_utter(builder: newton.ModelBuilder, params: dict | None = None, *, groun
                   cfg, mj_attrs(), hx=d - p["boss_r"], hy=0.003, hz=rib_h / 2)
     ring_t = p["boss_r"] - p["sock_r"]
     seg_w = 2 * p["boss_r"] * math.tan(math.pi / NSEG)
-    for k, (sx, sy) in enumerate(corners):
-        cx, cy = sx * bx, sy * by
+    for k, (cx, cy) in enumerate(socket_xy(p)):
         zb = -p["boss_h"]
         zc = zb + p["sock_depth"]
         h_solid = -p["plate_t"] - zc
@@ -264,15 +293,16 @@ def add_utter(builder: newton.ModelBuilder, params: dict | None = None, *, groun
     shaft = hull_mesh(cone_points(p["leg_r_foot"], p["leg_r_top"], p["leg_len"]))
     z0 = p["leg_len"]
     lcfg = shape_cfg(builder, friction=LEG_FRICTION)
-    for k in range(4):
+    rest_x, rest_y0, rest_dy = p.get("leg_rest", (-0.22, 0.30, 0.065))   # legs lying side by side on the floor
+    leg_inertia = np.diag(p.get("leg_inertia", (0.0018, 0.0018, 0.00003)))
+    for k in range(n_legs(p)):
         if leg_xforms is not None:
             x = leg_xforms[k]
         else:
-            x = wp.transform(wp.vec3(-0.22, round(0.30 + 0.065 * k, 3), p["collar_r"] + 0.001),
+            x = wp.transform(wp.vec3(rest_x, round(rest_y0 + rest_dy * k, 3), p["collar_r"] + 0.001),
                              quat_axis_angle((0, 1, 0), math.pi / 2))
         b = builder.add_body(xform=x, mass=p["mass_leg"], com=wp.vec3(0.0, 0.0, round(p["leg_len"] * 0.55, 4)),
-                             inertia=wp.mat33(*np.diag([0.0018, 0.0018, 0.00003]).flatten()), label=L(f"leg{k}"),
-                             lock_inertia=True)
+                             inertia=wp.mat33(*leg_inertia.flatten()), label=L(f"leg{k}"), lock_inertia=True)
         h.legs.append(b)
         add_shape("convex_hull", b, f"leg{k}_shaft", tf((0, 0, 0)), lcfg, mj_attrs(condim=6), mesh=shaft)
         add_shape("cylinder", b, f"leg{k}_collar", tf((0, 0, z0 + p["collar_t"] / 2)), lcfg, mj_attrs(condim=6),
