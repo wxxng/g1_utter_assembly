@@ -181,6 +181,12 @@ def short_label(name: str) -> str:
     return name.replace("\\", "/").rsplit("/", 1)[-1]
 
 
+def actuated_labels(model) -> list[str]:
+    """Labels of the joints with a servo in a finalized Newton model, all worlds."""
+    ke, start = model.joint_target_ke.numpy(), model.joint_qd_start.numpy()
+    return [n for i, n in enumerate(model.joint_label) if start[i + 1] > start[i] and ke[start[i]] > 0]
+
+
 _robot_dir: str | None = None
 _pelvis_z: dict[str, float] = {}
 

@@ -36,6 +36,9 @@ from newton import JointTargetMode
 
 from . import g1_sharpa as gs
 
+# Contact space per world. Four seated legs need up to 2069 broadphase pairs (G3, bench/results/g0_g2_g3_gpu_2026-12-20.json);
+# MJWarp drops contacts over the limit with only a warning.
+NCONMAX, NJMAX = 3072, 6144
 EFFORT_UNLIMITED = 1.0e6   # robot.build: forcelimited=False; Newton always writes a forcerange
 G6_REFERENCE = 105000.0    # physics steps/s, MJWarp, full G1 scene, 1024 worlds (bench/gates.yaml)
 
@@ -227,12 +230,12 @@ def make_solver(model, dt=0.001, use_mujoco_cpu=False, nconmax=None, njmax=None,
     """Solver settings.
 
     With W1's convex-thread table: W1's make_solver (SOLVER_KW: implicitfast, elliptic, impratio 10,
-    nconmax / njmax 1024, multiccd; CPU midphase off, see W1). Otherwise the reference scene's
+    multiccd; CPU midphase off, see W1) with NCONMAX / NJMAX. Otherwise the reference scene's
     options: implicitfast, pyramidal cone, Newton solver.
     """
     if utter == "fad_sim.convex":
         from fad_sim.thread.convex import make_solver as w1_make_solver
-        kw = {k: v for k, v in (("nconmax", nconmax), ("njmax", njmax), ("save_to_mjcf", save_to_mjcf)) if v}
+        kw = dict(nconmax=nconmax or NCONMAX, njmax=njmax or NJMAX, **(dict(save_to_mjcf=save_to_mjcf) if save_to_mjcf else {}))
         return w1_make_solver(model, cpu=use_mujoco_cpu, **kw)
     return newton.solvers.SolverMuJoCo(
         model, use_mujoco_cpu=use_mujoco_cpu, integrator="implicitfast", cone="pyramidal", solver="newton",
@@ -240,8 +243,11 @@ def make_solver(model, dt=0.001, use_mujoco_cpu=False, nconmax=None, njmax=None,
 
 
 def run(robot_mjcf, worlds, steps, dt=0.001, device=None, utter="auto", use_mujoco_cpu=None, graph=True,
-        nconmax=None, njmax=None, warmup=10):
-    """Step the scene with zero action (targets at home) and time it. Returns a result dict."""
+        nconmax=None, njmax=None, warmup=10, wiggle=0.0, seed=0):
+    """Step the scene with zero action (targets at home) and time it. Returns a result dict.
+
+    wiggle: every 0.5 s send each actuated joint to home + uniform(+-wiggle) * its range, clipped to the range
+    (a stability check, not a speed measurement)."""
     device = device or wp.get_preferred_device()
     # MuJoCo CPU handles one world only; more worlds on a CPU device run MJWarp kernels on the CPU
     cpu = (str(device).startswith("cpu") and worlds == 1) if use_mujoco_cpu is None else use_mujoco_cpu
@@ -270,7 +276,10 @@ def run(robot_mjcf, worlds, steps, dt=0.001, device=None, utter="auto", use_mujo
         wp.synchronize()
         t = time.time()
         if g is not None:
-            for _ in range(steps // 2):
+            targets, every = _wiggle_targets(model, ctrl, worlds, wiggle, seed), max(1, int(0.25 / dt))
+            for k in range(steps // 2):
+                if wiggle and k % every == 0:
+                    targets()
                 wp.capture_launch(g)
             n = 2 * (steps // 2)
         else:
@@ -280,6 +289,7 @@ def run(robot_mjcf, worlds, steps, dt=0.001, device=None, utter="auto", use_mujo
         wp.synchronize()
         wall = time.time() - t
         q = s0.joint_q.numpy()
+        info.update(_health(model, solver, s0, ctrl, worlds, wiggle))
         res = {
             "worlds": worlds, "steps": n, "dt": dt, "device": str(device), "mujoco_cpu": cpu, "cuda_graph": g is not None,
             "init_s": round(init_s, 2), "wall_s": round(wall, 3),
@@ -300,6 +310,44 @@ def run(robot_mjcf, worlds, steps, dt=0.001, device=None, utter="auto", use_mujo
         return res, model, solver, s0
 
 
+def _wiggle_targets(model, ctrl, worlds, wiggle, seed):
+    rng = np.random.default_rng(seed)
+    home = ctrl.joint_target_q.numpy().copy()
+    qs, qds = model.joint_q_start.numpy()[:-1], model.joint_qd_start.numpy()[:-1]
+    lo, hi = model.joint_limit_lower.numpy(), model.joint_limit_upper.numpy()
+    j = np.flatnonzero(model.joint_target_ke.numpy()[np.minimum(qds, len(lo) - 1)] > 0)
+    qi, di = qs[j], qds[j]
+
+    def update():
+        t = home.copy()
+        t[qi] = np.clip(home[qi] + wiggle * rng.uniform(-1, 1, len(j)) * (hi[di] - lo[di]), lo[di], hi[di])
+        ctrl.joint_target_q.assign(t)
+    return update
+
+
+def _health(model, solver, state, ctrl, worlds, wiggle):
+    """Per-world checks at the end of a run: non-finite worlds, dropped contacts, joint tracking and part motion."""
+    q = state.joint_q.numpy().reshape(worlds, -1)
+    q0 = model.joint_q.numpy().reshape(worlds, -1)
+    ok = np.isfinite(q).all(1) & np.isfinite(state.joint_qd.numpy().reshape(worlds, -1)).all(1)
+    out = {"nan_worlds": int((~ok).sum())}
+    if solver.mjw_data is not None:
+        from fad_sim.thread.penetration import dropped_contacts
+        out["overflow_worlds"] = int(dropped_contacts(solver).sum())
+        out["contacts_last_step_per_world"] = round(float(solver.mjw_data.nacon.numpy()[0]) / worlds, 1)
+    n = len(gs.actuated_labels(model)) // worlds
+    if ok.any():
+        err = np.abs(q[ok, :n] - ctrl.joint_target_q.numpy().reshape(worlds, -1)[ok, :n])
+        out["max_joint_error_rad"] = round(float(err.max()), 4)
+        parts, parts0 = q[ok, n:].reshape(ok.sum(), -1, 7), q0[ok, n:].reshape(ok.sum(), -1, 7)
+        if parts.shape[1]:
+            d = np.linalg.norm(parts[..., :3] - parts0[..., :3], axis=-1)
+            out["max_part_shift_mm"] = [round(float(x) * 1000, 2) for x in d.max(0)]
+            out["parts_below_table_worlds"] = int((parts[..., 2] < gs.TABLE_H - 0.05).any(1).sum())
+    out["wiggle"] = wiggle
+    return out
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--worlds", type=int, default=4)
@@ -311,14 +359,16 @@ def main(argv=None):
     ap.add_argument("--out-dir", default="assets/scene_newton", help="where the robot MJCF is written (git-ignored)")
     ap.add_argument("--nconmax", type=int, default=None)
     ap.add_argument("--njmax", type=int, default=None)
+    ap.add_argument("--wiggle", type=float, default=0.0, help="random joint targets, fraction of the joint range (stability check)")
     ap.add_argument("--json", default="")
     a = ap.parse_args(argv)
     gs.set_robot_dir(a.robot_dir)
     xml = gs.export_robot_mjcf(a.out_dir, a.robot_dir)
-    res, *_ = run(xml, a.worlds, a.steps, a.dt, a.device, a.utter, nconmax=a.nconmax, njmax=a.njmax)
+    res, *_ = run(xml, a.worlds, a.steps, a.dt, a.device, a.utter, nconmax=a.nconmax, njmax=a.njmax,
+                  wiggle=a.wiggle)
     res["G6"] = {
         "physics_steps_per_s_ratio": round(res["physics_steps_per_s"] / G6_REFERENCE, 4),
-        "comparable": res["utter"] == "fad_sim.convex" and a.worlds == 1024 and a.dt == 0.001,
+        "comparable": res["utter"] == "fad_sim.convex" and not a.wiggle and a.worlds == 1024 and a.dt == 0.001,
         "note": "reference 105k = MJWarp full G1 scene with convex threads; placeholder top is not comparable",
     }
     print(json.dumps(res, indent=1))

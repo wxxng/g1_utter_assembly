@@ -148,7 +148,9 @@ def diff(ref: dict[str, JointPD], test: dict[str, JointPD], rtol=1e-6, atol=1e-9
         r, t = ref[n], test[n]
         for f in ("kp", "kd", "armature", "ctrl_lo", "ctrl_hi"):
             a, b = getattr(r, f), getattr(t, f)
-            if not (math.isinf(a) and math.isinf(b) and a == b) and not math.isclose(a, b, rel_tol=rtol, abs_tol=atol):
+            # joint ranges pass through MJCF text (6 digits), so they get a looser bound [rad]
+            tol = dict(rel_tol=rtol, abs_tol=1e-5 if f.startswith("ctrl_") else atol)
+            if not (math.isinf(a) and math.isinf(b) and a == b) and not math.isclose(a, b, **tol):
                 errs.append(f"{n}: {f} ref {a:.6g} test {b:.6g}")
         if math.isinf(r.force_limit) and not math.isinf(t.force_limit):
             if force_limit_min is None or t.force_limit < force_limit_min:
