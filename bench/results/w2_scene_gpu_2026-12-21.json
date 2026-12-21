@@ -1,0 +1,154 @@
+{
+ "date": "2026-12-21",
+ "device": "NVIDIA GeForce RTX 4090",
+ "scene": "G1 + Sharpa (real meshes, 61 joints), work table, UTTER with convex threads, legs lying on the table",
+ "note": "One run each on a shared node.",
+ "idle": {
+  "run": "w2_scene-20261221/d_3424110/G6.json",
+  "commit": "802a07a",
+  "worlds": 1024,
+  "steps": 2000,
+  "dt": 0.001,
+  "init_s": 16.25,
+  "warmup_s": 2.58,
+  "physics_steps_per_s": 217554.2,
+  "nan_worlds": 0,
+  "overflow_worlds": 0,
+  "contacts_last_step_per_world": 132.0,
+  "max_joint_error_rad": 0.0382,
+  "max_part_shift_mm": [
+   0.54,
+   10.16,
+   10.09,
+   10.09,
+   10.09
+  ],
+  "gpu_memory_peak_gb": 11.62,
+  "wiggle": 0.0
+ },
+ "idle_nccdmax_2048": {
+  "run": "w2_scene-20261221/c_3424110/ccd2048.json",
+  "commit": "23f0d38",
+  "worlds": 1024,
+  "steps": 1000,
+  "dt": 0.001,
+  "init_s": 18.19,
+  "warmup_s": 4.38,
+  "physics_steps_per_s": 215694.1,
+  "nan_worlds": 0,
+  "overflow_worlds": 0,
+  "contacts_last_step_per_world": 131.0,
+  "max_joint_error_rad": 0.0397,
+  "max_part_shift_mm": [
+   0.54,
+   10.15,
+   10.09,
+   10.17,
+   10.09
+  ],
+  "gpu_memory_peak_gb": 21.95,
+  "wiggle": 0.0
+ },
+ "wiggle_first_run": {
+  "run": "w2_scene-20261221/c_3424110/wiggle.json",
+  "commit": "23f0d38",
+  "worlds": 1024,
+  "steps": 5000,
+  "dt": 0.001,
+  "init_s": 397.85,
+  "warmup_s": 2.79,
+  "physics_steps_per_s": 128221.2,
+  "nan_worlds": 5,
+  "overflow_worlds": 0,
+  "contacts_last_step_per_world": 223.4,
+  "max_joint_error_rad": 1.747,
+  "max_part_shift_mm": [
+   12598.88,
+   19781.1,
+   7201.71,
+   7212.63,
+   5620.98
+  ],
+  "gpu_memory_peak_gb": 13.3,
+  "wiggle": 0.3
+ },
+ "divergence": [
+  {
+   "name": "base",
+   "dt": 0.001,
+   "wiggle": 0.3,
+   "worlds": 1024,
+   "nan_worlds": 11,
+   "overflow": 0,
+   "first_nan_s": [
+    2.04,
+    2.06,
+    2.12,
+    2.22,
+    2.44,
+    3.66,
+    3.66,
+    3.72,
+    4.12,
+    4.48,
+    4.56
+   ],
+   "run": "w2_scene-20261221/d_3424110/diag.json",
+   "commit": "802a07a"
+  },
+  {
+   "name": "dt0.5ms",
+   "dt": 0.0005,
+   "wiggle": 0.3,
+   "worlds": 1024,
+   "nan_worlds": 2,
+   "overflow": 0,
+   "first_nan_s": [
+    2.52,
+    2.62
+   ],
+   "run": "w2_scene-20261221/d_3424110/diag.json",
+   "commit": "802a07a"
+  },
+  {
+   "name": "wiggle0.1",
+   "dt": 0.001,
+   "wiggle": 0.1,
+   "worlds": 1024,
+   "nan_worlds": 0,
+   "overflow": 0,
+   "first_nan_s": [],
+   "run": "w2_scene-20261221/d_3424110/diag.json",
+   "commit": "802a07a"
+  }
+ ],
+ "free_leg_spin": {
+  "what": "one leg in the air, no contact, 2 s, CPU, 16 worlds; worlds that went non-finite by start speed",
+  "mjwarp_implicitfast_1ms": {
+   "50": 0,
+   "150": 8,
+   "300": 12
+  },
+  "mjwarp_implicitfast_0p5ms": {
+   "50": 0,
+   "150": 3,
+   "300": 10
+  },
+  "mjwarp_implicit_1ms": {
+   "50": 1,
+   "150": 10,
+   "300": 15
+  },
+  "mjwarp_implicitfast_1ms_damping_1e_4": {
+   "50": 0,
+   "150": 0,
+   "300": 3
+  },
+  "mujoco_cpu_implicitfast_1ms": "speed never grew, 8 directions per start speed"
+ },
+ "out_of_memory": {
+  "commit": "56a05dc",
+  "run": "w2_scene-20261221/3424110",
+  "what": "nconmax 3072 with the default naccdmax at 1024 worlds"
+ }
+}
