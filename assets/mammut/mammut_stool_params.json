@@ -19,7 +19,7 @@
  "bore_clear": 0.0005,
  "boss_r": 0.022,
  "mass_leg": 0.12,
- "press_force": 60.0,
+ "press_force": 30.0,
  "key_deg": 15.0,
  "seat_gap": 0.0002
 }

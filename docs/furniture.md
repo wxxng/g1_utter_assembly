@@ -43,7 +43,7 @@ hulls). Package weights include packaging, so part masses are set somewhat lower
 | seat | solid slab 5 cm thick, flat underside with the 4 socket holes | PDF step 1 shows a solid disc; thickness estimated from the drawing |
 | legs | 25.7 cm body + 3 cm peg (r 12.5 mm), bulb up to r 30 mm, splay 15 deg | splay from W 35 cm vs seat 30 cm |
 | sockets | radius 8.5 cm, mouth centre 4.4 cm under the surface (recessed 6 mm so the tilted bore stays inside the slab) | PDF drawing |
-| press force | 60 N to click, key +-15 deg | reviews say it needs force |
+| press force | 30 N to click (estimate, not measured; plausible range 20 to 60 N), key +-15 deg | product reviews are mixed ("easy to assemble" vs "legs take so much effort", "wiggle legs whilst pushing down"); ordinary snap connections are in the 15 to 70 N range |
 | masses | seat 0.55 kg, legs 0.12 kg | package 1.11 kg |
 
 ## MAMMUT chair
