@@ -45,6 +45,7 @@ SCREW_HAND = dict(c_tilt=0.005, k_spin=0.01, tau_max=0.1)       # a light part, 
 CAP_HAND = dict(k_tilt=0.1, c_tilt=5e-4, k_spin=5e-4, tau_max=0.1)
 NJMAX = 6144                     # a loaded chair with all four leg shoulders on the seat needs about 4100 rows
 WEAK_MM = 5.0                    # slide of a part pushed too weakly: up to 3 mm at the catch, plus the way it coasts
+BACK_WEAK_MM = 8.0               # the 0.5 kg backrest comes down with its own weight and coasts further (seat 34.8 mm)
 NCCDMAX = 256                    # convex-pair scratch per world (MJWarp allocates it at every collision pass)
 Z = wp.vec3(0.0, 0.0, 1.0)
 
@@ -303,7 +304,7 @@ def check_backrest(p, n, dev, rng):
     b.run(1.5)
     en, lk, sl = b.slots([["back"]] * n)
     M = mode[:, None]
-    ok = np.where(M == "nominal", lk == 1, np.where(M == "weak", (lk == 0) & (sl < WEAK_MM), (lk == 0) & (en < 0)))
+    ok = np.where(M == "nominal", lk == 1, np.where(M == "weak", (lk == 0) & (sl < BACK_WEAK_MM), (lk == 0) & (en < 0)))
     return dict(backrest=report(b, mode, ok, dict(yaw_deg=yaw, tilt_deg=np.degrees(d.tilt), push_n=F, slide_mm=sl, engaged=en), t0))
 
 

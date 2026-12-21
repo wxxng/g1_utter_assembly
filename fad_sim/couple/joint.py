@@ -260,7 +260,8 @@ def coupling_kernel(body_q: wp.array[wp.transform], body_qd: wp.array[wp.spatial
                 return
             release = joint_q[qsl] < gate2[1] and joint_qd[dsl] < 0.0 and slot_par[s, 5] < 0.5
         else:
-            release = joint_q[qsl] < gate2[1] and joint_qd[dhi] < 0.5
+            # only while turning out: a screw that slows down right after the catch must stay caught
+            release = joint_q[qsl] < gate2[1] and joint_qd[dhi] < -0.1
         if release:
             eq_active[w, slot_weld[s, e]] = False
             if slot_eq[s, 0] >= 0:
