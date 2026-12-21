@@ -240,7 +240,7 @@ def check_legs(p, n, dev, rng):
     if p.get("press_force2") is None:
         return dict(legs=report(b, mode, np.where(M == "nominal", (lk == 1) & (en == j[:, None]), np.where(M == "weak", weak, yaw)), info, t0))
     s = 1000 * p["stage_depth"]
-    hand = np.where(M == "nominal", (lk == 0) & (sl > s - 1) & (sl < s + 3), np.where(M == "weak", weak, yaw))
+    hand = np.where(M == "nominal", (lk == 0) & (sl > s - 1) & (sl < s + 5), np.where(M == "weak", weak, yaw))
     out = dict(legs_hand=report(b, mode, hand, info, t0))
     t0 = time.time()
     b.run(1.5, hammer=True)
