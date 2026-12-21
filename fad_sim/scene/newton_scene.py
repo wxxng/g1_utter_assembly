@@ -221,9 +221,11 @@ def build_scene(robot_mjcf: str, worlds: int, utter: str = "auto", spacing=(3.0,
     wb, info = build_world(robot_mjcf, utter)
     b = newton.ModelBuilder()
     newton.solvers.SolverMuJoCo.register_custom_attributes(b)
-    b.replicate(wb, worlds, spacing=spacing)
+    # ground first: adding a shape after replicate() expands every array-backed shape list, which took over a
+    # minute at 1024 worlds
     g = b.add_ground_plane()
     tag_collision_masks(b, [g], *WORLD_MASK, mask_domain())
+    b.replicate(wb, worlds, spacing=spacing)
     # replicate() renumbers mask domains per source builder; put every colliding shape back into one
     unify_mask_domain(b, mask_domain())
     return b.finalize(), info
