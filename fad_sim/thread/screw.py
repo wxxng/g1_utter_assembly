@@ -103,14 +103,15 @@ HELICAL_SOLVER_KW = dict(nconmax=128, njmax=384)
 
 
 def build_batch(pairs, yaws, *, device=None, backend="mujoco", solver_kw=None, template_fn=None, cpu_solver=False,
-                used_only=False, kh=None, contacts_per_world=None, dt=DT, phase_gate=True, catch=None):
+                used_only=False, kh=None, contacts_per_world=None, dt=DT, phase_gate=True, catch=None, params=None):
     """pairs[w] = (socket k, leg j); yaws[w] = leg start yaw about the socket axis [rad].
 
     used_only: thread only the pair that is screwed (all worlds must then share one pair), so the worlds carry
     one male and one female thread instead of four of each. kh: hydroelastic stiffness (newton_hydro).
     contacts_per_world: Newton pipeline contact budget per world (default 2048).
     dt: physics time step (the convex threads need 1 ms; the helical mode runs at larger steps).
-    phase_gate, catch: helical mode only (fad_sim.thread.helical.CATCH)."""
+    phase_gate, catch: helical mode only (fad_sim.thread.helical.CATCH).
+    params: product params (default the UTTER table; fad_sim.assets.utter.load_product)."""
     n = len(pairs)
     sub = {}
     if used_only:
@@ -122,12 +123,12 @@ def build_batch(pairs, yaws, *, device=None, backend="mujoco", solver_kw=None, t
     ensure_mujoco_attributes(tb)
     if template_fn is None and backend in ("newton_sdf", "newton_hydro"):
         from .sdf_mesh import HYDRO_KH, build_utter_sdf
-        h = build_utter_sdf(tb, hydroelastic=backend == "newton_hydro", kh=kh or HYDRO_KH, **sub)
+        h = build_utter_sdf(tb, hydroelastic=backend == "newton_hydro", kh=kh or HYDRO_KH, params=params, **sub)
     elif template_fn is None and backend == "helical":
         from .helical import build_utter_helical
-        h = build_utter_helical(tb, ground=False, **sub)
+        h = build_utter_helical(tb, params=params, ground=False, **sub)
     elif template_fn is None:
-        tb, h, _ = build_utter_convex(tb, ground=False, **sub)
+        tb, h, _ = build_utter_convex(tb, params=params, ground=False, **sub)
     else:
         h = template_fn(tb, backend)
     p = h.params

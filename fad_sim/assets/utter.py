@@ -34,6 +34,11 @@ from .hull import convex_hull
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 PARAMS_JSON = os.path.join(ROOT, "assets", "utter", "utter_params.json")
+# Products built by add_utter (threaded legs screwed into corner bosses). Sizes: docs/furniture.md.
+PRODUCTS = {
+    "utter_table": PARAMS_JSON,
+    "utter_stool": os.path.join(ROOT, "assets", "utter_stool", "utter_stool_params.json"),
+}
 NSEG = 16                     # boxes in the bore wall ring of each boss (g1_utter/asset.py)
 
 # MuJoCo defaults of utter.xml (<default><geom friction="0.6 0.01 0.001" solref="0.004 1" condim="4"/>)
@@ -56,6 +61,13 @@ def load_params(path: str = PARAMS_JSON, **overrides) -> dict:
         p = json.load(f)
     p.update(overrides)
     p["leg_len"] = p["H"] - p["boss_h"]
+    return p
+
+
+def load_product(name: str, **overrides) -> dict:
+    """Params of a product in PRODUCTS, e.g. load_product("utter_stool")."""
+    p = load_params(PRODUCTS[name], **overrides)
+    p["product"] = name
     return p
 
 
