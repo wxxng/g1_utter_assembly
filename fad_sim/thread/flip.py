@@ -22,6 +22,7 @@ import newton
 
 from ..assets.utter import ensure_mujoco_attributes, mj_attrs, shape_cfg
 from .convex import DT, build_utter_convex, make_solver
+from .penetration import PenetrationMeter, summary
 from .screw import HAND, at_seat, socket_local_xforms
 from newton._src.solvers.mujoco.equality import _add_equality_constraint   # no public API in newton 1.6.1
 
@@ -169,6 +170,7 @@ def run_flip(nworld=16, device=None, verbose=True, max_steps=None):
     from mujoco_warp._src.types import OverflowType as O        # dropped contacts or constraint rows make a run invalid
     dropped_bits = int(O.NEFC | O.NJMAX_NNZ | O.BROADPHASE | O.NARROWPHASE | O.CCD)
     dropped = np.zeros(nworld, np.int64)
+    meter, pen = PenetrationMeter(solver, nworld), []
     phase = 0
     t0 = time.time()
     nsteps = int(round(T_END / DT)) if max_steps is None else max_steps
@@ -193,7 +195,9 @@ def run_flip(nworld=16, device=None, verbose=True, max_steps=None):
                            solver.mjw_data.mocap_quat])
         solver.step(s0, s1, ctrl, None, DT)
         s0, s1 = s1, s0
+        meter.accumulate()
         if i % 100 == 99:
+            pen.append((phase, meter.read_mm()))
             dropped |= solver.mjw_data.overflow.numpy() & dropped_bits
         if verbose and i % 1000 == 999:
             d = depth.numpy()
@@ -211,5 +215,8 @@ def run_flip(nworld=16, device=None, verbose=True, max_steps=None):
                 seated_after_screw_fraction=float(at_seat(seated0, p).mean()),
                 depth_after_screw_mm=(1000 * seated0).round(2).tolist(),
                 worst_world=int(np.argmax(depth_loss.max(1))), finite=finite, overflow_worlds=overflow_worlds,
+                penetration={name: summary(np.array([m for ph, m in pen if ph in phs]), np.isfinite(depth.numpy()).all(1))
+                             for name, phs in (("screw", (0, 1)), ("flip_and_stand", (2, 3)), ("lift", (4,)))
+                             if any(ph in phs for ph, _ in pen)},
                 min_depth_mm=min_depth.round(3).tolist(), max_unscrew_per_leg_deg=max_unscrew.round(2).tolist(),
                 wall_s=round(time.time() - t0, 1))

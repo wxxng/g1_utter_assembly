@@ -37,6 +37,9 @@ HAND = dict(spin=2.0 * math.pi, k_spin=0.05, tau_max=0.3, k_tilt=2.0, c_tilt=0.0
 SUB = 5                         # physics steps per controller update (and per CUDA graph launch) at dt 1 ms
 CTRL_PERIOD = 0.005             # controller update period [s]; at other dt, SUB = CTRL_PERIOD / dt
 SEAT_TOL = 0.0015
+# Newton's triangle pair buffer is shared by all worlds and defaults to 1e6. 1024 SDF worlds needed 1.16e6 (884add6);
+# the pairs over the limit were dropped, legs passed through the table and two worlds went NaN.
+TRI_PAIRS = 4096
 
 
 @wp.kernel
@@ -181,6 +184,7 @@ def build_batch(pairs, yaws, *, device=None, backend="mujoco", solver_kw=None, t
             from newton.geometry import HydroelasticSDF
             hydro_cfg = HydroelasticSDF.Config(mc_edge_clamp_min=0.0)
         pipeline = newton.CollisionPipeline(model, reduce_contacts=True, rigid_contact_max=cpw * n, broad_phase="sap",
+                                            max_triangle_pairs=max(1_000_000, TRI_PAIRS * n),
                                             sdf_hydroelastic_config=hydro_cfg)
         contacts = pipeline.contacts()
         kw.setdefault("nconmax", cpw)
@@ -193,10 +197,11 @@ def build_batch(pairs, yaws, *, device=None, backend="mujoco", solver_kw=None, t
                  wp.vec3(0.0, 0.0, p["leg_len"] + p["collar_t"] + p["stub_len"]), p, n, coupling, dt)
 
 
-def run_screw(b: Batch, seconds: float, *, push=PUSH_N, on=None, log_every=0.1, use_graph=None, verbose=True, ctrl="torque"):
+def run_screw(b: Batch, seconds: float, *, push=PUSH_N, on=None, log_every=0.1, use_graph=None, verbose=True, ctrl="torque", meter=None):
     """Step all worlds; returns dict of arrays: t, depth[T, N], turns[T, N] (logged every log_every s).
 
-    ctrl "torque" is the README drive on a free leg, "hand" the G1 drive (HAND)."""
+    ctrl "torque" is the README drive on a free leg, "hand" the G1 drive (HAND).
+    meter: penetration.PenetrationMeter; adds pen[T, N, 3], the deepest penetration [mm] in each log interval."""
     dev = b.model.device
     n = b.nworld
     tau = wp.zeros(n, dtype=float, device=dev)
@@ -223,6 +228,8 @@ def run_screw(b: Batch, seconds: float, *, push=PUSH_N, on=None, log_every=0.1, 
             if b.pipeline is not None:
                 b.pipeline.collide(b.state_0, b.contacts)
             b.solver.step(b.state_0, b.state_1, b.control, b.contacts, b.dt)
+            if meter is not None:
+                meter.accumulate()
             b.state_0, b.state_1 = b.state_1, b.state_0
 
     graph = None
@@ -234,7 +241,7 @@ def run_screw(b: Batch, seconds: float, *, push=PUSH_N, on=None, log_every=0.1, 
     DT = b.dt
     steps = int(round(seconds / DT))
     every = max(1, int(round(log_every / DT)))
-    T, D, A = [], [], []
+    T, D, A, M = [], [], [], []
     t0 = time.time()
     done = SUB * (3 if graph is not None else 0)
     next_log = every
@@ -248,6 +255,8 @@ def run_screw(b: Batch, seconds: float, *, push=PUSH_N, on=None, log_every=0.1, 
             d = depth.numpy()
             nan_seen |= not np.all(np.isfinite(d))
             T.append(done * DT); D.append(d.copy()); A.append(ang.numpy() / (2 * math.pi))
+            if meter is not None:
+                M.append(meter.read_mm())
             if verbose and len(T) % max(1, int(round(1.0 / log_every))) == 0:
                 wall = time.time() - t0
                 print(f"t {done * DT:5.2f} depth_mm(w0..3) {np.round(1000 * d[:4], 2).tolist()} seated "
@@ -258,9 +267,11 @@ def run_screw(b: Batch, seconds: float, *, push=PUSH_N, on=None, log_every=0.1, 
         d = depth.numpy()
         nan_seen |= not np.all(np.isfinite(d))
         T.append(done * DT); D.append(d.copy()); A.append(ang.numpy() / (2 * math.pi))
+        if meter is not None:
+            M.append(meter.read_mm())
     wall = time.time() - t0
     return dict(t=np.array(T), depth=np.array(D), turns=np.array(A), wall_s=wall,
-                steps_per_s=steps * n / max(wall, 1e-9), nan=bool(nan_seen))
+                steps_per_s=steps * n / max(wall, 1e-9), nan=bool(nan_seen), **(dict(pen=np.array(M)) if M else {}))
 
 
 def at_seat(depth, p):
