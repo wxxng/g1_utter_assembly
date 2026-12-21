@@ -20,10 +20,10 @@ import warp as wp
 
 import newton
 
-from ..assets.utter import ensure_mujoco_attributes, mj_attrs, shape_cfg
+from ..assets.utter import ensure_mujoco_attributes, mj_attrs, shape_cfg, socket_local_xforms
 from .convex import DT, build_utter_convex, make_solver
 from .penetration import PenetrationMeter, summary
-from .screw import HAND, at_seat, socket_local_xforms
+from .screw import HAND, at_seat
 from newton._src.solvers.mujoco.equality import _add_equality_constraint   # no public API in newton 1.6.1
 
 # Screw phase: the G1 hand drive on all four legs (1 rev/s, every leg seats within 8 s). The free torque spin of
@@ -102,10 +102,12 @@ def flip_kernel(t: float, body_q: wp.array[wp.transform], body_qd: wp.array[wp.s
             mocap_quat[w, 0] = wp.quat(q0[3], q0[0], q0[1], q0[2])
 
 
-def run_flip(nworld=16, device=None, verbose=True, max_steps=None):
+def run_flip(nworld=16, device=None, verbose=True, max_steps=None, params=None):
+    """params: product parameters (default the UTTER table; fad_sim.assets.utter.load_params)."""
     tb = newton.ModelBuilder()
     ensure_mujoco_attributes(tb)
-    tb, h, _ = build_utter_convex(tb, ground=False)
+    tb, h, _ = build_utter_convex(tb, params=params, ground=False)
+    nl = len(h.legs)
     grip = tb.add_link(xform=wp.transform(wp.vec3(0.0, 0.0, 0.3), wp.quat_identity()), mass=0.0, label="grip",
                        is_kinematic=True)
     tb.add_articulation([tb.add_joint_fixed(-1, grip, parent_xform=wp.transform(wp.vec3(0.0, 0.0, 0.3), wp.quat_identity()),
@@ -124,11 +126,11 @@ def run_flip(nworld=16, device=None, verbose=True, max_steps=None):
     # legs above their own sockets, 1.5 mm outside the mouth, start yaw differs per world
     sl = socket_local_xforms(p)
     bq = model.body_q.numpy(); jq = model.joint_q.numpy(); jqs = model.joint_q_start.numpy(); jch = model.joint_child.numpy()
-    legs = np.zeros((nworld, 4), np.int32); tops = np.zeros(nworld, np.int32)
+    legs = np.zeros((nworld, nl), np.int32); tops = np.zeros(nworld, np.int32)
     for w in range(nworld):
         top = w * nbw + h.top; tops[w] = top
         X_top = wp.transform(wp.vec3(*bq[top][:3]), wp.quat(*bq[top][3:]))
-        for k in range(4):
+        for k in range(nl):
             leg = w * nbw + h.legs[k]; legs[w, k] = leg
             yaw = 2 * math.pi * w / max(nworld, 1) + 0.37 * k
             X = X_top * sl[k] * wp.transform(wp.vec3(0.0, 0.0, -0.0015 - (p["leg_len"] + p["collar_t"] + p["stub_len"])),
@@ -146,7 +148,7 @@ def run_flip(nworld=16, device=None, verbose=True, max_steps=None):
     ed = solver.mjw_model.eq_data.numpy(); ed[:, hold, :11] = [0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 1]
     solver.mjw_model.eq_data.assign(ed)
     A = lambda *s, dt=float: wp.zeros(s, dtype=dt, device=dev)
-    tau, unscrew, depth, mind, maxu = A(nworld, 4), A(nworld, 4), A(nworld, 4), A(nworld, 4), A(nworld, 4)
+    tau, unscrew, depth, mind, maxu = A(nworld, nl), A(nworld, nl), A(nworld, nl), A(nworld, nl), A(nworld, nl)
     top_up, top_z = A(nworld), A(nworld)
     grip0 = wp.zeros(nworld, dtype=wp.transform, device=dev)
     legs_wp = wp.array(legs, dtype=wp.int32, device=dev); tops_wp = wp.array(tops, dtype=wp.int32, device=dev)
@@ -174,7 +176,7 @@ def run_flip(nworld=16, device=None, verbose=True, max_steps=None):
     phase = 0
     t0 = time.time()
     nsteps = int(round(T_END / DT)) if max_steps is None else max_steps
-    stand = (np.zeros(nworld), np.zeros(nworld)); seated0 = np.zeros((nworld, 4))
+    stand = (np.zeros(nworld), np.zeros(nworld)); seated0 = np.zeros((nworld, nl))
     for i in range(nsteps):
         t = i * DT
         if phase == 0 and t >= T_SCREW:
@@ -188,7 +190,7 @@ def run_flip(nworld=16, device=None, verbose=True, max_steps=None):
         if phase == 3 and t >= T_STAND_END:
             stand = (top_up.numpy().copy(), top_z.numpy().copy())
             grab(); phase = 4
-        wp.launch(flip_kernel, dim=(nworld, 4), device=dev,
+        wp.launch(flip_kernel, dim=(nworld, nl), device=dev,
                   inputs=[t - T_GRAB, s0.body_q, s0.body_qd, model.body_com, hk, hs, tops_wp, legs_wp, sl_wp, tip_local,
                           p["stub_len"], p["H"], grip0, phase],
                   outputs=[tau, unscrew, depth, mind, maxu, top_up, top_z, s0.body_f, solver.mjw_data.mocap_pos,

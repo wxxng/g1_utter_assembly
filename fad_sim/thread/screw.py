@@ -26,7 +26,7 @@ import warp as wp
 
 import newton
 
-from ..assets.utter import ensure_mujoco_attributes, mj_attrs, shape_cfg
+from ..assets.utter import ensure_mujoco_attributes, mj_attrs, shape_cfg, socket_local_xforms  # noqa: F401 (re-export)
 from .convex import DT, SOLVER_KW, build_utter_convex, make_solver
 
 PUSH_N = 2.0
@@ -96,12 +96,6 @@ class Batch:
     nworld: int
     coupling: object = None          # fad_sim.thread.helical.HelicalCoupling (backend "helical")
     dt: float = DT
-
-
-def socket_local_xforms(p):
-    bx, by = p["boss_xy"]
-    return [wp.transform(wp.vec3(sx * bx, sy * by, -p["boss_h"]), wp.quat_identity())
-            for sx, sy in [(1, 1), (-1, 1), (-1, -1), (1, -1)]]
 
 
 # helical mode: no thread pieces, so a few contacts per world (stub-bore, lip, collar) are enough
