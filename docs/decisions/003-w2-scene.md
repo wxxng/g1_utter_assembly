@@ -41,3 +41,16 @@ The real robot (61 actuated joints) has not been checked: it needs `G1_SHARPA_DI
 - OmniPnP's Sharpa settings: no public source found for "OmniPnP" (2026-12-18). Need the repo or paper link to compare; the gains here are the Sharpa Wave Isaac tuning already in `robot.py` (index MCP_FE: kp 4.76, kd 0.183, armature 0.00265).
 - Hand points are body origins in the Isaac Lab task (env_touch used collision-geom centres); a few mm difference in the reward.
 - `mujoco-usd-converter` 0.6.0 is old; revisit with the next pin bump.
+
+## GPU check with the real robot (2026-12-21)
+
+RTX 4090, 1024 worlds, one run each; numbers and run ids in `bench/results/w2_scene_gpu_2026-12-21.json`.
+
+- All 61 joints match the reference gains and ranges. Idle, 2 s: no divergence, no dropped contacts.
+- **Loose legs can diverge.** With random joint targets (+-30 % of the range) 5 and 11 of 1024 worlds went NaN within 5 s in two runs.
+  In every one the first thing to blow up was a leg knocked loose by a hand. MJWarp does not integrate the gyroscopic term
+  implicitly for free bodies (MuJoCo CPU stays stable), so a thin leg spinning above about 150 rad/s speeds up on its own, even
+  in the air. Halving dt or adding damping 1e-4 only makes it rarer. RL tasks should end the episode when a part spins
+  faster than about 50 rad/s, and still reset worlds with a non-finite state.
+- MJWarp sizes its convex scratch by nconmax. `NCCDMAX` bounds it; raise it (2048 fits in 22 GB) when all four legs are seated.
+- Not checked yet: the Isaac Lab task on GPU with the real robot, and the PPO smoke run.

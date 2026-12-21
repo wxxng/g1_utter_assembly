@@ -384,8 +384,8 @@ def main(argv=None):
                   wiggle=a.wiggle, nccdmax=a.nccdmax)
     res["G6"] = {
         "physics_steps_per_s_ratio": round(res["physics_steps_per_s"] / G6_REFERENCE, 4),
-        "comparable": res["utter"] == "fad_sim.convex" and not a.wiggle and a.worlds == 1024 and a.dt == 0.001,
-        "note": "reference 105k = MJWarp full G1 scene with convex threads; placeholder top is not comparable",
+        "comparable": False,
+        "note": "the 105k reference was measured while a leg is screwed in, on an RTX PRO 6000; here the legs lie on the table",
     }
     print(json.dumps(res, indent=1))
     if a.json:
